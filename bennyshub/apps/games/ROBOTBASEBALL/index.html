@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script src="../../../shared/usage-analytics.js" defer></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#04070d">
+  <title>ROBOT BASEBALL</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="../../../images/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="../../../images/favicon-16.png">
+  <link rel="stylesheet" href="css/stadium.css?v=2026.11.30.1">
+</head>
+<body>
+  <main id="app">
+    <div id="stadium" aria-hidden="true"></div>
+    <div id="vignette" aria-hidden="true"></div>
+    <div id="hud-frame" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    <header id="scoreboard" hidden>
+      <div class="broadcast-mark"><span class="mark-core"></span>R<span>B</span><small>ROBO LEAGUE</small></div>
+      <div class="team away"><span id="away-name">BLUE</span><strong id="away-score">0</strong></div>
+      <div class="inning-meta"><b id="inning">TOP 1</b><span class="pip-row"><small>OUTS</small><span id="outs-pips" class="pips outs"><i></i><i></i><i></i></span></span></div>
+      <div class="team home"><strong id="home-score">0</strong><span id="home-name">RED</span></div>
+      <div class="count-meta">
+        <span class="pip-row"><small>BALLS</small><span id="balls-pips" class="pips balls"><i></i><i></i><i></i></span></span>
+        <span class="pip-row"><small>STRIKES</small><span id="strikes-pips" class="pips strikes"><i></i><i></i></span></span>
+      </div>
+      <div class="bases-meta" aria-hidden="true"><svg viewBox="0 0 60 44"><rect id="base-second" x="24" y="2" width="12" height="12" transform="rotate(45 30 8)"/><rect id="base-third" x="6" y="18" width="12" height="12" transform="rotate(45 12 24)"/><rect id="base-first" x="42" y="18" width="12" height="12" transform="rotate(45 48 24)"/><path d="M27 38 h6 v3 l-3 3 l-3 -3z"/></svg></div>
+    </header>
+    <div id="situation" hidden><span id="camera-label">BROADCAST</span><b id="phase-label">PLAY BALL</b></div>
+    <div id="pitch-card" hidden><span id="pitch-kicker">THE PITCH</span><b id="pitch-name">FASTBALL</b><span id="pitch-where">LOW INSIDE</span><em id="pitch-tier">FAVORABLE PITCH</em></div>
+    <div id="zone-title" hidden aria-hidden="true"><span id="zone-kicker">CHOOSE YOUR PITCH</span><b id="zone-pitch"></b><em id="zone-badge"></em><span id="zone-where"></span><span id="zone-legend"><i class="favorable">▲ FAVORABLE</i><i class="neutral">● NEUTRAL</i><i class="risky">▼ RISKY</i></span></div>
+    <button id="pause-button" class="utility" hidden aria-label="Pause game">Ⅱ <span>Pause</span></button>
+    <div id="target-labels" aria-label="Choices on the field"></div>
+    <div id="charge-panel" hidden>
+      <div id="charge-meter" aria-hidden="true"><i id="charge-fill"></i><span class="band power">POWER</span><span class="band normal">NORMAL</span><span class="band bunt">BUNT</span></div>
+      <button id="swing-button"><b id="swing-label">HOLD TO SWING</b><span id="swing-detail">Let go to swing · keep holding to take</span></button>
+    </div>
+    <div id="ready-cue" hidden><b id="ready-label">PLAY BALL</b><span id="ready-detail"></span></div>
+    <section id="overlay" aria-labelledby="menu-title">
+      <div id="menu-shell">
+        <div class="eyebrow" id="menu-eyebrow">ROBOT BASEBALL / ROBO LEAGUE</div>
+        <h1 id="menu-title">ROBOT<br><em>BASEBALL</em></h1>
+        <p id="menu-description"></p>
+        <div id="menu-content"></div>
+        <nav id="menu-items" aria-label="Game options"></nav>
+        <div id="menu-after"></div>
+        <div id="menu-note"></div>
+      </div>
+      <div id="hero-copy" aria-hidden="true">
+        <div id="unit-status"></div>
+        <strong>PLAY<br><em>BALL.</em></strong>
+        <p>SWING · PITCH · MAKE THE THROW</p>
+      </div>
+    </section>
+    <section id="action-panel" hidden aria-label="Play controls">
+      <div class="action-heading"><span id="action-kicker">YOUR AT-BAT</span><h2 id="action-title">Choose your swing</h2><p id="action-detail"></p></div>
+      <div id="action-items"></div>
+    </section>
+    <div id="toast" role="status" aria-live="polite"></div>
+    <footer id="controls-hint"><span><kbd>SPACE</kbd> Next · hold to scan back</span><span><kbd>ENTER</kbd> Choose</span><b id="access-mode">TWO SWITCHES</b></footer>
+    <div id="live" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+    <div id="loading"><div class="boot-visor" aria-hidden="true"><i></i></div><b>ROBOT<em>BASEBALL</em></b><span>Powering up the ballpark…</span><div class="boot-bar" aria-hidden="true"><i></i></div></div>
+  </main>
+  <script src="../../../shared/safe-audio.js"></script>
+  <script src="../../../shared/platform.js"></script>
+  <script src="../../../shared/graphics-quality.js"></script>
+  <script src="../../../shared/scan-status-badge.js"></script>
+  <script src="../../../shared/choice-scan.js"></script>
+  <script src="../../../shared/choice-scan-adapter.js"></script>
+  <link rel="stylesheet" href="../../../shared/scan-status-badge.css">
+  <script src="../../../shared/voice-manager.js"></script>
+  <script src="../../../shared/communication-channel.js"></script>
+  <script src="../../../shared/communication-speech.js"></script>
+  <script src="../../../shared/ios-audio-fix.js"></script>
+  <script src="../../../shared/scan-manager.js"></script>
+  <script src="js/three.min.js?v=2026.11.30.1"></script>
+  <script src="js/simulation.js?v=2026.11.30.1"></script>
+  <script src="js/season.js?v=2026.11.30.1"></script>
+  <script src="js/robots.js?v=2026.11.30.1"></script>
+  <script src="js/renderer.js?v=2026.11.30.1"></script>
+  <script src="js/audio.js?v=2026.11.30.1"></script>
+  <script src="js/ui.js?v=2026.11.30.1"></script>
+</body>
+</html>

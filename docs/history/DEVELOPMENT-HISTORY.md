@@ -2,6 +2,25 @@
 
 Detailed implementation and verification records for Benny’s Hub and the NARBE House website. This file was formerly SCAN-UPGRADE-CHANGES.md; its scope now covers all development. Historical entries retain the names and status recorded at the time. Start with [the documentation index](../README.md) for maintained guidance.
 
+## 2026-11-30 — Robot Baseball on Benny's Hub and the home page
+
+Scope: publish the PC Hub game Robot Baseball (`ROBOTBASEBALL`, catalog id `robotbaseball`) to the web Hub, the NARBE House home page and SwitchedGames, at the owner's request. A 3D robot rebuild of Benny's Baseball, built the way Robot Football rebuilt Benny's Football: the same rules, nine teams, odds and season (leaned the player's way on Rookie), Pick a Swing or Hold to Charge at the plate, five pitch locations by badge, throws chosen while time freezes, and the benches clearing on the third hit batter (a robot brawl; with reduced motion the robots only shout). About 4 MB, so it lives in this repo like Robot Football; three.js is bundled with its MIT licence header.
+
+The game folder is a mirror of the PC copy. `index.html` is the only differing file: no `electron-bridge.js`, and `?v=2026.11.30.1` on the game's own stylesheet and scripts (the PC page already carries `usage-analytics.js` and the two favicons). The Hub card title is "Robot Baseball", as this site titles Robot Football.
+
+Changed files (Electron port: **NO**; the game was built in the PC Hub first and already exists there):
+- new `bennyshub/apps/games/ROBOTBASEBALL/` (57 files).
+- new `bennyshub/images/games/robotbaseball.png` (the catalog picture: your hit from the batting camera as the bat meets the ball, rendered on the CPU by the game's `tools/node-preview.cjs`).
+- `bennyshub/apps/games/games.json` — new entry after Robot Football, genres Sports and Action (40 games).
+- `index.html` — NARBE House home-page card, first in Games & Tools (image `?v=56552c38517b`).
+- `bennyshub/ACCESSIBILITY.md` — per-game row and scannable-pause row (the PC guide's, word for word); the §8 catalog count now reads 40.
+- `docs/development/GRAPHICS-QUALITY.md` — Low profile row.
+- `bennyshub/offline-manifest.json` — regenerated (the game's files, the picture and games.json's new revision).
+- this record.
+- SwitchedGames (its own repository): the first card and Details/search entry (category Sports, `added` 2026-11-30), and the count of 40 games; see its CHANGELOG. It links this site's game page and picture, so this site goes live first.
+
+Verification (Node only; no browser was launched on the development PC): the game's own jsdom test, run from this copy so it loads this site's page and shared Hub files, plays 30 plays by Space and Enter with Pick a Swing and 30 with Hold to Charge; the game's unit suites (19 tests), its motion, clipping, batting-view and brawl checks pass on the PC copy; this repo's Node-only test files, the build and `check:pages` pass. Not yet seen in a real browser.
+
 ## 2026-11-28 (late) — NARBE Foundation and NARBE House: who does what
 
 Scope: the owner's pass making the roles clear on every site. NARBE Foundation runs the free switch kit program, keeps a resource list, hosts a Discord community for ideas and collaboration, and puts some resources toward the shared infrastructure that keeps SwitchedGames and Benny's Hub free and open source (AI tools for open-source game development, hosting, shared website assets). Paid partnerships and sponsorships, and tips, are NARBE House's (NARBE LLC) only; nothing may read as Foundation money going to NARBE House. This site already sent partnership inquiries to narbehouse.com.

@@ -100,6 +100,17 @@
       ]
     },
     {
+      "id": "robotbaseball",
+      "title": "Robot Baseball",
+      "description": "Lead a robot team through a season and the playoffs. Call your pitch, time your swing and make the throw.",
+      "path": "apps/games/ROBOTBASEBALL/index.html",
+      "image": "images/games/robotbaseball.png",
+      "genres": [
+        "Sports",
+        "Action"
+      ]
+    },
+    {
       "id": "bennysbattleboats",
       "title": "Benny's Battle Boats",
       "description": "Place your fleet and sink the enemy's ships. Play the computer or challenge a friend in 2-player mode!",
