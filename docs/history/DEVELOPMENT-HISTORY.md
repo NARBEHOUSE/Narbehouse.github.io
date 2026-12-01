@@ -5307,3 +5307,17 @@ Verification, all in Node (no browser):
 - All 56 Node unit-test files (`tests/*.test.cjs` except the browser-launching `core.test.cjs`): 444/444 pass. `node scripts/sync-companion-shared.cjs --check` passes. `node --check` passes on the five changed scripts.
 - The website Pet Pals folder now matches the PC Hub copy except the PC-only review tools (not published) and the index.html lines above (analytics tag and favicons kept, no electron-bridge.js).
 - Not run in a browser, in Electron or on a device.
+
+### 2026-12-01 — "NARBE" pronunciation moved to platform.js so the Companion ZIP stays as submitted
+
+Scope: the publish run for 0ffbfe1 failed at "Verify submitted Companion ZIP" (tests and build passed; nothing deployed, so the live site stayed on 35e2332). `npm run build` re-packages the Companion ZIP from `extension/`, and `submission/COMPANION-SHA256SUMS.txt` pins that ZIP to the 1.1.0 package submitted to the store. Syncing the new `voice-manager.js` into `extension/shared/` changed the ZIP. The five files in `scripts/sync-companion-shared.cjs` must stay byte-identical between `bennyshub/shared/` and `extension/shared/` (Companion test) AND unchanged until a new Companion release, so the website does the respelling in its own speech engine instead. Electron port: **NO** for every file below (the PC Hub keeps its own `voice-manager.js` change).
+
+- `bennyshub/shared/voice-manager.js`, `extension/shared/voice-manager.js`: back to the 35e2332 version (the Companion 1.1.0 copy). The website therefore does not get the PC's Microsoft short-voice-name fallback, which only matters for names saved by the Windows desktop app.
+- `bennyshub/shared/platform.js`: new `sayable(text)` replaces the whole word "narbe" (any case) with "gnarbee" when the browser utterance is created. Every website speech path that uses `NarbeVoiceManager` or `NarbePlatform.speech` gets it; it leaves "gnarbee" and longer words such as NARBEPETPALS alone, so it is harmless if a later voice manager also does it. `platform.js` is not part of the Companion package.
+- `CHANGELOG.md`: the 2026-12-01 entry now says the Companion is unchanged and drops the voice-name line. `docs/history/DEVELOPMENT-HISTORY.md`: this record.
+- The Pet Pals files from the previous entry are unchanged.
+
+Verification, all in Node (no browser):
+- The real `platform.js` + `voice-manager.js` loaded together in a vm with a fake `speechSynthesis`: through the voice manager and straight through `NarbePlatform.speech`, "NARBE Pet Pals", "Welcome to the NARBE Pet Pals Rescue.", "narbe house", "Narbe Racer", "NARBE's games" and "NARBE." reach the browser as "gnarbee …"; "NARBEPETPALS", "gnarbee" and "Benny Says" are unchanged; nothing is spoken with TTS off. The 35e2332 files fail the same check.
+- The publish workflow's steps run locally on Node 22.16.0 (the workflow's version): 444/444 Node unit tests (all `tests/*.test.cjs` except the browser-launching `core.test.cjs`, which the workflow runs), `npm run build`, `sha256sum --check submission/COMPANION-SHA256SUMS.txt` OK, `npm run audit:release` exit 0, `npm run check:pages` 1,609 checked with no issues.
+- Not run in a browser, in Electron or on a device.
