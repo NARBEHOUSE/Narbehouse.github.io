@@ -2,7 +2,7 @@
 
 ## 2026-12-01 - "NARBE" said as one word; Pet Pals seasonal decorations
 
-- Text to speech now says NARBE as one word ("gnar-bee", like "gnarly") instead of spelling out the letters, on Benny's Hub menus and in every game and tool that speaks through the Hub's voice. Only the spoken words change; names on screen are spelled as before. The Benny's Hub Companion browser extension is unchanged until its next release.
+- Text to speech now says NARBE as one word, "narby", instead of spelling out the letters, on Benny's Hub menus and in every game and tool that speaks through the Hub's voice. Only the spoken words change; names on screen are spelled as before. The Benny's Hub Companion browser extension is unchanged until its next release.
 - NARBE Pet Pals: Decorate Home has a new Seasonal decorations menu (also under the window) to hide or show the window pumpkin, seasonal garlands, spring flowers, window snow, birthday balloons and window fireworks. Each pet remembers its choices. The holiday tree and its tree-decorating event are removed; holiday presents still arrive on December 25 or 26.
 
 ## 2026-11-27 - Help in every game's pause menu

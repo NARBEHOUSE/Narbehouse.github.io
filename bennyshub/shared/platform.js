@@ -106,10 +106,10 @@ window.NarbePlatform = (function () {
     return () => window.removeEventListener('pagehide', close);
   }
 
-  // Say NARBE as one word ("gnar-bee", like "gnarly"), never as initials. Speech only:
+  // Say NARBE as "narby" (one word, like "Darby"), never "narb" or N-A-R-B-E. Speech only:
   // displayed names keep their spelling. Ben's PC Hub does this in its voice-manager.js;
   // the website does it here because its voice-manager.js is the Companion's exact copy.
-  function sayable(text) { return String(text).replace(/\bnarbe\b/gi, 'gnarbee'); }
+  function sayable(text) { return String(text).replace(/\bnarbe\b/gi, 'narby'); }
 
   let currentSpeech = null;
   function cancelSpeech() {

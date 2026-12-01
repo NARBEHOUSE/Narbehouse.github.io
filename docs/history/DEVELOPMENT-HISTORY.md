@@ -5321,3 +5321,16 @@ Verification, all in Node (no browser):
 - The real `platform.js` + `voice-manager.js` loaded together in a vm with a fake `speechSynthesis`: through the voice manager and straight through `NarbePlatform.speech`, "NARBE Pet Pals", "Welcome to the NARBE Pet Pals Rescue.", "narbe house", "Narbe Racer", "NARBE's games" and "NARBE." reach the browser as "gnarbee …"; "NARBEPETPALS", "gnarbee" and "Benny Says" are unchanged; nothing is spoken with TTS off. The 35e2332 files fail the same check.
 - The publish workflow's steps run locally on Node 22.16.0 (the workflow's version): 444/444 Node unit tests (all `tests/*.test.cjs` except the browser-launching `core.test.cjs`, which the workflow runs), `npm run build`, `sha256sum --check submission/COMPANION-SHA256SUMS.txt` OK, `npm run audit:release` exit 0, `npm run check:pages` 1,609 checked with no issues.
 - Not run in a browser, in Electron or on a device.
+
+### 2026-12-01 — "NARBE" is spoken as "narby", not "gnarbee"
+
+Scope: the user asked for NARBE to sound like "narby" and to keep the on-screen spelling (NARBE, all caps). Only the respelling from today's two entries changes; which speech paths get it does not. Checked with the Windows voices on this PC (System.Speech phoneme events): plain "NARBE" comes out as "narb" on all six voices; "gnarbee" is "n aa r b iy" on Zira, David and Mark but "n ɛə b i" (NAIR-bee) on Hazel, George and Susan; "narby" is "n aa r b iy" / "n ɑ b ɪ" on all six, the same sounds each voice uses for "Darby".
+
+- `bennyshub/shared/platform.js`: `sayable(text)` now replaces the whole word "narbe" (any case) with "narby" instead of "gnarbee"; comment updated. Line endings kept (CRLF). Electron port: **YES, done** (the PC Hub does the same in its `shared/voice-manager.js`, changed the same way at the user's request; backup of the PC file taken first).
+- PC Hub `bennyshub/shared/voice-manager.js` (no git there): the same one-word respelling change, "gnarbee" to "narby"; comment updated.
+- `CHANGELOG.md`: the 2026-12-01 line now says "narby".
+
+Verification, all in Node and Windows System.Speech (no browser):
+- Each build's real `platform.js` + `voice-manager.js` in a vm with a fake speech engine: "NARBE Pet Pals", "Welcome to the NARBE Pet Pals Rescue.", "narbe house", "Narbe Racer", "NARBE's games", "NARBE." and "NARBE KART" reach the engine as "narby …" through the voice manager on both builds and through `NarbePlatform.speech` on the website; "NARBEPETPALS" and "Benny Says" are unchanged. On the PC, speech that calls `NarbePlatform.speech` directly (for example Ben's Food Court's `js/audio.js`) still sends "NARBE" unchanged, as it did after this morning's update; not changed here.
+- Those exact output strings spoken by Microsoft David, Zira, Mark, Hazel, Susan and George: "narby" is said as NAR-bee every time.
+- Not run in a browser, in Electron or on a device.
