@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-01 - "NARBE" said as one word; Pet Pals seasonal decorations
+
+- Text to speech now says NARBE as one word ("gnar-bee", like "gnarly") instead of spelling out the letters: on Benny's Hub menus, in every game and tool that speaks through the shared voice manager, and in the Companion source. Only the spoken words change; names on screen are spelled as before.
+- A voice chosen on Ben's PC under its short Windows name (for example "Microsoft Zira Desktop") now finds the matching browser voice instead of falling back to the first voice.
+- NARBE Pet Pals: Decorate Home has a new Seasonal decorations menu (also under the window) to hide or show the window pumpkin, seasonal garlands, spring flowers, window snow, birthday balloons and window fireworks. Each pet remembers its choices. The holiday tree and its tree-decorating event are removed; holiday presents still arrive on December 25 or 26.
+
 ## 2026-11-27 - Help in every game's pause menu
 
 - Every game with a pause menu now has Help, which says "I need help" and leaves the menu open. It is new in Glow Pop, Switch Stories, Magic Button, Animal Friends, Show n Sound, Elouise's Word Search, Benny's Ballista, NARBE Robot Pickleball and Benny's Mega Slot, and the website versions of Battle Boats and Bug Blaster now have it too.

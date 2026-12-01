@@ -5291,3 +5291,19 @@ Verification, all in Node (no browser):
   - Switch Stories with Park when chosen: the library and each page open parked. Auto park, Parking Off and Step mode are as expected.
   - The earlier Help checks pass on both builds.
 - Not run in Electron or on a device.
+
+### 2026-12-01 — "NARBE" pronunciation and Pet Pals seasonal decorations, ported from Ben's PC Hub
+
+Scope: the user asked to bring the PC Hub's 2026-12-01 pronunciation change to the website and to update NARBE Pet Pals there. Text to speech spelled NARBE out as letters. The shared voice manager now replaces the whole word "narbe" (any case) with "gnarbee" in the text it sends to the speech engine, so it is said as one word. Only speech changes: on-screen names, ids such as `narbepetpals:` and longer words such as NARBEPETPALS are untouched. The Hub menus, choice scanning, Pet Pals and every game or tool that speaks through `NarbeVoiceManager.speak` get it. The same change adds a voice-name fallback: a saved name like "Microsoft Zira Desktop" (Windows/Python form) picks the browser voice containing "zira" instead of falling back to the saved index. Electron port: **NO** for every file below (all of these came from the PC Hub, which already has them; nothing on the PC was changed).
+
+- `bennyshub/shared/voice-manager.js`: the two changes above; now byte-identical to the PC Hub copy.
+- `extension/shared/voice-manager.js`: synced by `node scripts/sync-companion-shared.cjs` (the Companion test requires an exact copy). The published Companion ZIP (1.1.0) is unchanged; the fix reaches Companion users with its next release.
+- `bennyshub/apps/games/NARBEPETPALS/js/seasons.js`, `js/game.js`, `js/core.js`, `js/review-player.js`: copied whole from the PC Hub (no website-only lines in these). New Seasonal decorations menu in Decorate Home and under the window (pumpkin, garlands, spring flowers, window snow, birthday balloons, window fireworks), saved per pet as `seasonal['decor:<id>']`; turning window fireworks off also skips the fireworks event. The holiday tree, its ornaments and the Decorate the Tree event (`tree:hang`, `tree:climb`) are removed; Christmas presents now key off the Christmas holiday (through December 26) instead of the tree, so they still come on December 25 or 26. `GAME_BUILD` 2026.12.01.1.
+- `bennyshub/apps/games/NARBEPETPALS/index.html`: release tags `?v=2026.11.02.8` to `?v=2026.12.01.1` (26 tags) only. The website-only analytics tag and favicons stay; the PC's new `../../../shared/electron-bridge.js` tag is not added (that file exists only on the PC).
+- `CHANGELOG.md`, `docs/history/DEVELOPMENT-HISTORY.md`: this record.
+
+Verification, all in Node (no browser):
+- The real `voice-manager.js` loaded in a vm with a fake speech engine: "NARBE Pet Pals", "Welcome to the NARBE Pet Pals Rescue.", "narbe house", "Narbe Racer", "NARBE's games" and "NARBE." are sent as "gnarbee …"; "NARBEPETPALS" and "Benny Says" are unchanged; nothing is spoken with TTS off; "Microsoft Zira Desktop" resolves to "Microsoft Zira - English (United States)", an exact name still wins and an unknown name keeps the saved index. The previous file fails the same check.
+- All 56 Node unit-test files (`tests/*.test.cjs` except the browser-launching `core.test.cjs`): 444/444 pass. `node scripts/sync-companion-shared.cjs --check` passes. `node --check` passes on the five changed scripts.
+- The website Pet Pals folder now matches the PC Hub copy except the PC-only review tools (not published) and the index.html lines above (analytics tag and favicons kept, no electron-bridge.js).
+- Not run in a browser, in Electron or on a device.

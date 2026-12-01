@@ -35,7 +35,12 @@ window.NarbeVoiceManager = (function () {
       voice.lang?.startsWith('en-') || voice.lang === 'en' || /english/i.test(voice.name));
     if (!englishVoices.length) englishVoices = available.filter(voice => voice.lang?.startsWith('en'));
     if (!englishVoices.length) englishVoices = [available[0]];
-    const byName = englishVoices.findIndex(voice => voice.name === settings.voiceName);
+    let byName = englishVoices.findIndex(voice => voice.name === settings.voiceName);
+    // Preserve Windows/Python short Microsoft names across native voice lists.
+    if (byName < 0 && settings.voiceName) {
+      const token = settings.voiceName.match(/microsoft\s+(\w+)/i)?.[1]?.toLowerCase();
+      if (token) byName = englishVoices.findIndex(voice => voice.name.toLowerCase().includes(token));
+    }
     const index = byName >= 0 ? byName : (settings.voiceIndex < englishVoices.length ? settings.voiceIndex : 0);
     settings = store.save({ ...settings, voiceIndex: index, voiceName: englishVoices[index].name });
     voicesLoaded = true;
@@ -115,6 +120,9 @@ window.NarbeVoiceManager = (function () {
       finish({ reason: 'disabled', started: false });
       return ticket;
     }
+    // Say NARBE as one word ("gnar-bee", like "gnarly"), never as initials.
+    // Apply only to speech so displayed game names keep their original spelling.
+    text = String(text).replace(/\bnarbe\b/gi, 'gnarbee');
     const rate = options.rate || settings.rate;
     watchdog = setTimeout(() => {
       // Release scan waiters without truncating a long spoken announcement.

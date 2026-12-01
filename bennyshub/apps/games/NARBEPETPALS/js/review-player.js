@@ -10,7 +10,7 @@
   const entries = [], both = ['dog', 'cat'];
   const add = (id, label, group, data = {}) => entries.push({ id, label, group, kinds: both, ...data });
   const schoolPrefixes = ['school','basics','agility','frisbee','dance','swim','nose','therapy'];
-  const seasons = ['pumpkin','orchard','fest','splash','beach','sled','snow','lights','rainwalk','leaves','sprinkler','egg','cocoa','fireworks','tot','tree','present','val','bday','camp'];
+  const seasons = ['pumpkin','orchard','fest','splash','beach','sled','snow','lights','rainwalk','leaves','sprinkler','egg','cocoa','fireworks','tot','present','val','bday','camp'];
   function kindsFor(key) {
     const [prefix, name] = key.split(':');
     if (VARIANTS[prefix]) { const matches = both.filter(k => (VARIANTS[prefix][k] || []).includes(name)); if (matches.length) return matches; }
@@ -18,7 +18,7 @@
     if (prefix === 'task' && TASKS[name]?.kind !== 'both') return [TASKS[name].kind];
     if (prefix === 'trick') { const t = NEW_TRICKS.find(t => t.id === name); if (t) return t.kinds; }
     if (schoolPrefixes.includes(prefix) || prefix === 'walk' || ['event:bark','event:mud','event:parade','event:agility'].includes(key)) return ['dog'];
-    if (['catwalk','catio'].includes(prefix) || ['event:hide','event:cafe','event:catshow','tree:climb','feed:shrimp'].includes(key)) return ['cat'];
+    if (['catwalk','catio'].includes(prefix) || ['event:hide','event:cafe','event:catshow','feed:shrimp'].includes(key)) return ['cat'];
     return both;
   }
   function groupFor(key) {
@@ -86,7 +86,7 @@
   function defaultEnvironment(r) {
     const s = r.id;
     if (/tot:|trickortreat|costume/.test(s)) return 'halloween';
-    if (/tree:|present|lights|treetrim/.test(s)) return 'christmas';
+    if (/present|lights/.test(s)) return 'christmas';
     if (/snow|sled|cocoa/.test(s)) return 'winter';
     if (/pumpkin|orchard|leaves|leafpile/.test(s)) return 'fall';
     if (/valentine|val:/.test(s)) return 'valentine';

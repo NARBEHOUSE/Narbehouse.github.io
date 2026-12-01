@@ -31,6 +31,21 @@ function seasonal(k){ return state&&state.seasonal?state.seasonal[k]:undefined; 
 function markSeasonal(k,v){ state.seasonal=Object.assign({},state.seasonal||{},{[k]:v}); save(); }
 const doneToday=id=>seasonal('day:'+id)===dayKey(), doneThisYear=id=>seasonal('year:'+id)===calToday().getFullYear();
 
+/* Room decoration choices belong to this pet and stay put across seasons, years and saved games. */
+const SEASON_DECOR=[
+  {id:'pumpkin',label:'pumpkin',sub:'On the window in fall',window:true},
+  {id:'garland',label:'seasonal garlands',sub:'Holiday and seasonal decorations along the ceiling'},
+  {id:'flowers',label:'spring flowers',sub:'On the window in spring',window:true},
+  {id:'snow',label:'window snow',sub:'On the window sill in winter',window:true},
+  {id:'balloons',label:'birthday balloons',sub:"For your pet's birthday"},
+  {id:'fireworks',label:'window fireworks',sub:"For New Year's and the Fourth of July",window:true}
+];
+const seasonDecorOn=id=>seasonal('decor:'+id)!==false;
+function setSeasonDecor(ids,visible){
+  state.seasonal=Object.assign({},state.seasonal||{},Object.fromEntries(ids.map(id=>['decor:'+id,visible])));
+  bgKey=null; bumpRoom(); save();
+}
+
 /* ---- The weather: a new sky every 3 hours, likelier by season ---- */
 const WEATHER={sunny:{label:'Sunny',icon:'☀️'},cloudy:{label:'Cloudy',icon:'☁️'},rain:{label:'Rainy',icon:'🌧️'},snow:{label:'Snowy',icon:'❄️'},windy:{label:'Windy',icon:'🍂'}};
 const WX_ODDS={winter:[['snow',34],['cloudy',26],['sunny',32],['rain',8]],spring:[['sunny',46],['rain',26],['cloudy',28]],summer:[['sunny',66],['cloudy',20],['rain',14]],fall:[['sunny',42],['cloudy',24],['rain',18],['windy',16]]};
@@ -43,7 +58,7 @@ const sunOut=()=>clearSky()&&skyMode()!=='night';
 const birdsOut=()=>skyMode()!=='night'&&wxNow()!=='rain'&&wxNow()!=='snow';
 const WX_MSG={sunny:n=>skyMode()==='night'?`The clouds cleared away. The stars are out for ${n}.`:`The sun came out! A bright day for ${n}.`,cloudy:()=>`Clouds are rolling in.`,rain:n=>`It started raining. A cozy day inside with ${n}.`,snow:n=>`It's snowing! Everything is turning white. ${n} watches the flakes.`,windy:()=>`It's windy! Leaves are blowing everywhere.`};
 const SEASON_MSG={spring:n=>`It's spring! Flowers are blooming for ${n}.`,summer:n=>`It's summer! Sunny days and splashy fun for ${n}.`,fall:n=>`It's fall! Crunchy leaves and pumpkins for ${n}.`,winter:n=>`It's winter! Snowy days and cozy nights with ${n}.`};
-const HOLIDAY_MSG={valentine:n=>`Valentine's week! ${n} wants to send love to friends.`,easter:n=>`It's almost Easter! Keep an eye out for hidden eggs, ${n}.`,july4:n=>`Happy Fourth of July! There might be fireworks tonight.`,halloween:n=>`Happy Halloween, ${n}!`,christmas:n=>`The holidays are here! Let's decorate the tree with ${n}.`,newyear:n=>`Happy New Year, ${n}!`};
+const HOLIDAY_MSG={valentine:n=>`Valentine's week! ${n} wants to send love to friends.`,easter:n=>`It's almost Easter! Keep an eye out for hidden eggs, ${n}.`,july4:n=>`Happy Fourth of July! There might be fireworks tonight.`,halloween:n=>`Happy Halloween, ${n}!`,christmas:n=>`A cozy December day with ${n}.`,newyear:n=>`Happy New Year, ${n}!`};
 
 /* ---- Outdoors: snow on the ground and falling flakes in winter, leaves in fall, petals in spring ---- */
 /* Snow on the ground goes behind the pet; falling flakes, leaves and petals go in front. */
@@ -65,24 +80,16 @@ function drawWindowWeather(now){ if(anim&&anim.key==='event:rain') return; const
   if(wx==='snow'||(s==='winter'&&wx!=='rain')) for(let i=0;i<(wx==='snow'?22:7);i++){ const x=w.x+((i*9+Math.sin(now/700+i)*3+w.w*4)%w.w), y=w.y+((i*13+now*.012)%(w.h+2))-1; rect(ctx,x,y,1,1,'#FFFFFF'); }
   if(s==='fall') for(let i=0;i<(wx==='windy'?6:2);i++){ const x=w.x+((i*17+now*(wx==='windy'?.05:.012))%(w.w+6))-3, y=w.y+((i*23+now*.015)%(w.h+4))-2; pxEll(ctx,x,y,1.2,.7,['#E08A3C','#C9502E','#E8B54A'][i%3]); }
   if(s==='spring'&&wx!=='rain') for(let i=0;i<3;i++){ const x=w.x+((i*19+now*.01)%(w.w+4))-2, y=w.y+((i*29+now*.012)%(w.h+4))-2; pxEll(ctx,x,y,.9,.6,'#F7C4CF'); }
-  if(calHoliday()==='july4'||calHoliday()==='newyear') fireworksIn(w.x,w.y,w.w,w.h,now,.6);
+  if(seasonDecorOn('fireworks')&&(calHoliday()==='july4'||calHoliday()==='newyear')) fireworksIn(w.x,w.y,w.w,w.h,now,.6);
   ctx.restore(); }
 function fireworksIn(x,y,wd,ht,now,k){ for(let j=0;j<3;j++){ const t=((now/1400)+j*.37)%1, cx=x+wd*(.2+.3*j), cy=y+ht*(.3+.15*(j%2)), r=(3+t*9)*k, c=['#F07A8E','#F4C542','#7FA8D8','#8CC98A'][(Math.floor(now/1400+j*.37)+j)%4]; if(t<.1) continue;
   for(let a=0;a<10;a++){ const an=a/10*TAU; rect(ctx,cx+Math.cos(an)*r,cy+Math.sin(an)*r+t*2,.8,.8,c); } } }
 
 /* ---- The room dresses up for the season ---- */
-const TREE_SPOTS=['backL','backC','backR'];
-function treeSpot(){ if(calHoliday()!=='christmas') return null; const r=room(), id=TREE_SPOTS.find(k=>!r.spots[k]); if(!id) return null; const b=SPOT[id].box; return {x:b[0]+b[2]/2,y:61.5,spot:id}; }
-const treeDeco=()=>seasonal('tree:'+calToday().getFullYear())||0;
-const ORN=[[-5,-6],[4,-9],[-2,-14],[6,-3],[-7,-1],[1,-19],[-4,-22],[5,-15],[0,-4],[-8,-8]];
-function drawXmasTree(g,x,y,deco,lit){ softShadow(g,x,y,12,2,.3); rect(g,x-5,y-5,10,5,INK); rect(g,x-4.4,y-4.4,8.8,4.4,'#D9403E'); rect(g,x-1.2,y-8,2.4,3,'#6A4428');
-  [[-11,-8,20],[-9,-16,15],[-7,-23,11]].forEach(([hw,base,h])=>{ g.fillStyle=INK; g.beginPath(); g.moveTo(x+hw-.6,y+base+.5); g.lineTo(x-hw+.6,y+base+.5); g.lineTo(x,y+base-h-.6); g.fill(); g.fillStyle='#3E8A5A'; g.beginPath(); g.moveTo(x+hw,y+base); g.lineTo(x-hw,y+base); g.lineTo(x,y+base-h); g.fill(); g.fillStyle='#5FA873'; g.beginPath(); g.moveTo(x-hw*.2,y+base-2); g.lineTo(x-hw,y+base); g.lineTo(x,y+base-h); g.fill(); });
-  for(let i=0;i<Math.min(deco,ORN.length);i++){ const [dx,dy]=ORN[i]; pxEll(g,x+dx,y-8+dy,1.4,1.4,INK); pxEll(g,x+dx,y-8+dy,1,1,['#D9403E','#F4C542','#5A8FC4','#F07A8E'][i%4]); }
-  if(deco>=6){ const sy=y-40; pxEll(g,x,sy,2.6,2.6,INK); blit(g,SPR.star,x-2.5,sy-2.6); } }
 function drawSeasonRoom(g){ const r=room(), B=viewBounds(), h=calHoliday(), s=calSeason(), bday=state&&state.seasonal&&seasonal('bdayShow')===dayKey();
   /* a garland along the top of the wall, unless string lights hang there */
   const style=bday?'party':h||({spring:'spring',fall:'fall',winter:'winter'})[s];
-  if(style&&!r.spots.ceil){ const cols={party:['#F07A8E','#F4C542','#7FB08C','#7FA8D8'],valentine:['#F07A8E','#D9403E','#FFFFFF'],easter:['#F7C4CF','#B8E0A0','#FFF3B0','#C9B0E8'],july4:['#D9403E','#FFFFFF','#3E6FA4'],halloween:['#F08A2A','#2F2B35'],christmas:['#3E8A5A'],newyear:['#F4C542','#FFFFFF'],spring:['#F7C4CF','#FFF3B0','#B8E0A0'],fall:['#E08A3C','#C9502E','#E8B54A'],winter:['#FFFFFF','#CFE2F6']}[style];
+  if(seasonDecorOn('garland')&&style&&!r.spots.ceil){ const cols={party:['#F07A8E','#F4C542','#7FB08C','#7FA8D8'],valentine:['#F07A8E','#D9403E','#FFFFFF'],easter:['#F7C4CF','#B8E0A0','#FFF3B0','#C9B0E8'],july4:['#D9403E','#FFFFFF','#3E6FA4'],halloween:['#F08A2A','#2F2B35'],christmas:['#3E8A5A'],newyear:['#F4C542','#FFFFFF'],spring:['#F7C4CF','#FFF3B0','#B8E0A0'],fall:['#E08A3C','#C9502E','#E8B54A'],winter:['#FFFFFF','#CFE2F6']}[style];
     for(let t=al(B.x0,128);t<B.x1;t+=128){ for(let x=0;x<128;x+=.5) rect(g,t+x,2.2+Math.sin(x/128*Math.PI)*4,.5,.5,style==='christmas'?'#2E6A44':'#8A6A4A');
       for(let i=0;i<16;i++){ const x=t+4+i*8, y=2.6+Math.sin((x-t)/128*Math.PI)*4, c=cols[i%cols.length];
         if(style==='christmas'){ pxEll(g,x,y+.6,2.4,1.6,'#3E8A5A'); pxEll(g,x,y+2.2,.9,.9,['#D9403E','#F4C542','#5A8FC4'][i%3]); }
@@ -94,24 +101,20 @@ function drawSeasonRoom(g){ const r=room(), B=viewBounds(), h=calHoliday(), s=ca
         else { g.fillStyle=c; g.beginPath(); g.moveTo(x-2.4,y); g.lineTo(x+2.4,y); g.lineTo(x,y+4); g.fill(); } } } }
   /* the window sill: a pumpkin in fall (carved for Halloween), snow in winter, a little flower pot in spring */
   const w=WIN(), sy=w.y+w.h;
-  if(s==='winter'){ pxEll(g,w.cx,sy+.4,w.w*.45,1,'#FFFFFF'); }
-  if(s==='spring'){ const px=w.cx-w.w*.3; rect(g,px-2,sy-3,4,3,'#D8765A'); pxEll(g,px-1,sy-4.4,1.2,1.2,'#F07A8E'); pxEll(g,px+1.2,sy-4.8,1.2,1.2,'#F4C542'); }
-  /* a holiday tree in December, with the ornaments hung so far */
-  const tr=treeSpot(); if(tr) drawXmasTree(g,tr.x,tr.y,treeDeco());
-  if(tr&&calToday().getDate()>=20&&!doneThisYear('presents')){ [[-12,'#D9577A'],[10,'#5A8FC4']].forEach(([dx,c])=>{ rect(g,tr.x+dx-4,tr.y-6,8,6,INK); rect(g,tr.x+dx-3.4,tr.y-5.4,6.8,4.8,c); rect(g,tr.x+dx-.5,tr.y-5.4,1,4.8,'#F4C542'); }); }
+  if(seasonDecorOn('snow')&&s==='winter'){ pxEll(g,w.cx,sy+.4,w.w*.45,1,'#FFFFFF'); }
+  if(seasonDecorOn('flowers')&&s==='spring'){ const px=w.cx-w.w*.3; rect(g,px-2,sy-3,4,3,'#D8765A'); pxEll(g,px-1,sy-4.4,1.2,1.2,'#F07A8E'); pxEll(g,px+1.2,sy-4.8,1.2,1.2,'#F4C542'); }
   /* birthday balloons */
-  if(bday){ [[-10,'#F07A8E'],[-4,'#F4C542'],[2,'#7FA8D8']].forEach(([dx,c],i)=>{ const bx=STATION.door[0]+dx-4, by=16+i*3; pxLine(g,bx,by+4,STATION.door[0]-6,54,'#9A8A7A',.4); pxEll(g,bx,by,3,3.6,INK); pxEll(g,bx,by,2.4,3,c); pxEll(g,bx-.8,by-1.2,.7,1,'#FFFFFF'); }); } }
-/* Twinkles in the room: tree lights and a flickering jack-o-lantern. */
+  if(seasonDecorOn('balloons')&&bday){ [[-10,'#F07A8E'],[-4,'#F4C542'],[2,'#7FA8D8']].forEach(([dx,c],i)=>{ const bx=STATION.door[0]+dx-4, by=16+i*3; pxLine(g,bx,by+4,STATION.door[0]-6,54,'#9A8A7A',.4); pxEll(g,bx,by,3,3.6,INK); pxEll(g,bx,by,2.4,3,c); pxEll(g,bx-.8,by-1.2,.7,1,'#FFFFFF'); }); } }
 /* The fall pumpkin on the window sill, drawn after the weather in the glass so it stays bright: the one
    the pet picked at the pumpkin patch this year (round, tall or bumpy), or a little one otherwise. It is
    carved for Halloween. */
-function drawSillPumpkin(g){ if(calSeason()!=='fall') return; const w=WIN(), ledge=w.y+w.h+1.8, h=calHoliday(), picked=seasonal('pumpkin')===calToday().getFullYear()&&seasonal('pumpkinKind');
+function drawSillPumpkin(g){ if(!seasonDecorOn('pumpkin')||calSeason()!=='fall') return; const w=WIN(), ledge=w.y+w.h+1.8, h=calHoliday(), picked=seasonal('pumpkin')===calToday().getFullYear()&&seasonal('pumpkinKind');
   const kind=picked||'small', px=w.cx+w.w*.26, ph=kind==='tall'?3.3:kind==='small'?2.2:2.6, py=ledge-ph;
   if(kind==='small'){ pxEll(g,px,py,3.4,2.6,INK); pxEll(g,px,py,2.8,2,'#F08A2A'); rect(g,px-.4,py-3.4,.9,1.6,'#5A7A3A'); } else pumpkinAt(g,px,py,.75,kind);
   if(h==='halloween'){ Tr(g,px-1.8,py-.6,px-.6,py-.6,px-1.2,py-1.6,'#FFE27A'); Tr(g,px+.6,py-.6,px+1.8,py-.6,px+1.2,py-1.6,'#FFE27A'); rect(g,px-1.4,py+.5,2.8,.7,'#FFE27A'); } }
-function drawSeasonLive(now){ drawSillPumpkin(ctx); const tr=treeSpot(); if(tr) for(let i=0;i<8;i++){ if(Math.floor(now/350+i*1.3)%3) continue; const a=i/8, x=tr.x+(a-.5)*16*(1-a*.4), y=tr.y-10-a*24; rect(ctx,x-.4,y-.4,.8,.8,'#FFFFFF'); glow(ctx,x,y,3,'#FFF3C0',.4); }
-  if(calHoliday()==='halloween'&&calSeason()==='fall'){ const w=WIN(); glow(ctx,w.cx+w.w*.28,w.y+w.h-2,6,'#FFB347',.3+.12*Math.sin(now/90)); } }
-const seasonKey=()=>[calSeason(),calHoliday(),treeDeco(),doneThisYear('presents'),seasonal('bdayShow')===dayKey(),seasonal('pumpkin')===calToday().getFullYear()?seasonal('pumpkinKind'):''].join(',');
+function drawSeasonLive(now){ drawSillPumpkin(ctx);
+  if(seasonDecorOn('pumpkin')&&calHoliday()==='halloween'&&calSeason()==='fall'){ const w=WIN(); glow(ctx,w.cx+w.w*.28,w.y+w.h-2,6,'#FFB347',.3+.12*Math.sin(now/90)); } }
+const seasonKey=()=>[calSeason(),calHoliday(),...SEASON_DECOR.map(d=>seasonDecorOn(d.id)),seasonal('bdayShow')===dayKey(),seasonal('pumpkin')===calToday().getFullYear()?seasonal('pumpkinKind'):''].join(',');
 
 /* ---- Halloween costumes ---- */
 OUTFITS.hat.push(['mane','Lion mane',999]); OUTFITS.body.push(['pumpkin','Pumpkin costume',999],['ghost','Ghost costume',999]);
@@ -142,7 +145,6 @@ Object.assign(PLACES,{
   cocoa:{label:'Cozy Fire',hidden:true,travel:'none',music:'snow',bg:'den',story:()=>['cocoa:fire'],doneMsg:n=>`Warm and cozy with ${n}.`},
   fireworks:{label:'Fireworks',hidden:true,travel:'none',music:'rain',bg:'home',story:()=>['fireworks:cozy'],doneMsg:n=>`${n} felt safe and snug during the fireworks.`},
   trickortreat:{label:'Trick or Treat',hidden:true,travel:'door',music:'spooky',bg:'tot',story:()=>['tot:walk','tot:door','tot:door2'],doneMsg:n=>`What a fun Halloween night for ${n}!`},
-  treetrim:{label:'Decorate the Tree',hidden:true,travel:'none',music:'holiday',bg:'home',story:()=>[kind()==='cat'&&Math.random()<.35?'tree:climb':'tree:hang'],doneMsg:n=>`The tree looks so festive! Thanks, ${n}.`},
   presents:{label:'Presents',hidden:true,travel:'none',music:'holiday',bg:'home',story:t=>[{v:'event:gift',extra:{toy:t.toy,box:'red'}},'present:sweater'],doneMsg:n=>`Happy holidays, ${n}!`},
   valentines:{label:'Valentines',hidden:true,travel:'none',music:'fest',bg:'home',story:()=>['val:card','val:reply'],doneMsg:n=>`${n} spread a little love today.`},
   birthday:{label:'Birthday',hidden:true,travel:'none',music:'friend',bg:'home',story:()=>['bday:party'],doneMsg:n=>`Happy birthday, ${n}! What a party.`}
@@ -161,12 +163,11 @@ const isSeasonalPlace=P=>!!(P.season||P.when||P.wx);
 const SEASON_EVENTS={
   egghunt:{w:4,ok:()=>calHoliday()==='easter'&&wxNow()!=='rain'&&!doneToday('egghunt'),go:()=>{ markSeasonal('day:egghunt',dayKey()); startTrip('egghunt'); }},
   sprinkler:{w:3,ok:()=>calSeason()==='summer'&&wxNow()!=='rain',go:()=>startTrip('sprinkler')},
-  fireworks:{w:4,ok:()=>['july4','newyear'].includes(calHoliday())&&!doneToday('fireworks'),go:()=>{ markSeasonal('day:fireworks',dayKey()); startTrip('fireworks'); }},
+  fireworks:{w:4,ok:()=>seasonDecorOn('fireworks')&&['july4','newyear'].includes(calHoliday())&&!doneToday('fireworks'),go:()=>{ markSeasonal('day:fireworks',dayKey()); startTrip('fireworks'); }},
   leafpile:{w:3,ok:()=>calSeason()==='fall'&&wxNow()!=='rain',go:()=>startTrip('leafpile')},
   halloween:{w:5,ok:()=>calHoliday()==='halloween'&&!doneToday('halloween'),go:()=>askCostume()},
   snowday:{w:4,ok:()=>wxNow()==='snow',go:()=>startTrip('snowday')},
   cocoa:{w:2,ok:()=>calSeason()==='winter',go:()=>startTrip('cocoa')},
-  treetrim:{w:4,ok:()=>!!treeSpot()&&treeDeco()<10&&calToday().getDate()<=24&&!doneToday('treetrim'),go:()=>{ markSeasonal('day:treetrim',dayKey()); startTrip('treetrim'); }},
   valentines:{w:4,ok:()=>calHoliday()==='valentine'&&!doneToday('valentines'),go:()=>{ markSeasonal('day:valentines',dayKey()); askValentine(); }}
 };
 function seasonalEvents(){ return Object.keys(SEASON_EVENTS).filter(id=>{ try{ return SEASON_EVENTS[id].ok(); }catch(e){ return false; } }).map(id=>[id,SEASON_EVENTS[id].w]); }
@@ -174,7 +175,7 @@ function seasonalEvents(){ return Object.keys(SEASON_EVENTS).filter(id=>{ try{ r
    happen as soon as things are calm; a greeting marks each new season and holiday. */
 function seasonalPriority(){ const n=state.name, y=calToday().getFullYear();
   if(birthdayDue()){ markSeasonal('year:birthday',y); markSeasonal('bdayShow',dayKey()); bgKey=null; lockInput(2000); startTrip('birthday'); return true; }
-  if(treeSpot()&&calToday().getDate()>=25&&!doneThisYear('presents')){ markSeasonal('year:presents',y); bgKey=null; const un=unownedToys(); lockInput(2000); startTrip('presents',null,{toy:un.length?pick(un):pick(ownedToys())}); return true; }
+  if(calHoliday()==='christmas'&&calToday().getDate()>=25&&!doneThisYear('presents')){ markSeasonal('year:presents',y); bgKey=null; const un=unownedToys(); lockInput(2000); startTrip('presents',null,{toy:un.length?pick(un):pick(ownedToys())}); return true; }
   const s=calSeason(), sk='greet:'+s; if(seasonal(sk)!==y){ markSeasonal(sk,y); announce(SEASON_MSG[s](n)); play('twinkle',.5); bgKey=null; return true; }
   const h=calHoliday();
   // The costume invitation must open its choices immediately. Check today's selection,
@@ -262,7 +263,7 @@ V['pumpkin:walk']=tripScene('pumpkin',{dur:3800,outdoor:true,start(){ setCaption
   pose(p,e){ if(e<1500){ p.body='walk'; p.face=1; p.frame=Math.floor(e/140)%4; p.dx=Math.round(lerp(-40,0,e/1500)); } else if(e<2800){ p.headDy=1+(Math.floor(e/300)%2); p.eyes='closed'; } else { p.eyes='happy'; p.mouth='tongue'; } },
   tick(a,e){ if(e>1600) once(a,'s',()=>play('sniff',.4)); if(e>2800) once(a,'h',()=>play(happyNoise(),.45)); }});
 V['pumpkin:carry']=tripScene('pumpkin',{dur:3800,outdoor:true,
-  start(a){ const t=a.trip.picks.pumpkin||'round'; markSeasonal('pumpkinKind',t); markSeasonal('pumpkin',calToday().getFullYear()); setCaption(`${sayN()} picked ${({round:'a little round',tall:'a tall',bumpy:'a bumpy'})[t]} pumpkin! It will sit in the window at home.`); play('sparkle',.5); },
+  start(a){ const t=a.trip.picks.pumpkin||'round'; markSeasonal('pumpkinKind',t); markSeasonal('pumpkin',calToday().getFullYear()); setCaption(`${sayN()} picked ${({round:'a little round',tall:'a tall',bumpy:'a bumpy'})[t]} pumpkin! `+(seasonDecorOn('pumpkin')?'It will sit in the window at home.':'You can show it later in Decorate Home.')); play('sparkle',.5); },
   pose(p,e){ p.dx=-6; p.eyes='happy'; p.mouth='tongue'; if(e>600&&e<1800) p.dy=-Math.round(Math.abs(Math.sin(e/150))*3); },
   front(e,a){ const k=Math.min(1,e/500); pumpkinAt(ctx,82,86-(1-k)*8,1.4,a.trip.picks.pumpkin||'round'); },
   tick(a,e){ if(e>700) once(a,'b',()=>{ burst(6); play(happyNoise(),.45); }); if(e>1600) once(a,'p',()=>addPhoto('place',`${sayN()} at the pumpkin patch.`,{place:'pumpkinpatch'})); }});
@@ -370,7 +371,7 @@ V['cocoa:fire']=tripScene('den',{dur:5200,start(){ setCaption(`Hot cocoa by the 
 V['fireworks:cozy']={dur:6000,start(){ setCaption(`Fireworks! ${sayN()} feels safe and snug under a cozy blanket.`); },
   pose(p,e){p.eyes='closed';p.headDy=2;p.dy=2;p.wag=0;p.mouth='smile';},
   front(e,a,p){ drawBlanket(Math.round(PETY+G().collar+(big()?1:0))); },
-  overlay(e){ ctx.fillStyle='rgba(20,24,70,.35)'; fillView(ctx); const w=WIN(); ctx.save(); ctx.beginPath(); ctx.rect(w.x,w.y,w.w,w.h); ctx.clip(); ctx.fillStyle='#1A2050'; ctx.fillRect(w.x,w.y,w.w,w.h); fireworksIn(w.x,w.y,w.w,w.h,performance.now(),1); ctx.restore(); },
+  overlay(e){ if(!seasonDecorOn('fireworks')) return; ctx.fillStyle='rgba(20,24,70,.35)'; fillView(ctx); const w=WIN(); ctx.save(); ctx.beginPath(); ctx.rect(w.x,w.y,w.w,w.h); ctx.clip(); ctx.fillStyle='#1A2050'; ctx.fillRect(w.x,w.y,w.w,w.h); fireworksIn(w.x,w.y,w.w,w.h,performance.now(),1); ctx.restore(); },
   tick(a,e,now){if(now>=a.next){play('pop',.2);a.next=now+1400;}if(e>3000)once(a,'s',()=>setCaption(`Boom, crackle, sparkle. ${sayN()} stays snug under the blanket.`));}};
 function drawPumpkinBucket(g,x,y,k=1){ g.save(); g.translate(x,y); g.scale(k,k);
   // Raised handle, hollow opening, three pumpkin lobes, and a carved jack-o'-lantern face.
@@ -390,19 +391,6 @@ function totDoor(n){ return tripScene('tot',{dur:3800,start(){ setCaption(n?`Kno
   front(e,a,p){ rect(ctx,88,44,20,42,INK); rect(ctx,89,45,18,41,e>700?'#FFD89A':'#8A5A34'); if(e>900&&e<1900){ const hy=lerp(40,56,ph(e,900,1300)); blit(ctx,SPR.hand,86,hy); blit(ctx,SPR.cookie,86,hy+14); } drawPumpkinBucket(ctx,78,87); },
   tick(a,e){ if(e>1500) once(a,'t',()=>{ play('sparkle',.5); spawn('sparkle',78,80,0,-8,.8); setCaption(`A yummy pet treat goes in the bucket. "Great costume, ${sayN()}!"`); }); if(n&&e>2800) once(a,'p',()=>addPhoto('place',`${sayN()} went trick or treating.`,{place:'trickortreat'})); }}); }
 V['tot:door']=totDoor(0); V['tot:door2']=totDoor(1);
-function treeX(){ const t=treeSpot(); return t?t:{x:30,y:61.5}; }
-V['tree:hang']={dur:5200,start(){ setCaption(`${sayN()} helps hang an ornament on the tree.`); },
-  pose(p,e){ const tx=treeX().x+16-64; if(e<1200){ p.body='walk'; p.face=tx<0?-1:1; p.frame=Math.floor(e/140)%4; p.dx=Math.round(lerp(0,tx,e/1200)); } else if(e<3200){ p.dx=tx; p.headDy=-2; p.eyes='happy'; } else { p.dx=Math.round(lerp(tx,0,ph(e,3200,4200))); if(e<4200){ p.body='walk'; p.face=tx<0?1:-1; p.frame=Math.floor(e/140)%4; } p.eyes='happy'; p.mouth='tongue'; } },
-  front(e,a,p){ if(e<2200){ const m=mouthAt(p); pxEll(ctx,m.x,m.y+2,1.8,1.8,INK); pxEll(ctx,m.x,m.y+2,1.4,1.4,'#D9403E'); } },
-  tick(a,e){ if(e>2200) once(a,'h',()=>{ markSeasonal('tree:'+calToday().getFullYear(),treeDeco()+2); bgKey=null; play('twinkle',.6); burst(6); setCaption(treeDeco()>=6?`The star goes on top! The tree is beautiful.`:`Two new ornaments on the tree!`); }); if(e>3000) once(a,'p',()=>play(happyNoise(),.45)); }};
-V['tree:climb']={dur:5000,start(){ setCaption(`Uh oh! ${sayN()} is climbing the holiday tree!`); },
-  pose(p,e){ const t=treeX(), tx=t.x-64; p.dy=0; p.eyes='happy';
-    if(e<900) walkBetween(p,e,0,900,0,tx);
-    else if(e<3200){ p.dx=tx; p.body=e<1700?'walk':'stand'; p.face=tx<0?-1:1; p.frame=Math.floor(e/150)%4; p.climb=ease(ph(e,900,1300)); p.dy=-lerp(0,18,ease(ph(e,900,1700))); p.mouth='open'; }
-    else if(e<3650){ p.dx=tx; p.face=tx<0?-1:1; p.body='jump'; p.tuck=.65; p.climb=1-ease(ph(e,3200,3650)); p.dy=lerp(-18,0,ease(ph(e,3200,3650))); }
-    else walkBetween(p,e,3650,4650,tx,0); },
-  front(e){ if(e>2400&&e<3400){ const t=treeX(), k=ph(e,2400,2900); pxEll(ctx,t.x+6,lerp(t.y-24,t.y-2,k*k),1.8,1.8,INK); pxEll(ctx,t.x+6,lerp(t.y-24,t.y-2,k*k),1.4,1.4,'#F4C542'); } },
-  tick(a,e){ if(e>1600) once(a,'r',()=>play('rustle',.5)); if(e>2800) once(a,'o',()=>{ play('bounce',.5); setCaption(`Oops! An ornament fell. ${sayN()} hops down. Silly kitty!`); }); if(e>4200) once(a,'h',()=>{ markSeasonal('tree:'+calToday().getFullYear(),treeDeco()+1); bgKey=null; play('twinkle',.5); }); }};
 V['present:sweater']={dur:3600,start(){ wearGift('holiday','body'); setCaption(`And a cozy holiday sweater for ${sayN()}! Happy holidays!`); play('twinkle',.6); },
   pose(p,e){ p.eyes='happy'; p.mouth='tongue'; if(e>500&&e<1600) p.dy=-Math.round(Math.abs(Math.sin(e/150))*3); },
   tick(a,e){ if(e>400) once(a,'b',()=>burst(10)); if(e>1600) once(a,'p',()=>addPhoto('place',`Holiday presents with ${sayN()}.`,{place:'presents'})); }};

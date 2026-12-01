@@ -539,11 +539,21 @@ function buildDecor(){
     renderList('decor-list',[
       {label:'Change something',say:'Change something. Pick a spot, then pick what goes there',fn:()=>{ play('choose'); decorGo('spots','Pick a spot to change'); }},
       {label:'Move things around',fn:()=>{ play('choose'); decorGo('move1','Pick something to move'); }},
-      {label:'Walls and floor',fn:()=>{ play('choose'); decorGo('walls','Walls and floor'); }}],{cols:1,tail:[{label:'Done',fn:()=>{ play('choose'); backToMore(); }}]});
+      {label:'Walls and floor',fn:()=>{ play('choose'); decorGo('walls','Walls and floor'); }},
+      {label:'Seasonal decorations',fn:()=>{ play('choose'); decorGo('seasonal','Seasonal decorations'); }}],{cols:1,tail:[{label:'Done',fn:()=>{ play('choose'); backToMore(); }}]});
+  }
+  else if(decorMode==='seasonal'||decorMode==='seasonalWindow'){
+    const mode=decorMode, windowOnly=mode==='seasonalWindow', choices=SEASON_DECOR.filter(d=>!windowOnly||d.window), allHidden=choices.every(d=>!seasonDecorOn(d.id));
+    title.textContent=windowOnly?'Window decorations':'Seasonal decorations'; note.textContent='Choose what appears in season. Hidden items stay hidden until you show them again.';
+    renderList('decor-list',[
+      {label:allHidden?'Show all decorations':'Hide all decorations',fn:()=>{ setSeasonDecor(choices.map(d=>d.id),allHidden); play('place'); decorGo(mode,allHidden?'Decorations will appear in season.':'Decorations hidden.'); }},
+      ...choices.map(d=>{ const on=seasonDecorOn(d.id); return {label:(on?'Hide ':'Show ')+d.label,sub:d.sub,
+        fn:()=>{ setSeasonDecor([d.id],!on); play('place'); decorGo(mode,on?`${d.label} hidden.`:`${d.label} will appear in season.`); }}; })
+    ],{cols:1,tail:[back(windowOnly?'window':'top',windowOnly?'The window':'Decorate Home')]});
   }
   else if(decorMode==='spots'){ title.textContent='Pick a spot'; note.textContent='The glowing box shows which spot you are on.';
     renderList('decor-list',SPOTS.map(s=>{ const id=r.spots[s.id]; return {label:s.label,sub:id?itemName(id):'Empty',say:`${s.label}. ${id?itemName(id):'Empty'}`,hi:s.id,
-      fn:()=>{ play('choose'); decorSpot=s.id; if(id==='window') decorGo('window','The window. Change the curtains or move the window'); else decorGo('items',`What goes on the ${s.label.toLowerCase()}?`,(id&&DECOR[id].pic)?0:Math.max(0,spotChoices(s).findIndex(c=>c.cur))); }}; }),{tail:[back('top','Decorate Home',0)]});
+      fn:()=>{ play('choose'); decorSpot=s.id; if(id==='window') decorGo('window','The window. Change the curtains, move the window, or choose seasonal decorations'); else decorGo('items',`What goes on the ${s.label.toLowerCase()}?`,(id&&DECOR[id].pic)?0:Math.max(0,spotChoices(s).findIndex(c=>c.cur))); }}; }),{tail:[back('top','Decorate Home',0)]});
   }
   else if(decorMode==='items'){ const s=SPOT[decorSpot]; title.textContent=s.label; const lockedN=Object.values(DECOR).filter(d=>d.zone===s.zone&&!d.fixed&&!isUnlocked(d.unlock)).length;
     note.textContent=lockedN?`${lockedN} more ${ZONE_WORD[s.zone]} unlock as you earn care stars.`:'You have every one!';
@@ -551,7 +561,8 @@ function buildDecor(){
   }
   else if(decorMode==='window'){ const s=SPOT[decorSpot]; title.textContent='Window'; note.textContent='';
     renderList('decor-list',[{label:'Change the curtains',hi:s.id,fn:()=>{ play('choose'); decorGo('curtains','Pick curtains',Math.max(0,curtainList().indexOf(r.curtains))); }},
-      {label:'Move the window',hi:s.id,fn:()=>{ play('choose'); decorFrom=s.id; decorGo('move2','Where should the window go?'); }}],{cols:1,tail:[back('spots','Pick a spot to change',SPOTS.indexOf(s))]});
+      {label:'Move the window',hi:s.id,fn:()=>{ play('choose'); decorFrom=s.id; decorGo('move2','Where should the window go?'); }},
+      {label:'Seasonal window decorations',hi:s.id,fn:()=>{ play('choose'); decorGo('seasonalWindow','Window decorations'); }}],{cols:1,tail:[back('spots','Pick a spot to change',SPOTS.indexOf(s))]});
   }
   else if(decorMode==='curtains'){ title.textContent='Curtains'; const lockedN=Object.values(CURTAINS).filter(c=>!isUnlocked(c.unlock)).length; note.textContent=lockedN?`${lockedN} more curtains unlock as you earn care stars.`:'';
     renderList('decor-list',curtainList().map(id=>({label:CURTAINS[id].label+(r.curtains===id?' (now)':''),hi:(spotOf('window')||SPOT.wallL).id,preview:()=>{ const q=cloneRoom(r); q.curtains=id; return q; },
