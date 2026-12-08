@@ -22,12 +22,18 @@ NL.Sound = (function () {
     let cur = -1, dur = 0, playing = false, token = 0, duck = 1;
     let currentRender = null, pending = null, rollover = null;
     const urls = new Set(), made = Object.create(null);
+    // Under the TTS voice (2026-12-08), all were 1. LOOP_TRIM: loudest
+    // five-layer preset loop -24 dBFS at Medium. SHOT_TRIM: per instrument,
+    // absent = 1. BELL_TRIM: the volume preview bell.
+    const LOOP_TRIM = 0.2;
+    const SHOT_TRIM = { kick: 0.33, bass: 0.39, snare: 0.7 };
+    const BELL_TRIM = 0.33;
     function S() { return NL.Settings; }
     function on() { return S().get('sound'); }
     function level() { return on() ? S().volume() : 0; }
     function curEl() { return cur < 0 ? null : els[cur]; }
     function applyVolume() {
-        const v = Math.max(0, Math.min(1, level() * duck));
+        const v = Math.max(0, Math.min(1, level() * duck * LOOP_TRIM));
         els.forEach(function (a) { try { a.volume = v; } catch (e) { /* ignore */ } });
     }
     function phase() { const a = curEl(); return a && dur ? (a.currentTime % dur) / dur : 0; }
@@ -114,8 +120,11 @@ NL.Sound = (function () {
 
     function shotName(layer, v, variant) { return 'nl-' + (layer.instrument || layer.id) + (layer.type === 'tone' ? '-' + v : '') + '-s' + (variant || 0); }
 
-    function shot(layer, v, variant) { shotPlay(shotName(layer, v, variant), function () { return NL.Synth.shotUrl(layer, v, variant); }, 1); }
-    function bell(m) { shotPlay('nl-bell-' + m, function () { return NL.Synth.bellUrl(m); }, 1); }
+    function shot(layer, v, variant) {
+        const trim = SHOT_TRIM[layer.instrument || layer.id];
+        shotPlay(shotName(layer, v, variant), function () { return NL.Synth.shotUrl(layer, v, variant); }, trim === undefined ? 1 : trim);
+    }
+    function bell(m) { shotPlay('nl-bell-' + m, function () { return NL.Synth.bellUrl(m); }, BELL_TRIM); }
     function beep(n) { shotPlay('nl-beep-' + n, function () { return NL.Synth.beepUrl(440 + n * 110); }, 0.6); }
 
     /** Built-in SafeAudio blips for moving and choosing in menus. */

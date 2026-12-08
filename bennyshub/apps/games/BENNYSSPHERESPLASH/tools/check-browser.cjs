@@ -137,7 +137,8 @@ function findChrome() {
     await wait(1800); let a = await snd();
     await evaluate('SS.audio.__nearLoop(1); true'); await wait(4000); const lp = await snd();
     check('the theme loops: the second player takes over at the loop point, still playing', !!lp.music && lp.music.swaps >= 1 && lp.music.playing && lp.music.t < 4, JSON.stringify(lp.music));
-    check('the theme plays on the menus, with no crowd', !!a.music && a.music.state === 'run' && a.music.vol > 0.1 && !(a.bed && a.bed.playing), JSON.stringify(a));
+    // Music under the TTS voice (2026-12-08): MUSIC_VOL 0.231 (0.069 ducked); was > 0.1.
+    check('the theme plays on the menus, with no crowd', !!a.music && a.music.state === 'run' && a.music.vol > 0.05 && !(a.bed && a.bed.playing), JSON.stringify(a));
     // The commentary talks from the kickoff on (the intro is a recording now), so the check decides when
     // "speaking" is true - the system voice and the recorded clips alike.
     await evaluate('window.__speaking = SS.util.speaking; window.__btalk = SS.broadcast.talking; window.__talk = false; SS.util.speaking = () => __talk; SS.broadcast.talking = () => __talk; SS.save.settings.set("speed", "fast"); SS.game.startQuick(["reef", "beamers"]); SS.game.kickoff(); true');

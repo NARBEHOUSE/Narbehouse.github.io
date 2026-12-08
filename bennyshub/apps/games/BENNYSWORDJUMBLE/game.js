@@ -133,8 +133,9 @@ class WordJumbleGame {
             osc.type = 'sawtooth';
             osc.frequency.setValueAtTime(200, now);
             osc.frequency.exponentialRampToValueAtTime(100, now + 0.2);
-            gain.gain.setValueAtTime(0.3, now);
-            gain.gain.exponentialRampToValueAtTime(0.01, now + 0.2);
+            // under the TTS voice (2026-12-08): was 0.3 -> 0.01
+            gain.gain.setValueAtTime(0.21, now);
+            gain.gain.exponentialRampToValueAtTime(0.007, now + 0.2);
             osc.start();
             osc.stop(now + 0.2);
         } else if (type === 'success') {
@@ -153,9 +154,10 @@ class WordJumbleGame {
                 o.type = t.type;
                 o.frequency.value = t.f;
                 
+                // under the TTS voice (2026-12-08): peak was 0.1
                 g.gain.setValueAtTime(0, now + t.start);
-                g.gain.linearRampToValueAtTime(0.1, now + t.start + 0.01);
-                g.gain.linearRampToValueAtTime(0.1, now + t.start + t.dur - 0.05);
+                g.gain.linearRampToValueAtTime(0.058, now + t.start + 0.01);
+                g.gain.linearRampToValueAtTime(0.058, now + t.start + t.dur - 0.05);
                 g.gain.linearRampToValueAtTime(0, now + t.start + t.dur);
                 
                 o.start(now + t.start);

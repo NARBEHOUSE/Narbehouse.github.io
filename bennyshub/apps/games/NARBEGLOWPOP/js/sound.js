@@ -258,12 +258,23 @@ NGP.Sound = (function () {
         return play(kind + (big ? '-big' : '') + '-mix-' + nextVariant()) || play(familiar);
     }
 
+    /** Under the TTS voice (2026-12-08): per-family trim on the per-call gain (each was 1). */
+    function trim(family) {
+        if (/^(pop|squish)-/.test(family)) {
+            const big = family.indexOf('-big') > 0, mix = family.indexOf('-mix-') > 0;
+            return mix ? (big ? 0.28 : 0.32) : (big ? 0.32 : 0.42);
+        }
+        if (family === 'ready') return 0.69;
+        if (family.indexOf('build-') === 0) return 0.58;
+        return 1;
+    }
+
     /** Play one recording of `family`, chosen at random. Returns false if none is ready. */
     function play(family, gain) {
         if (!on()) return false;
         const list = ready[family];
         if (!list || !list.length) return false;
-        const level = Math.max(0, Math.min(1, NGP.Settings.volume() * (gain === undefined ? 1 : gain)));
+        const level = Math.max(0, Math.min(1, NGP.Settings.volume() * (gain === undefined ? 1 : gain) * trim(family)));
         window.SafeAudio.play(pick(list), level);
         return true;
     }

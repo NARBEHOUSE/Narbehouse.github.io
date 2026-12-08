@@ -126,21 +126,21 @@ function playSound(type) {
     } else if (type === 'select') {
         osc.type = 'square';
         osc.frequency.setValueAtTime(660, ctx.currentTime);
-        gainNode.gain.setValueAtTime(0.1, ctx.currentTime);
+        gainNode.gain.setValueAtTime(0.063, ctx.currentTime); // under the TTS voice (2026-12-08): was 0.1
         osc.start();
         osc.stop(ctx.currentTime + 0.1);
     } else if (type === 'move') {
         osc.type = 'triangle';
         osc.frequency.setValueAtTime(300, ctx.currentTime);
         osc.frequency.linearRampToValueAtTime(100, ctx.currentTime + 0.2);
-        gainNode.gain.setValueAtTime(0.2, ctx.currentTime);
+        gainNode.gain.setValueAtTime(0.077, ctx.currentTime); // under the TTS voice (2026-12-08): was 0.2
         osc.start();
         osc.stop(ctx.currentTime + 0.2);
     } else if (type === 'king') {
         osc.type = 'sine';
         osc.frequency.setValueAtTime(400, ctx.currentTime);
         osc.frequency.linearRampToValueAtTime(800, ctx.currentTime + 0.3);
-        gainNode.gain.setValueAtTime(0.2, ctx.currentTime);
+        gainNode.gain.setValueAtTime(0.072, ctx.currentTime); // under the TTS voice (2026-12-08): was 0.2
         osc.start();
         osc.stop(ctx.currentTime + 0.3);
     }

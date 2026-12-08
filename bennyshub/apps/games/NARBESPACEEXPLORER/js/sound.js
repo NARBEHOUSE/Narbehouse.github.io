@@ -615,12 +615,17 @@ NSE.Sound = (function () {
     function musVol() { try { const s = S(); return s && s.musicVolume ? clamp01(s.musicVolume()) : 0.5; } catch (e) { return 0.5; } }
     function hubAudioOn() { const A = window.SafeAudio; return !!A && (!A.isEnabled || A.isEnabled()); }
 
+    // Under the TTS voice (2026-12-08): per-sound trim on the per-call gain (each was 1).
+    const TRIM = {
+        chime: 0.32, warp: 0.2, arrive: 0.31, scan: 0.47, log: 0.64, hail: 0.7, flyby: 0.64, find: 0.7, rare: 0.3, whale: 0.54,
+        'alien-friendly': 0.4, 'alien-curious': 0.43, 'alien-grumpy': 0.7, 'alien-loud': 0.28
+    };
     const lastPick = {};
     function play(name, gain) {
         if (!master() || !hubAudioOn()) return false;
         const list = ready[name];
         if (!list || !list.length) return false;
-        const lv = clamp01(fxVol() * (gain === undefined ? 1 : gain));
+        const lv = clamp01(fxVol() * (gain === undefined ? 1 : gain) * (TRIM[name] || 1));
         if (lv <= 0.01) return false;
         // A random variant, never the same one twice running.
         let id = pick(list);
@@ -634,7 +639,7 @@ NSE.Sound = (function () {
 
     const XF = LOOP_XF;        // the join crossfade inside one loop
     const FADE = 3;            // seconds to crossfade from one music loop to the next
-    const MUSIC_LEVEL = 0.85;  // music sits a little under the effects
+    const MUSIC_LEVEL = 0.4;   // music sits under the TTS voice (2026-12-08): was 0.85
     const loops = {};
 
     function loop(name) {

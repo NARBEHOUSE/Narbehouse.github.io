@@ -211,7 +211,10 @@ function musicTick(){
   const tripId=typeof tripSong==='function'?tripSong():null;
   const sceneId=tripId&&SONGS[tripId]?tripId:(typeof anim!=='undefined'&&anim&&state&&(anim.type==='walk'||anim.type==='explore'))?anim.type:null, sceneReady=sceneId&&trackURL(sceneId);
   if(sceneId&&!trackURL(sceneId)) queueMusic([sceneId]);
-  const wantDuck=(typeof narrating==='function'&&narrating())?MUSIC_DUCK:1; mus.duck+=wantDuck<mus.duck?Math.max(wantDuck-mus.duck,-.2):Math.min(wantDuck-mus.duck,.035);
+  /* Duck under ALL speech (2026-12-08): narrating() skips scan labels, so also check the engine. */
+  let talking=typeof narrating==='function'&&narrating();
+  if(!talking){ try{ talking=!!(window.speechSynthesis&&(speechSynthesis.speaking||speechSynthesis.pending)); }catch(e){} }
+  const wantDuck=talking?MUSIC_DUCK:1; mus.duck+=wantDuck<mus.duck?Math.max(wantDuck-mus.duck,-.2):Math.min(wantDuck-mus.duck,.035);
   const duck=mus.duck, pausedDim=(typeof layer!=='undefined'&&layer!=='game')?.8:1, step=.07;
   /* Home song: pick up the next one that's ready. */
   if(!mus.home.getAttribute('src')){ const HS=homeSongs(); mus.homeIdx%=HS.length; HS.forEach(id=>{ if(!trackURL(id)&&SONGS[id]) queueMusic([id]); }); let tries=0; while(tries<HS.length&&!trackURL(HS[mus.homeIdx])){ mus.homeIdx=(mus.homeIdx+1)%HS.length; tries++; } const u=trackURL(HS[mus.homeIdx]); if(u) mus.home.src=u; }

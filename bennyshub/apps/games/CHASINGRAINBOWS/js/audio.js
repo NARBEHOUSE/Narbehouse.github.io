@@ -13,7 +13,9 @@ window.CRAudio = (function () {
   const FILES = ['card', 'shuffle', 'turn', 'chime', 'whoosh', 'thunder', 'fog', 'puff', 'night', 'sparkle', 'slam', 'pop',
     'note0', 'note1', 'note2', 'note3', 'note4', 'note5', 'note6', 'note7'];
   const WEATHER = ['whoosh', 'thunder', 'fog', 'puff'];
-  const VOLUME = { card: 0.45, shuffle: 0.5, turn: 0.4, chime: 0.55, whoosh: 0.5, thunder: 0.7, fog: 0.5, puff: 0.5, night: 0.6, sparkle: 0.6, slam: 0.5, pop: 0.3 };
+  // under the TTS voice (2026-12-08): was turn 0.4, chime 0.55, whoosh 0.5, thunder 0.7, fog 0.5,
+  // night 0.6, sparkle 0.6, slam 0.5, note (note0-7, combo run) 0.5
+  const VOLUME = { card: 0.45, shuffle: 0.5, turn: 0.28, chime: 0.29, whoosh: 0.35, thunder: 0.26, fog: 0.34, puff: 0.5, night: 0.28, sparkle: 0.26, slam: 0.35, pop: 0.3, note: 0.22 };
   let sfx = true, weather = true, rain = null, rainLevel = 0, rainTarget = 0, rainTimer = null;
   const SA = () => window.SafeAudio || null;
 
@@ -31,7 +33,7 @@ window.CRAudio = (function () {
     if (!sfx || (!weather && WEATHER.includes(name))) return;
     const sa = SA();
     if (!sa) return;
-    try { sa.play('cr-' + name, vol || VOLUME[name] || 0.5); } catch (e) { /* ignore */ }
+    try { sa.play('cr-' + name, vol || VOLUME[name] || VOLUME[name.replace(/\d+$/, '')] || 0.5); } catch (e) { /* ignore */ }
   }
 
   /** The rain bed fades in and out (a soft loop under storms). */

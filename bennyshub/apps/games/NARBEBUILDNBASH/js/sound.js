@@ -275,11 +275,19 @@ BNB.Sound = (function () {
 
     function on() { return BNB.Settings.get('sound') && !!window.SafeAudio; }
 
+    // Under the TTS voice (2026-12-08): per-family trim on the per-call gain (each was 1).
+    const TRIM = {
+        popup: 0.63, 'land-3': 0.7, complete: 0.47,
+        whoosh: 0.7, 'whoosh-big': 0.47, thud: 0.47, stomp: 0.39, boom: 0.23, 'boom-small': 0.62, creak: 0.7,
+        clang: 0.27, engine: 0.35, roll: 0.43, strike: 0.25, roar: 0.31, wind: 0.47, whistle: 0.63,
+        'sneeze-in': 0.7, 'sneeze-out': 0.46, rumble: 0.35, crunch: 0.55
+    };
+
     function play(family, gain) {
         if (!on()) return false;
         const list = ready[family];
         if (!list || !list.length) return false;
-        const level = Math.max(0, Math.min(1, BNB.Settings.volume() * (gain === undefined ? 1 : gain)));
+        const level = Math.max(0, Math.min(1, BNB.Settings.volume() * (gain === undefined ? 1 : gain) * (TRIM[family] || 1)));
         if (level <= 0.01) return false;
         window.SafeAudio.play(pick(list), level);
         return true;

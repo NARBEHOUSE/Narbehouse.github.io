@@ -260,10 +260,11 @@ async function loadPack(filename) {
              if (data && data.categories) {
                  // Get pack asset base path
                  const packParts = pack.split('/');
-                 const packBasePath = packParts.length >= 3 
+                 const packBasePath = packParts.length >= 3
                      ? packParts.slice(0, -1).join('/') + '/'
                      : 'packs/';
-                 
+                 await loadPackLevels(pack);
+
                  for (const [catName, cards] of Object.entries(data.categories)) {
                      // Derive category folder from category name
                      const categoryFolder = categoryToFolderName(catName);
@@ -299,10 +300,11 @@ async function loadPack(filename) {
     if (data && data.categories) {
         // Get pack asset base path for single pack
         const packParts = filename.split('/');
-        const packBasePath = packParts.length >= 3 
+        const packBasePath = packParts.length >= 3
             ? packParts.slice(0, -1).join('/') + '/'
             : 'packs/';
-        
+        await loadPackLevels(filename);
+
         // Add pack base path and category folder to each card
         for (const [catName, cards] of Object.entries(data.categories)) {
             // Derive category folder from category name
@@ -2090,6 +2092,35 @@ function generateGrid() {
 }
 
 // --- Sound & UI Helpers ---
+// Under the TTS voice (2026-12-08). Card clips: element volume, was 1.
+// Shipped packs: per-clip gain from sound-levels/<pack file> (tools/sound-levels.cjs), each clip at or
+// under -24 dBFS. Any clip without one (imported, replaced, or no levels file): CARD_SOUND_VOLUME,
+// sized for the loudest shipped clip.
+const CARD_SOUND_VOLUME = 0.16;
+const packClipGains = {};      // lower-case clip path ('packs/<pack>/<folder>/<file>') -> gain
+const packLevelsLoads = {};    // pack file -> pending/finished load
+function loadPackLevels(packFile) {
+    if (!packFile || packFile === '__ALL__' || packFile === 'Default Game') return Promise.resolve();
+    if (!packLevelsLoads[packFile]) {
+        packLevelsLoads[packFile] = fetch('sound-levels/' + packFile.split('/').pop())
+            .then(res => (res.ok ? res.json() : null))
+            .then(data => {
+                if (!data || data.pack !== packFile || !data.gains) return;
+                for (const [rel, g] of Object.entries(data.gains)) {
+                    if (typeof g === 'number' && g >= 0 && g <= 1) packClipGains[rel.toLowerCase()] = g;
+                }
+            })
+            .catch(() => { /* no levels file: clips use CARD_SOUND_VOLUME */ });
+    }
+    return packLevelsLoads[packFile];
+}
+// path: the clip's pack path; resolved: what actually plays (a local/imported copy gets the fallback).
+function cardClipVolume(path, resolved) {
+    const g = packClipGains[String(path).toLowerCase()];
+    return g !== undefined && resolved === path ? g : CARD_SOUND_VOLUME;
+}
+// System sounds: per-type output gain, absent = 1 (was 1 for all).
+const SYSTEM_SOUND_TRIM = { 'hp-down': 0.7, 'success': 0.26 };
 const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
 function playSystemSound(type) {
     if (!settings.sound) {
@@ -2107,8 +2138,11 @@ function playSystemSound(type) {
     
     const osc = audioCtx.createOscillator();
     const gain = audioCtx.createGain();
+    const trim = audioCtx.createGain();
+    trim.gain.value = SYSTEM_SOUND_TRIM[type] !== undefined ? SYSTEM_SOUND_TRIM[type] : 1;
     osc.connect(gain);
-    gain.connect(audioCtx.destination);
+    gain.connect(trim);
+    trim.connect(audioCtx.destination);
     
     const now = audioCtx.currentTime;
 
@@ -2722,8 +2756,10 @@ function playSound(name) {
                 !soundFile.startsWith('packs/') && !soundFile.startsWith('assets/')) {
                 src = cardPackPath + categoryFolder + soundFile;
             }
+            const packPath = src;
             src = resolveAsset(src);
             const audio = new Audio(src);
+            audio.volume = cardClipVolume(packPath, src);
             audio.play().catch(e => console.log("Audio play failed", e));
             soundPlayed = true;
         }

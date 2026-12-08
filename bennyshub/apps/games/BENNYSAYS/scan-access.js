@@ -5,7 +5,7 @@
  const nativeSpeak=speak;let adapter;
  function labels(){return phase===Phase.MAIN?MAIN_MENU_ITEMS:phase===Phase.DIFFICULTY?DIFFICULTY_ITEMS:phase===Phase.SETTINGS?settingsItems:phase===Phase.PLAYER?NAMES.slice(0,colorCount):null}
  function action(item){
-  if(phase===Phase.MAIN){if(item.index===0){beep(0,60);phase=Phase.DIFFICULTY;diffHighlight=-1;speak('Select Difficulty');startAutoScan()}else if(item.index===1){phase=Phase.SETTINGS;settingsHighlight=-1;updateSettingsItems();speak('Settings');startAutoScan()}else exitApp()}
+  if(phase===Phase.MAIN){if(item.index===0){beep(0,60,0.5);phase=Phase.DIFFICULTY;diffHighlight=-1;speak('Select Difficulty');startAutoScan()}else if(item.index===1){phase=Phase.SETTINGS;settingsHighlight=-1;updateSettingsItems();speak('Settings');startAutoScan()}else exitApp()}
   else if(phase===Phase.DIFFICULTY){if(item.index===3){phase=Phase.MAIN;mainHighlight=-1;speak('Main Menu');startAutoScan()}else{speak('Round 1');colorCount=[2,3,4][item.index];startNewGame()}}
   else if(phase===Phase.SETTINGS)handleSettingsAction();else if(phase===Phase.PLAYER)handlePlayerPick(item.index);sync();
  }

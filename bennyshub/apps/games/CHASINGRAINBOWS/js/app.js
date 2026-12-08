@@ -953,7 +953,7 @@
       case 'blocked': return;
       case 'double': {
         fx('doubleRainbow', {});
-        SND.play('chime', 0.35);
+        SND.play('chime', 0.245); // under the TTS voice (2026-12-08): was 0.35
         fxDo(F => { F.callout('DOUBLE DRAW!', 'rainbow'); F.burst(T.pileEl('draw'), { shape: 'star', count: 18, spread: 120 }); });
         const flights = ev.cards.map((c, i) => T.fly(T.pileEl('draw'), T.cardsEl(ev.p), faceFor(ev.p, ty(c)), { delay: i * 160 }));
         await Promise.all(flights);

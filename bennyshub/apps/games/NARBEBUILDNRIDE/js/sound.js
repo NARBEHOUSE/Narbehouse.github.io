@@ -503,11 +503,16 @@ BNR.Sound = (function () {
     function on() { return S().get('sound') && !!window.SafeAudio; }
     function level(cat) { return cat === 'train' ? S().trainVolume() : cat === 'ambient' ? S().ambientVolume() : S().volume(); }
 
+    // Under the TTS voice (2026-12-08): per-family trim on the per-call gain (each was 1).
+    const TRIM = { popup: 0.7, horn: 0.28, toot: 0.36, fanfare: 0.7, 'distant-horn': 0.7, chime: 0.7, baa: 0.7, engine: 0.7 };
+    const AMBIENT_TRIM = 0.7;   // the land ambience loops (not rain); was 1
+    const TUNNEL_TRIM = 0.47;   // the tunnel rumble loop; was 1
+
     function play(family, gain, cat) {
         if (!on()) return false;
         const list = ready[family];
         if (!list || !list.length) return false;
-        const lv = Math.max(0, Math.min(1, level(cat) * (gain === undefined ? 1 : gain)));
+        const lv = Math.max(0, Math.min(1, level(cat) * (gain === undefined ? 1 : gain) * (TRIM[family] || 1)));
         if (lv <= 0.01) return false;
         window.SafeAudio.play(pick(list), lv);
         return true;
@@ -593,7 +598,7 @@ BNR.Sound = (function () {
             const master = on() ? 1 : 0;
             Object.keys(loops).forEach(function (n) {
                 const L = loops[n];
-                stepLoop(L, dt, master * (n === 'tunnel' ? S().trainVolume() * 0.9 : S().ambientVolume()));
+                stepLoop(L, dt, master * (n === 'tunnel' ? S().trainVolume() * 0.9 * TUNNEL_TRIM : S().ambientVolume() * (n === 'rain' ? 1 : AMBIENT_TRIM)));
             });
         },
         silence: function () { Object.keys(loops).forEach(n => { loops[n].gain = 0; loops[n].vol = 0; stopLoop(loops[n]); }); },

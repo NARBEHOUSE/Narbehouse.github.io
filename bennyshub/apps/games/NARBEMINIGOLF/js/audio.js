@@ -138,10 +138,13 @@
     return true;
   }
 
+  // Under the TTS voice (2026-12-08): per-sound trim on the per-call volume (was 1 for all).
+  const TRIM = { wall: 0.7, bumper: 0.46, sail: 0.7, rattle: 0.7, splash: 0.7, cup: 0.7, fanfare: 0.62, cheer: 0.7, gatorWatch: 0.69, snap: 0.7 };
+
   function play(name, vol) {
     if (!settingsOn() || !window.SafeAudio) return;
     if (!ensure(name)) return;
-    SafeAudio.play('mg2-' + name, vol === undefined ? 0.6 : U.clamp(vol, 0, 1));
+    SafeAudio.play('mg2-' + name, (vol === undefined ? 0.6 : U.clamp(vol, 0, 1)) * (TRIM[name] || 1));
   }
 
   /** Warm the cache so the first putt isn't silent while its WAV renders. */

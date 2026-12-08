@@ -7,12 +7,17 @@
     ? new URL('../assets/audio/', script.src).href
     : new URL('assets/audio/', document.baseURI).href;
   const PREFIX = 'robotfootball:';
+  // Under the TTS voice (2026-12-08): every-play cues <= -30 dBFS, one-shot events <= -27.
+  // Was: select .52, snap .58, throw .43, catch .62, tackle .67, touchdown .59, kick .68, whistle .24,
+  // win .60, lose .44, clang .42, break .5, powerup .5, powerdown .42, charge .4, ready .55, target .42,
+  // over .45, crowd-swell .30. Sounds that fire together (catch/tackle/touchdown/win + crowd swell,
+  // whistle + powerdown, the coin toss's two selects) are set to stay under those targets as a whole.
   const volumes = Object.freeze({
-    hover: .34, select: .52, snap: .58, throw: .43, catch: .62,
-    tackle: .67, touchdown: .59, kick: .68, whistle: .24,
-    win: .60, lose: .44,
-    clang: .42, break: .5, powerup: .5, powerdown: .42, charge: .4, ready: .55, target: .42, over: .45,
-    'crowd-swell': .30
+    hover: .34, select: .25, snap: .406, throw: .213, catch: .29,
+    tackle: .18, touchdown: .116, kick: .436, whistle: .102,
+    win: .134, lose: .164,
+    clang: .145, break: .162, powerup: .136, powerdown: .0841, charge: .1, ready: .165, target: .269, over: .184,
+    'crowd-swell': .0623
   });
   let initialized = false;
   let disposed = false;
@@ -195,7 +200,8 @@
       const now = Date.now();
       if (now - lastSwell > 1600 || type === 'touchdown' || type === 'win') {
         lastSwell = now;
-        const gain = type === 'catch' || type === 'tackle' ? .15 : .38;
+        // Under the TTS voice (2026-12-08): was .15 / .38.
+        const gain = type === 'catch' || type === 'tackle' ? .05 : .0623;
         safe.play(PREFIX + 'crowd-swell', gain);
       }
     }

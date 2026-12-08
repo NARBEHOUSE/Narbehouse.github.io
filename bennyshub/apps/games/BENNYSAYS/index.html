@@ -120,13 +120,16 @@
     return URL.createObjectURL(blob);
   }
 
+  // Under the TTS voice (2026-12-08): was 0.5. A beep() level scales it (the Start beep uses 0.5).
+  const TONE_VOLUME = 0.29;
+
   // Pre-generate all tone audio elements
   function initAudio() {
     if (audioElements.length > 0) return;
     
     TONES.forEach((freq, idx) => {
       const audio = new Audio(generateToneDataURL(freq, 0.52));
-      audio.volume = 0.5;
+      audio.volume = TONE_VOLUME;
       audio.preload = 'auto';
       audioElements.push(audio);
     });
@@ -157,13 +160,14 @@
     }
   }
 
-  function beep(idx, dur) {
+  function beep(idx, dur, level) {
     if (!isAudioActive) return;
 
     const audio = audioElements[idx % audioElements.length];
     if (!audio) return;
 
     try {
+      audio.volume = TONE_VOLUME * (level === undefined ? 1 : level);
       audio.currentTime = 0;
       audio.play().catch(e => console.warn('Beep play failed:', e));
     } catch (e) {
@@ -188,7 +192,7 @@
       const o = fxCtx.createOscillator(), g = fxCtx.createGain();
       o.type = 'sine'; o.frequency.setValueAtTime(f, now + t);
       g.gain.setValueAtTime(0.0001, now + t);
-      g.gain.linearRampToValueAtTime(0.22, now + t + 0.015);
+      g.gain.linearRampToValueAtTime(0.154, now + t + 0.015); // under the TTS voice (2026-12-08): was 0.22
       g.gain.exponentialRampToValueAtTime(0.0001, now + t + 0.22);
       o.connect(g); g.connect(fxCtx.destination);
       o.start(now + t); o.stop(now + t + 0.24);
@@ -540,7 +544,7 @@
           const sel = MAIN_MENU_ITEMS[mainHighlight];
           if (sel === 'Play Game') {
              // iOS Audio Unlock Intent
-             beep(0, 60);
+             beep(0, 60, 0.5);
              
              phase = Phase.DIFFICULTY;
              diffHighlight = -1;

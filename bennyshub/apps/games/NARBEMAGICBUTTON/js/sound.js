@@ -505,12 +505,29 @@ NMB.Sound = (function () {
 
     function on() { return NMB.Settings.get('sound') && !!window.SafeAudio; }
 
+    // Under the TTS voice (2026-12-08): per-family gain on top of the volume
+    // setting, all were 1. Sized at the default volume (Medium). A family
+    // like 'plant-bell-4' falls back to 'plant-bell'. Absent = 1.
+    const TRIM = {
+        'launch-whoosh': 0.65, 'launch-whistle': 0.54, 'launch-thump': 0.62, blow: 0.31,
+        stretch: 0.7, 'giant-pop': 0.58, rain: 0.7, boing: 0.61, finish: 0.3, breeze: 0.34,
+        'plant-bell': 0.32, 'plant-horn': 0.33, 'plant-musicbox': 0.35, 'plant-xylo': 0.52, 'plant-marimba': 0.48,
+        splash: 0.7
+    };
+    // A burst is its boom and its accent together: one gain for both, by boom size (was 1).
+    const BURST_TRIM = { boom: 0.19, 'boom-big': 0.21, 'boom-soft': 0.31 };
+    function trimFor(family) {
+        if (TRIM[family] !== undefined) return TRIM[family];
+        const base = family.replace(/-\d+$/, '');
+        return TRIM[base] !== undefined ? TRIM[base] : 1;
+    }
+
     /** Play one recording of `family`, chosen at random. Returns false if none is ready. */
     function play(family, gain) {
         if (!on()) return false;
         const list = ready[family];
         if (!list || !list.length) return false;
-        const level = Math.max(0, Math.min(1, NMB.Settings.volume() * (gain === undefined ? 1 : gain)));
+        const level = Math.max(0, Math.min(1, NMB.Settings.volume() * (gain === undefined ? 1 : gain) * trimFor(family)));
         window.SafeAudio.play(pick(list), level);
         return true;
     }
@@ -533,8 +550,9 @@ NMB.Sound = (function () {
         /** A firework bursting: its boom and its accent, together. */
         burst: function (kind) {
             const layers = BURSTS[kind] || BURSTS.peony;
-            play(layers[0]);
-            play(layers[1], 0.85);
+            const k = BURST_TRIM[layers[0]] !== undefined ? BURST_TRIM[layers[0]] : 1;
+            play(layers[0], k);
+            play(layers[1], 0.85 * k);
         },
         blow: function () { play('blow'); },
         /**
@@ -552,7 +570,7 @@ NMB.Sound = (function () {
             play('pop-' + tex + '-' + step, 0.7);
             if (Math.random() < 0.15) setTimeout(function () { play('drip', 0.45); }, 90);
         },
-        splash: function () { play('splash', 0.75); play('pop-bloop-3', 0.6); },
+        splash: function () { play('splash', 0.75); play('pop-bloop-3', 0.42); },   // bloop was 0.6 (2026-12-08)
         stretch: function () { play('stretch', 0.7); },
         giantPop: function () { play('giant-pop', 0.9); },
         merge: function () { play('merge', 0.6); },
@@ -560,12 +578,12 @@ NMB.Sound = (function () {
         plant: function (kind, step) {
             if (kind === 'mushroom') { play('boing'); return; }
             play('plant-' + (FLOWER_INSTRUMENT[kind] || 'musicbox') + '-' + (step % NOTES.length));
-            if (kind === 'giant') play('shimmer', 0.5);
+            if (kind === 'giant') play('shimmer', 0.14);   // under the TTS voice (2026-12-08): was 0.5
         },
         gardenFinish: function () { play('finish'); },
         gardenReset: function (kind) {
             if (kind === 'breeze') play('breeze');
-            else if (kind === 'carry') { play('flutter', 0.7); play('shimmer', 0.5); }
+            else if (kind === 'carry') { play('flutter', 0.7); play('shimmer', 0.35); }   // shimmer was 0.5 (2026-12-08)
             else if (kind === 'rain') play('rain', 0.8);
             // The bunny's own hops make its sound, one per hop.
         },

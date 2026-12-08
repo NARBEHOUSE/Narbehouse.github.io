@@ -575,21 +575,25 @@ RT.audio = (function () {
      `sonarPing` is one call of it. `sonarEcho` is what comes back once
      something down there starts to rise: the same shape, an octave and a half
      below, half a second late and slower to fade. */
+  // under the TTS voice (2026-12-08): sonar, echo and bell scale, was 1
+  const SCENE_GAIN = 0.7;
   function sonarPing() {
     if (!enabled || !ensure()) return;
-    tone(587.33, 2.6, { type: 'triangle', vol: 0.13 });                    // D5
-    tone(880.00, 2.2, { type: 'triangle', vol: 0.09, delay: 0.16 });       // A5
+    const k = SCENE_GAIN;
+    tone(587.33, 2.6, { type: 'triangle', vol: 0.13 * k });                // D5
+    tone(880.00, 2.2, { type: 'triangle', vol: 0.09 * k, delay: 0.16 });   // A5
     /* The water it goes into. Barely there, and it stops the two notes
        sounding like a doorbell in a hallway. */
-    noise(1.8, { freq: 420, freqTo: 120, vol: 0.035, filterType: 'lowpass' });
+    noise(1.8, { freq: 420, freqTo: 120, vol: 0.035 * k, filterType: 'lowpass' });
   }
 
   function sonarEcho() {
     if (!enabled || !ensure()) return;
-    tone(146.83, 3.4, { type: 'sine', vol: 0.16, delay: 0.5 });            // D3
-    tone(220.00, 3.0, { type: 'sine', vol: 0.11, delay: 0.72 });           // A3
+    const k = SCENE_GAIN;
+    tone(146.83, 3.4, { type: 'sine', vol: 0.16 * k, delay: 0.5 });        // D3
+    tone(220.00, 3.0, { type: 'sine', vol: 0.11 * k, delay: 0.72 });       // A3
     /* Something displacing a great deal of water, a long way down. */
-    noise(2.6, { freq: 180, freqTo: 55, vol: 0.10, filterType: 'lowpass' });
+    noise(2.6, { freq: 180, freqTo: 55, vol: 0.10 * k, filterType: 'lowpass' });
   }
 
   /* A ping every couple of seconds for as long as the dish is in the water.
@@ -617,10 +621,10 @@ RT.audio = (function () {
                       [587.33, 2.6, 0.065], [698.46, 1.9, 0.045],
                       [1174.66, 1.1, 0.028]];
     PARTIALS.forEach(function (p) {
-      tone(p[0], p[1], { type: 'sine', vol: p[2], delay: d });
+      tone(p[0], p[1], { type: 'sine', vol: p[2] * SCENE_GAIN, delay: d });
     });
     /* The clapper hitting it, which is the half of a bell that is not tone. */
-    noise(0.10, { freq: 2600, freqTo: 900, vol: 0.07, delay: d });
+    noise(0.10, { freq: 2600, freqTo: 900, vol: 0.07 * SCENE_GAIN, delay: d });
   }
 
   /** Twice, out over the water, the way a warden would. */

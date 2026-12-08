@@ -123,14 +123,14 @@ function playSound(type) {
     } else if (type === 'select') {
         osc.type = 'square';
         osc.frequency.setValueAtTime(660, ctx.currentTime);
-        gainNode.gain.setValueAtTime(0.1, ctx.currentTime);
+        gainNode.gain.setValueAtTime(0.063, ctx.currentTime); // under the TTS voice (2026-12-08): was 0.1
         osc.start();
         osc.stop(ctx.currentTime + 0.1);
     } else if (type === 'drop') {
         osc.type = 'triangle';
         osc.frequency.setValueAtTime(500, ctx.currentTime);
         osc.frequency.linearRampToValueAtTime(200, ctx.currentTime + 0.3);
-        gainNode.gain.setValueAtTime(0.2, ctx.currentTime);
+        gainNode.gain.setValueAtTime(0.063, ctx.currentTime); // under the TTS voice (2026-12-08): was 0.2
         osc.start();
         osc.stop(ctx.currentTime + 0.3);
     } else if (type === 'win') {
@@ -143,7 +143,7 @@ function playSound(type) {
             g.connect(ctx.destination);
             o.type = 'sine';
             o.frequency.setValueAtTime(freq, ctx.currentTime + i * 0.15);
-            g.gain.setValueAtTime(0.15, ctx.currentTime + i * 0.15);
+            g.gain.setValueAtTime(0.075, ctx.currentTime + i * 0.15); // under the TTS voice (2026-12-08): was 0.15
             g.gain.linearRampToValueAtTime(0, ctx.currentTime + i * 0.15 + 0.3);
             o.start(ctx.currentTime + i * 0.15);
             o.stop(ctx.currentTime + i * 0.15 + 0.3);

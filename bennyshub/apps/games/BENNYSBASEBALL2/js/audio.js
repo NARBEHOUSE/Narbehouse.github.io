@@ -6,6 +6,11 @@
 // behavior from v1 baseball's AudioSystem for the hold-to-charge swing.
 // ═══════════════════════════════════════════════════════════════════════════════
 
+// Per-sound output trim for play()'s procedural sounds, under the TTS voice (2026-12-08); each was 1
+// (unlisted sounds stay 1). Every-play cues <= -30 dBFS, one-shot events <= -27. 'homer' here is
+// only the fallback fanfare; the recordings' volumes are set in the constructor.
+const SFX_TRIM = Object.freeze({ select: 0.7, fail: 0.51, bigHit: 0.7, homer: 0.54 });
+
 class AudioSystem {
     constructor() {
         this.ctx = null;
@@ -77,7 +82,7 @@ class AudioSystem {
     _tryTrack(i) {
         if (i >= this.musicCandidates.length) return;
         const audio = new Audio(this.musicCandidates[i]);
-        audio.volume = 0.144;   // 20% quieter than the original 0.18
+        audio.volume = 0.0932;  // under the TTS voice (2026-12-08): was 0.144 (and 0.18 before that)
         audio.loop = false;
         audio.addEventListener('canplaythrough', () => {
             this.music = audio;
@@ -162,7 +167,11 @@ class AudioSystem {
         if (!ctx) return;
 
         const now = ctx.currentTime;
-        const connect = (node, g) => { node.connect(g); g.connect(ctx.destination); };
+        // Every sound below goes out through a per-sound trim (SFX_TRIM, under the TTS voice, 2026-12-08).
+        const out = ctx.createGain();
+        out.gain.value = SFX_TRIM[type] || 1;
+        out.connect(ctx.destination);
+        const connect = (node, g) => { node.connect(g); g.connect(out); };
 
         switch (type) {
             case 'scan': {
@@ -194,7 +203,7 @@ class AudioSystem {
                 bp.frequency.exponentialRampToValueAtTime(300, now + 0.15);
                 const src = ctx.createBufferSource(), g = ctx.createGain();
                 g.gain.setValueAtTime(0.24, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
-                src.buffer = buf; src.connect(bp); bp.connect(g); g.connect(ctx.destination);
+                src.buffer = buf; src.connect(bp); bp.connect(g); g.connect(out);
                 src.start(now);
                 break;
             }
@@ -253,7 +262,7 @@ class AudioSystem {
                 const hf = ctx.createBiquadFilter(); hf.type = 'highpass'; hf.frequency.value = 2200;
                 const src2 = ctx.createBufferSource(), g2 = ctx.createGain();
                 g2.gain.setValueAtTime(0.10, now); g2.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
-                src2.buffer = buf2; src2.connect(hf); hf.connect(g2); g2.connect(ctx.destination);
+                src2.buffer = buf2; src2.connect(hf); hf.connect(g2); g2.connect(out);
                 src2.start(now);
                 break;
             }
@@ -324,7 +333,7 @@ class AudioSystem {
                 const src = ctx.createBufferSource(), lp = ctx.createBiquadFilter(), g = ctx.createGain();
                 lp.type = 'lowpass'; lp.frequency.value = 1800;
                 g.gain.setValueAtTime(0.12, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.5);
-                src.buffer = buf; src.connect(lp); lp.connect(g); g.connect(ctx.destination);
+                src.buffer = buf; src.connect(lp); lp.connect(g); g.connect(out);
                 src.start(now);
                 break;
             }
@@ -340,7 +349,7 @@ class AudioSystem {
                 const src = ctx.createBufferSource(), lp = ctx.createBiquadFilter(), g = ctx.createGain();
                 lp.type = 'bandpass'; lp.frequency.value = 900; lp.Q.value = 0.5;
                 g.gain.setValueAtTime(0.18, now);
-                src.buffer = buf; src.connect(lp); lp.connect(g); g.connect(ctx.destination);
+                src.buffer = buf; src.connect(lp); lp.connect(g); g.connect(out);
                 src.start(now);
                 break;
             }

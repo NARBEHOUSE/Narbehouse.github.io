@@ -1054,7 +1054,7 @@ function zoneTone(zoneIndex) {
     const gain = ctx.createGain();
     osc.type = 'sine';
     osc.frequency.value = ZONE_FREQS[zoneIndex];
-    gain.gain.setValueAtTime(0.35, ctx.currentTime);
+    gain.gain.setValueAtTime(0.21, ctx.currentTime); // under the TTS voice (2026-12-08): was 0.35
     gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.18);
     osc.connect(gain); gain.connect(ctx.destination);
     osc.start(); osc.stop(ctx.currentTime + 0.14);

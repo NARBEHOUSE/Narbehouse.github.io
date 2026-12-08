@@ -25,6 +25,13 @@ NSS.Sound = (function () {
     let cur = -1, dur = 0, url = null, playing = false, token = 0, duck = 1;
     const made = Object.create(null);
 
+    // Under the TTS voice (2026-12-08): per-sound gain on top of the volume
+    // setting, all were 1. Sized at the default volume (Medium).
+    // bell: one note; celebrate: extra on the four-bell flourish;
+    // listen: the rendered Listen performance. The menu select blip (website
+    // built-in) is already under the voice and stays as it was.
+    const TRIM = { bell: 0.32, celebrate: 0.4, listen: 0.13 };
+
     function S() { return NSS.Settings; }
     function on() { return S().get('sound'); }
     function level() { return on() ? S().volume() : 0; }
@@ -32,7 +39,8 @@ NSS.Sound = (function () {
 
     function applyVolume() {
         const v = Math.max(0, Math.min(1, level() * duck));
-        els.concat(listenAudio).forEach(function (a) { try { a.volume = v; } catch (e) { /* ignore */ } });
+        els.forEach(function (a) { try { a.volume = v; } catch (e) { /* ignore */ } });
+        try { listenAudio.volume = v * TRIM.listen; } catch (e) { /* ignore */ }
     }
 
     /** Where we are in the loop, 0 to 1. */
@@ -160,7 +168,7 @@ NSS.Sound = (function () {
     function shotName(layer, v) { return 'nss-' + layer.id + (layer.type === 'tone' ? '-' + v : ''); }
 
     function shot(layer, v) { shotPlay(shotName(layer, v), function () { return NSS.Synth.shotUrl(layer, v); }, 1); }
-    function bell(m) { shotPlay('nss-bell-' + m, function () { return NSS.Synth.bellUrl(m); }, 1); }
+    function bell(m, extra) { shotPlay('nss-bell-' + m, function () { return NSS.Synth.bellUrl(m); }, TRIM.bell * (extra || 1)); }
     function beep(n) { shotPlay('nss-beep-' + n, function () { return NSS.Synth.beepUrl(440 + n * 110); }, 0.6); }
 
     /** Built-in SafeAudio blips for moving and choosing in menus. */
@@ -168,7 +176,7 @@ NSS.Sound = (function () {
     function choose() { if (on() && window.SafeAudio) window.SafeAudio.play('select', level() * 0.55); }
 
     function celebrate() {
-        [60, 64, 67, 72].forEach(function (m, k) { setTimeout(function () { bell(m); }, k * 110); });
+        [60, 64, 67, 72].forEach(function (m, k) { setTimeout(function () { bell(m, TRIM.celebrate); }, k * 110); });
     }
 
     /** Make the one-off sounds a few at a time after boot, so nothing waits later. */

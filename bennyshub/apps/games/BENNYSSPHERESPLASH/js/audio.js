@@ -21,8 +21,14 @@ SS.audio = (function () {
 
   const BASE = 'audio/';
   /* ── Levels (files are already matched in loudness; these set the mix) ── */
-  const SFX_VOL = 0.9, MENU_VOL = 0.8, CROWD_BED = 0.28, CROWD_CUE = 0.38, MUSIC_VOL = 0.48, STING_VOL = 0.54;
+  // Under the TTS voice (2026-12-08): was CROWD_CUE 0.38, MUSIC_VOL 0.48, STING_VOL 0.54; menu select was
+  // MENU_VOL 0.8. CROWD_CUE and STING_VOL also keep goal / save / full-time moments <= -27 dBFS as a whole.
+  const SFX_VOL = 0.9, MENU_VOL = 0.8, MENU_SELECT_VOL = 0.56, CROWD_BED = 0.28, CROWD_CUE = 0.0891, MUSIC_VOL = 0.231, STING_VOL = 0.141;
   const DUCK_CROWD = 0.28, DUCK_MUSIC = 0.3, DUCK_SFX = 0.65, STING_DUCK = 0.35;
+  // Per-sound trims on SFX_VOL, under the TTS voice (2026-12-08): each was 1 (unlisted sounds stay 1).
+  // Every-play cues (pass, shot + crowd swell) <= -30 dBFS, one-shot events <= -27, also when they fire
+  // together (goal + roar + sting, save + groan + keeper's tech, a tackle with up to three techs).
+  const SFX_TRIM = { whistle: 0.685, pass: 0.7, shot: 0.251, tackle: 0.41, save: 0.54, goal: 0.272, tech: 0.16, decision: 0.603 };
   const SWELL_GAP = 1600;            // ms: one "ooh" at a time
   const PUMP_MS = 50;
 
@@ -55,13 +61,13 @@ SS.audio = (function () {
   /** A match sound: whistle, pass, catch, shot, tackle, block, save, goal, tech, decision. */
   function play(name, vol) {
     if (!setting('sfx')) return;
-    shot('ss-' + name, SFX_VOL * (vol == null ? 1 : vol) * (talking() ? DUCK_SFX : 1));
+    shot('ss-' + name, SFX_VOL * (SFX_TRIM[name] || 1) * (vol == null ? 1 : vol) * (talking() ? DUCK_SFX : 1));
   }
   /** Menu feedback: move, select, or SafeAudio's own 'bust' for a locked item. */
   function menu(kind) {
     if (!setting('sfx')) return;
     if (kind === 'blocked') { try { if (safe()) safe().play('bust', 0.2); } catch (e) { /* ignore */ } return; }
-    shot('ss-' + (kind === 'move' ? 'move' : 'select'), MENU_VOL);
+    shot('ss-' + (kind === 'move' ? 'move' : 'select'), kind === 'move' ? MENU_VOL : MENU_SELECT_VOL);
   }
   /** The pause hold's rising ticks: they are how the hold is felt eyes-closed, so never ducked. */
   function tick(sec) { if (setting('sfx')) shot('ss-tick' + clamp(sec, 1, 5), 0.55); }

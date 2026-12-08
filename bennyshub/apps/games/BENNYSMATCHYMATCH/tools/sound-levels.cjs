@@ -1,0 +1,101 @@
+/**
+ * Benny's Matchy Match - measure every card sound in each shipped pack and write a per-clip gain, so a clip plays at
+ * or under -24 dBFS (3 dB under the hub's spoken voice) at its own level instead of one volume for all.
+ *
+ *   node tools/sound-levels.cjs        (needs ffmpeg/ffprobe on the PATH)
+ *
+ * Run it again after adding, removing or replacing sounds in a pack folder.
+ * For every pack in assetManifest.json it writes sound-levels/<pack file name>, e.g.
+ * sound-levels/adult_cartoons.json: { pack, gains: { "<clip path as script.js builds it>": gain } }, one entry per
+ * sound file the pack's cards use. script.js loads it with the pack; a clip without a gain (or a pack without the
+ * file) plays at CARD_SOUND_VOLUME.
+ *
+ * The level of a sound is the loudest 400 ms of it, as RMS in dBFS averaged over the speakers (a sound shorter than
+ * 400 ms counts as padded with silence to 400 ms). The hub's voice measures about -21 dBFS on this scale.
+ * gain = 1 when the level is already at or under -24, else min(0.7, 10^((-24 - level) / 20)), 2 significant figures
+ * rounded down.
+ */
+'use strict';
+const fs = require('node:fs');
+const path = require('node:path');
+const { spawnSync } = require('node:child_process');
+
+const GAME = path.join(__dirname, '..');
+const OUT_DIR = path.join(GAME, 'sound-levels');
+const TARGET = -24;
+const AUDIO = /\.(mp3|wav|ogg|m4a|webm|aac|flac)$/i;
+
+const SR = 16000;
+function level(file) {
+    const probe = spawnSync('ffprobe', ['-v', 'error', '-show_entries', 'stream=channels', '-of', 'csv=p=0', file]);
+    const ch = Math.max(1, parseInt(String(probe.stdout).trim(), 10) || 1);
+    const r = spawnSync('ffmpeg', ['-v', 'error', '-i', file, '-ar', String(SR), '-f', 'f32le', '-'], { maxBuffer: 1 << 28 });
+    if (r.status !== 0 || !r.stdout || r.stdout.length < 4 * ch) throw new Error('could not decode ' + file);
+    const b = r.stdout, n = Math.floor(b.length / 4 / ch);
+    const x = new Float32Array(b.buffer.slice(b.byteOffset, b.byteOffset + n * ch * 4));
+    const pw = new Float64Array(n);                          // power per frame, averaged over the speakers
+    for (let i = 0; i < n; i++) { let s = 0; for (let c = 0; c < ch; c++) { const v = x[i * ch + c]; s += v * v; } pw[i] = s / ch; }
+    const W = Math.round(SR * 0.4);
+    let s = 0, best = 0;
+    for (let i = 0; i < n; i++) { s += pw[i]; if (i >= W) s -= pw[i - W]; if (s > best) best = s; }
+    return best > 0 ? 10 * Math.log10(best / W) : -120;
+}
+
+function gainFor(db) {
+    if (db <= TARGET) return 1;
+    const need = Math.min(0.7, Math.pow(10, (TARGET - db) / 20));
+    const p = Math.pow(10, Math.floor(Math.log10(need)) - 1);
+    return +(Math.floor(need / p + 1e-9) * p).toFixed(6);
+}
+
+// Same as categoryToFolderName() in script.js.
+function categoryToFolderName(catName) {
+    if (!catName || catName === 'Unassigned') return '';
+    const mappings = {
+        'The Simpsons': 'simpsons', 'Aqua Teen Hunger Force': 'athf', 'Family Guy': 'familyguy',
+        'South Park': 'southpark', 'Futurama': 'futurama', 'Jen Hamilton': 'jenhamilton'
+    };
+    if (mappings[catName]) return mappings[catName];
+    return catName.toLowerCase().replace(/[^a-z0-9]/g, '');
+}
+
+// Every sound file a pack's cards use, as the path playSound() in script.js builds it.
+function clipPaths(pack, data) {
+    const parts = pack.split('/');
+    const packBasePath = parts.length >= 3 ? parts.slice(0, -1).join('/') + '/' : 'packs/';
+    const out = new Set();
+    for (const [catName, cards] of Object.entries(data.categories || {})) {
+        const folder = categoryToFolderName(catName);
+        for (const card of cards || []) {
+            const sounds = Array.isArray(card.sound) ? card.sound : card.sound ? [card.sound] : [];
+            for (const snd of sounds) {
+                if (typeof snd !== 'string' || !snd || /^(https?:|data:)/.test(snd)) continue;
+                out.add(/^(packs|assets)\//.test(snd) ? snd : packBasePath + (folder ? folder + '/' : '') + snd);
+            }
+        }
+    }
+    return [...out].sort();
+}
+
+const manifest = JSON.parse(fs.readFileSync(path.join(GAME, 'assetManifest.json'), 'utf8'));
+fs.mkdirSync(OUT_DIR, { recursive: true });
+for (const pack of manifest.packs || []) {
+    const parts = pack.split('/');
+    const data = JSON.parse(fs.readFileSync(path.join(GAME, pack), 'utf8'));
+    const gains = {}, levels = [], missing = [];
+    for (const rel of clipPaths(pack, data)) {
+        const file = path.join(GAME, rel);
+        let db = null;
+        if (AUDIO.test(rel) && fs.existsSync(file)) { try { db = level(file); } catch (e) { db = null; } }
+        if (db === null) { missing.push(rel); continue; }
+        gains[rel] = gainFor(db);
+        levels.push(db);
+    }
+    if (missing.length) console.warn(pack + ': ' + missing.length + ' sound file(s) missing or unreadable, left at the default volume: ' + missing.slice(0, 5).join(', '));
+    const out = { pack: pack, about: 'Generated by tools/sound-levels.cjs - do not edit. Per-clip volume (0-1) for this pack.', gains: gains };
+    const outFile = path.join(OUT_DIR, parts[parts.length - 1]);
+    fs.writeFileSync(outFile, JSON.stringify(out, null, 1) + '\n');
+    if (!levels.length) { console.log(pack + ': no sound files'); continue; }
+    const lo = Math.min(...levels), hi = Math.max(...levels);
+    console.log(pack + ': ' + levels.length + ' clips, ' + hi.toFixed(1) + ' to ' + lo.toFixed(1) + ' dBFS -> ' + path.relative(GAME, outFile));
+}

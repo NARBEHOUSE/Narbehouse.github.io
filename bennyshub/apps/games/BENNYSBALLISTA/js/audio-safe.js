@@ -7,7 +7,10 @@ for(const name of ['boulder-land','crumble','creak','explosion','fire','split','
 for(const name of ['hover','select','score','win','lose','bust'])S?.preload(name);
 for(const name of ['near','hit','danger'])preload('ballista-aim-'+name,'audio/generated/aim-'+name+'.wav');
 preload('ballista-pickup','audio/generated/pickup.wav');S?.setEnabled(enabled);
-function play(name,v=.5,priority=false){if(!enabled)return;const duck=window.speechSynthesis?.speaking? .23:clock<aimUntil?.22:1;const gentle=RT.effects?.getIntensity()==='full'?1:.7;S?.play(name,U.clamp(v*(priority?1:duck*gentle),0,1));}
+// under the TTS voice (2026-12-08): per-sound gain on the call volume, all were 1
+const TRIM={'siege-explosion':.2,'ballista-pickup':.68,'siege-split':.7,'siege-boulder-land':.38};
+function trim(name){if(TRIM[name]!==undefined)return TRIM[name];if(/^siege-(wood|stone|glass|metal)-/.test(name))return .36;if(name.startsWith('siege-launch-'))return .51;if(name.startsWith('ballista-aim-'))return .4;return 1;}
+function play(name,v=.5,priority=false){if(!enabled)return;const duck=window.speechSynthesis?.speaking? .23:clock<aimUntil?.22:1;const gentle=RT.effects?.getIntensity()==='full'?1:.7;S?.play(name,U.clamp(v*trim(name)*(priority?1:duck*gentle),0,1));}
 function ready(key,seconds){if(clock-(times.get(key)??-Infinity)<seconds)return false;times.set(key,clock);return true;}
 function budget(){if(clock-windowStart>.25){windowStart=clock;voices=0;}return voices++<6;}
 function familyOf(m){return m?.crown?'crown':m?.guard?'guard':m?.explodes?'barrel':m?.glass?'glass':['steel','metal'].includes(m?.family)||m?.id==='X'?'metal':m?.family||'stone';}

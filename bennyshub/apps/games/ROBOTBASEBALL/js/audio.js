@@ -8,12 +8,18 @@
     : new URL('assets/audio/', document.baseURI).href;
   const PREFIX = 'robotbaseball:';
   // Cues heard on every pitch (mitt, chirps, ladder) are short and quiet; big moments are louder.
+  // Under the TTS voice (2026-12-08): every-pitch cues <= -30 dBFS, one-shot events <= -27.
+  // Was: select .52, crack .7, whoosh .32, slide .4, tier1-4 .32/.32/.34/.36, out .4, safe .38, run .5,
+  // scuffle .36, homer .6, win .60, lose .44, break .45, powerup .5, powerdown .4, charge .38, ready .5,
+  // target .4, crowd-swell .30, hover .34, mitt .38, zones .26/.24/.24. Sounds that fire together (the
+  // pitch's mitt/whoosh/call, contact, outs, safe, walk, the charge ladder + zone chirp, homer/win/run +
+  // crowd swell, a steal choice) are set to stay under those targets as a whole.
   const volumes = Object.freeze({
-    hover: .34, select: .52, crack: .7, mitt: .38, whoosh: .32, bunt: .45, slide: .4,
-    tier1: .32, tier2: .32, tier3: .34, tier4: .36, 'zone-favorable': .26, 'zone-neutral': .24, 'zone-difficult': .24,
-    out: .4, safe: .38, run: .5, scuffle: .36, homer: .6, win: .60, lose: .44,
-    break: .45, powerup: .5, powerdown: .4, charge: .38, ready: .5, target: .4,
-    'crowd-swell': .30
+    hover: .285, select: .18, crack: .389, mitt: .257, whoosh: .134, bunt: .45, slide: .142,
+    tier1: .188, tier2: .188, tier3: .197, tier4: .204, 'zone-favorable': .213, 'zone-neutral': .197, 'zone-difficult': .197,
+    out: .115, safe: .208, run: .237, scuffle: .252, homer: .151, win: .131, lose: .164,
+    break: .07, powerup: .177, powerdown: .0988, charge: .12, ready: .211, target: .269,
+    'crowd-swell': .0785
   });
   let initialized = false;
   let disposed = false;
@@ -196,7 +202,8 @@
       const now = Date.now();
       if (now - lastSwell > 1600 || type === 'homer' || type === 'win') {
         lastSwell = now;
-        const gain = type === 'crack' || type === 'out' ? .15 : .38;
+        // Under the TTS voice (2026-12-08): was .15 / .38.
+        const gain = type === 'crack' || type === 'out' ? .0623 : .0785;
         safe.play(PREFIX + 'crowd-swell', gain);
       }
     }

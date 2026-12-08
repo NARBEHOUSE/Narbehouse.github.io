@@ -60,7 +60,9 @@ class AudioManager {
         // Play file-based sounds
         if (this.sounds[name]) {
             const sound = this.sounds[name].cloneNode();
-            sound.volume = 0.6;
+            // Under the TTS voice (2026-12-08): hole was 0.6, splash was 0.6.
+            const FILE_VOL = { hole: 0.42, splash: 0.42 };
+            sound.volume = FILE_VOL[name] !== undefined ? FILE_VOL[name] : 0.6;
             sound.play().catch(e => console.warn("Audio play failed:", e));
             return;
         }
@@ -71,22 +73,24 @@ class AudioManager {
             
             if (name === 'cheer') {
                 // Celebration chord
-                this.playTone(ctx, 523.25, 0, 0.5); // C5
-                this.playTone(ctx, 659.25, 0.1, 0.5); // E5
-                this.playTone(ctx, 783.99, 0.2, 0.5); // G5
-                this.playTone(ctx, 1046.50, 0.3, 0.8); // C6
+                // Under the TTS voice (2026-12-08): peak 0.082, was 0.2.
+                this.playTone(ctx, 523.25, 0, 0.5, 0.082); // C5
+                this.playTone(ctx, 659.25, 0.1, 0.5, 0.082); // E5
+                this.playTone(ctx, 783.99, 0.2, 0.5, 0.082); // G5
+                this.playTone(ctx, 1046.50, 0.3, 0.8, 0.082); // C6
             } else if (name === 'bush') {
                 // Low pitch sound for bush interaction
                 this.playTone(ctx, 120, 0, 0.2); // Low thud
             } else if (name === 'glow') {
                 // Cute high chime for hole highlight
-                this.playTone(ctx, 880.00, 0, 0.3); // A5
-                this.playTone(ctx, 1760.00, 0.1, 0.4); // A6
+                // Under the TTS voice (2026-12-08): peak 0.094, was 0.2.
+                this.playTone(ctx, 880.00, 0, 0.3, 0.094); // A5
+                this.playTone(ctx, 1760.00, 0.1, 0.4, 0.094); // A6
             }
         }
     }
 
-    playTone(ctx, freq, delay, duration) {
+    playTone(ctx, freq, delay, duration, peak = 0.2) {
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
         osc.connect(gain);
@@ -96,8 +100,8 @@ class AudioManager {
         osc.frequency.value = freq;
         
         gain.gain.setValueAtTime(0, ctx.currentTime + delay);
-        gain.gain.linearRampToValueAtTime(0.2, ctx.currentTime + delay + 0.05);
-        gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + delay + duration);
+        gain.gain.linearRampToValueAtTime(peak, ctx.currentTime + delay + 0.05);
+        gain.gain.exponentialRampToValueAtTime(peak * 0.05, ctx.currentTime + delay + duration); // same shape at any peak (0.01 at 0.2)
         
         osc.start(ctx.currentTime + delay);
         osc.stop(ctx.currentTime + delay + duration);

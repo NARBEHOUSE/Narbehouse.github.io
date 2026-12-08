@@ -1789,6 +1789,29 @@
     inst('marimba', o, 0.09, midiHz(79), 0.15, 0.8);
   }, { verb: [0.1, 0.6] });
 
+  /* Under the TTS voice (2026-12-08): dB trims on the levels above (and on the peg voices,
+   * 'peg@<mode>'), so effects sit under the hub's speech. On a loudest-400 ms meter at play
+   * volume: frequent cues (menus, launch, drain, and the peg, pop and bounce streams of a
+   * shot) end at or under -30 dB, one-off events at or under -27 dB. Every trim is at least
+   * -3.1 dB (x0.7). Key: the sound's name, else its name without the :step. */
+  const UNDER_VOICE = {
+    // frequent cues
+    menuSelect: -3.1, menuBack: -3.1, menuBlocked: -3.1, pauseOpen: -3.1, pauseClose: -3.1, holdTick: -3.1,
+    launch: -6.7, 'launch@cozy': -4.9, spray: -7.6, drain: -3.1,
+    'peg@cozy': -9.5, 'peg@vivid': -11.1, 'peg@hyper': -12.5, lantern: -9, gem: -9, key: -9,
+    pop: -7.3, 'pop@cozy': -5.4, 'pop@hyper': -9.2,
+    bumper: -7, armor: -7, plate: -7, crack: -7, clank: -3.1, wall: -3.1,
+    // one-off events
+    goalMet: -8.8, blast: -7.3, 'blast@cozy': -3.6, hole: -5.4, extra: -4, fire: -3.9, catch: -3.8,
+    multiplier: -3.8, finalApproach: -3.5, zap: -3.2, 'zap@cozy': -3.1, fever: -3.1, freeBall: -3.1,
+    shrink: -3.1, style: -3.1, portal: -3.1, spike: -3.1, multiball: -3.1, brickBreak: -3.1, gate: -3.1,
+    levelStart: -3.1, slot: -3.1, sludge: -3.1, thief: -3.1, 'thief@cozy': -3.1, refill: -3.1, star: -3.1
+  };
+  Object.keys(SFX).forEach((k) => {
+    const t = UNDER_VOICE[k] !== undefined ? UNDER_VOICE[k] : UNDER_VOICE[k.replace(/:\d+/, '')];
+    if (t) SFX[k].level += t;
+  });
+
   /* ══════════════════════════════════════════════════════════════════════
    * 6. Pegs — the heart of the game's sound
    * ══════════════════════════════════════════════════════════════════════
@@ -1847,6 +1870,8 @@
       bakeEcho(o, 0.19, [0.34, 0.13], 2600);
     } }
   };
+
+  PEG_MODES.forEach((m) => { PEG_VOICE[m].level += UNDER_VOICE['peg@' + m] || 0; });   // under the TTS voice
 
   /** Render one peg note: the play volume seats every pitch at the same loudness, highs a touch softer. */
   function renderPeg(mode, midi) { return drain(renderPegGen(mode, midi)); }
@@ -3059,7 +3084,7 @@
   const PREFIX = 'p3-';        // SafeAudio names: never a built-in name (select, hover, pop …)
   const SLICE_MS = 8;          // most time one render slice may take
   const MUSIC_BASE = 0.3;      // loops are mastered to about -14 dB; this seats them under the effects
-  const STING_BASE = 0.42;     // stingers sit a little above the music they interrupt
+  const STING_BASE = 0.19;     // stingers sit a little above the music they interrupt (under the TTS voice, 2026-12-08: was 0.42)
   const DUCK_SPEECH = 0.3;     // music level while text-to-speech is talking
   const DUCK_SFX = 0.65;       // non-critical effects while it is talking
   const MAX_SONGS = 4;         // rendered loops kept (about 5-6 MB each); least recently used is dropped

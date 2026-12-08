@@ -29,11 +29,15 @@ window.BattlePresentation = (() => {
         window.SafeAudio?.setEnabled(settings.sound);
         if (reduced) document.querySelectorAll('.shot-effect, .shot-tracer').forEach(el => el.remove());
     }
+    // Share of the effects volume per sound; anything not listed plays at .8.
+    // Under the TTS voice (2026-12-08): launch, hit, miss and sunk were .8. The built-in
+    // sounds (select, place, error, win, lose) already sit under it at .8 here.
+    const SOUND_LEVEL = {scan:.22, launch:.56, hit:.41, miss:.56, sunk:.36};
     function sound(type) {
         if (!window.SafeAudio) return;
         const name = ({scan:'hover', place:'score', error:'bust'})[type] || type;
         SafeAudio.play(soundNames.includes(name) ? 'boats-' + name : name,
-            volume * (type === 'scan' ? .22 : .8));
+            volume * (SOUND_LEVEL[type] ?? .8));
     }
     function shipSVG(ship, vertical = false) {
         const w = ship.length * 100;

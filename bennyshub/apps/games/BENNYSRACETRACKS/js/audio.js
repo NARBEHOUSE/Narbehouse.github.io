@@ -20,6 +20,7 @@ RT.audio = (function () {
   let enabled = U.load('sound', true);
 
   /* Continuous engine drone */
+  const ENGINE_LEVEL = 0.42;   // under the TTS voice (2026-12-08): was 1
   let engineOsc = null, engineSub = null, engineFilter = null, engineGain = null;
   let engineRunning = false;
 
@@ -154,7 +155,7 @@ RT.audio = (function () {
 
       engineOsc.start();
       engineSub.start();
-      engineGain.gain.exponentialRampToValueAtTime(0.09, now() + 0.6);
+      engineGain.gain.exponentialRampToValueAtTime(0.09 * ENGINE_LEVEL, now() + 0.6);
       engineRunning = true;
     } catch (e) { /* ignore */ }
   }
@@ -168,7 +169,7 @@ RT.audio = (function () {
       engineOsc.frequency.setTargetAtTime(base, t, 0.08);
       engineSub.frequency.setTargetAtTime(base * 0.5, t, 0.08);
       engineFilter.frequency.setTargetAtTime(480 + speedNorm * 1500, t, 0.12);
-      engineGain.gain.setTargetAtTime(enabled ? (0.055 + speedNorm * 0.075) : 0.0001, t, 0.15);
+      engineGain.gain.setTargetAtTime(enabled ? (0.055 + speedNorm * 0.075) * ENGINE_LEVEL : 0.0001, t, 0.15);
     } catch (e) { /* ignore */ }
   }
 

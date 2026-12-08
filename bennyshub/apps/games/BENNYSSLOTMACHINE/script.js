@@ -28,12 +28,21 @@ function initAudio() {
     }
 }
 
+// Under the TTS voice (2026-12-08): per-sound trims on the effects bus for the loudest effects (all were 1).
+const SFX_TRIM = { bigWin: 0.63, megaWin: 0.43, bonusTrigger: 0.7, suspense: 0.7 };
+
 // Sound effect functions
 function playSound(type) {
     if (!audioCtx || !settings.sound) return;
     if (audioCtx.state === 'suspended') audioCtx.resume();
     
     const now = audioCtx.currentTime;
+    let sfxBus = sfxGain;
+    if (SFX_TRIM[type]) {
+        sfxBus = audioCtx.createGain();
+        sfxBus.gain.value = SFX_TRIM[type];
+        sfxBus.connect(sfxGain);
+    }
     
     switch(type) {
         case 'spin':
@@ -121,7 +130,7 @@ function playSound(type) {
                 gain.gain.exponentialRampToValueAtTime(0.01, now + i * 0.08 + 0.5);
                 osc.connect(gain);
                 osc2.connect(gain);
-                gain.connect(sfxGain);
+                gain.connect(sfxBus);
                 osc.start(now + i * 0.08);
                 osc2.start(now + i * 0.08);
                 osc.stop(now + i * 0.08 + 0.6);
@@ -141,7 +150,7 @@ function playSound(type) {
                 gain.gain.setValueAtTime(0.12, now + 0.3);
                 gain.gain.exponentialRampToValueAtTime(0.01, now + 1.5);
                 osc.connect(gain);
-                gain.connect(sfxGain);
+                gain.connect(sfxBus);
                 osc.start(now);
                 osc.stop(now + 1.6);
             }
@@ -154,7 +163,7 @@ function playSound(type) {
             impactGain.gain.setValueAtTime(0.3, now);
             impactGain.gain.exponentialRampToValueAtTime(0.01, now + 0.6);
             impact.connect(impactGain);
-            impactGain.connect(sfxGain);
+            impactGain.connect(sfxBus);
             impact.start(now);
             impact.stop(now + 0.7);
             break;
@@ -170,7 +179,7 @@ function playSound(type) {
                 gain.gain.setValueAtTime(0.15, now + i * 0.06);
                 gain.gain.exponentialRampToValueAtTime(0.01, now + i * 0.06 + 0.4);
                 osc.connect(gain);
-                gain.connect(sfxGain);
+                gain.connect(sfxBus);
                 osc.start(now + i * 0.06);
                 osc.stop(now + i * 0.06 + 0.5);
             }
@@ -275,7 +284,7 @@ function playSound(type) {
             rumbleGain.gain.exponentialRampToValueAtTime(0.01, now + 1.4);
             rumble.connect(susFilter);
             susFilter.connect(rumbleGain);
-            rumbleGain.connect(sfxGain);
+            rumbleGain.connect(sfxBus);
             rumble.start(now);
             rumble.stop(now + 1.5);
             
@@ -291,7 +300,7 @@ function playSound(type) {
                 gain.gain.setValueAtTime(0.08, now + i * 0.2 + 0.15);
                 gain.gain.exponentialRampToValueAtTime(0.01, now + i * 0.2 + 0.3);
                 osc.connect(gain);
-                gain.connect(sfxGain);
+                gain.connect(sfxBus);
                 osc.start(now + i * 0.2);
                 osc.stop(now + i * 0.2 + 0.35);
             });

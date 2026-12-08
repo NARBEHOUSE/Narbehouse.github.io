@@ -860,7 +860,8 @@ class CategoryScene extends Phaser.Scene {
         try {
             const idx = Math.floor(Math.random() * sounds.length);
             this.previewAudio = new Audio(sounds[idx]);
-            this.previewAudio.volume = 0.85;
+            // under the TTS voice (2026-12-08): was 0.85
+            this.previewAudio.volume = SNS_PANEL_VOLUME * 0.85;
             this.previewAudio.play().catch(() => {});
             this.lastPreviewAt = this.time.now;
         } catch (e) { /* ignore */ }

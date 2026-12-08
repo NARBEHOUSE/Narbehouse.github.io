@@ -250,8 +250,11 @@ usedMusic.forEach(n => ok(Sound.MUSIC.includes(n), 'the game\'s music "' + n + '
 
     played.length = 0;
     ok(Sound.play('chime') === true, 'play() returns true once built');
+    ok(played[0].vol > 0 && played[0].vol < 0.8, 'a trimmed sound plays under the effects volume');
+    played.length = 0;
+    Sound.play('pop');   // untrimmed: exactly the effects volume
     ok(Math.abs(played[0].vol - 0.8) < 1e-9, 'play() uses the effects volume');
-    Sound.play('chime', 0.5);
+    Sound.play('pop', 0.5);
     ok(Math.abs(played[1].vol - 0.4) < 1e-9, 'play() scales by gain');
     ok(Sound.blip() === true && played[2].vol < 0.8, 'blip() plays softer than full volume');
     const seen = new Set();

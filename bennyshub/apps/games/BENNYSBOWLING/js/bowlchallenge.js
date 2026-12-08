@@ -118,9 +118,14 @@ function playSfx(src, volume) {
 //
 // ROLL_VOLUME scales the whole roll -- both the one-shot on release and the loop.
 // The sample was normalised up to sit level with the pin and strike hits, which
-// left the roll itself louder than it needs to be; 0.7 pulls it back without
+// left the roll itself louder than it needs to be; this pulls it back without
 // touching the speed-tracking dynamics below.
-const ROLL_VOLUME = 0.7;
+// Under the TTS voice (2026-12-08): was 0.7 (one-shot and loop start together on release).
+const ROLL_VOLUME = 0.16;
+// Falling pins: up to three overlap (SafeAudio pool). Other lanes' bowlers are background.
+// Under the TTS voice (2026-12-08): both were 0.9.
+const PIN_VOLUME = 0.19;
+const PIN_VOLUME_OTHER_LANES = 0.12;
 var rollingLoopEl = null;
 var rollingLoopPlaying = false;
 
@@ -1291,7 +1296,7 @@ function updateGame(player, dt) {
 				var standingNow = (distanceSquared < STANDING_PIN_SQUARED_OFFSET_MAX) && upright;
 				if (player._sfxPinStanding && player._sfxPinStanding[i] && !standingNow) {
 					// Transition: standing -> fallen
-					playSfx('sound/single-pin.mp3', 0.9);
+					playSfx('sound/single-pin.mp3', player.local ? PIN_VOLUME : PIN_VOLUME_OTHER_LANES);
 				}
 				if (player._sfxPinStanding) player._sfxPinStanding[i] = standingNow;
 			}

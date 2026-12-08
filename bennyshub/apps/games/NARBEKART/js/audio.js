@@ -2892,7 +2892,9 @@
   const PREFIX = 'nk-';        // SafeAudio names: never a built-in name (select, hover …) — see DESIGN §11
   const SLICE_MS = 8;          // most idle time one render slice may take
   const MUSIC_VOL = 0.25;      // songs are mastered to about -13 dB; this seats them under the effects
-  const STAR_VOL = 0.32;
+  const STAR_VOL = 0.22;       // under the TTS voice (2026-12-08): was 0.32
+  const ENGINE_TRIM = 0.7;     // under the TTS voice (2026-12-08): hum + boost + drift layers, was 1
+  const DANGER_TRIM = 0.66;    // under the TTS voice (2026-12-08): danger pulse loops, was 1
   const DUCK_MUSIC = 0.25;     // while text-to-speech is talking
   const DUCK_SFX = 0.5;
   const MAX_SONGS = 4;         // rendered songs kept (about 3.7 MB each); least recently used is dropped
@@ -3071,6 +3073,21 @@
     fallbackPools.forEach((p) => p.els.forEach((a) => { try { a.pause(); } catch (e) { /* ignore */ } }));
   }
 
+  // Under the TTS voice (2026-12-08): play-volume trims, was 1 for all. Keyed by name, else by family before ':'.
+  const TRIM = {
+    menuSelect: 0.7, menuBlocked: 0.7, countdown: 0.7, go: 0.58,
+    'use:rocket': 0.7, 'use:goldrocket': 0.7, 'use:jet': 0.55, 'use:mega': 0.55, 'use:bomb': 0.7, 'use:star': 0.7,
+    ballLaunch: 0.7, beeLaunch: 0.7, zapperSiren: 0.7, zap: 0.7, shrink: 0.7, horn: 0.51, bombBlast: 0.39,
+    'hit:spin': 0.59, 'hit:wobble': 0.7, boostPad: 0.59, bump: 0.7, wallScrape: 0.7, jump: 0.7, trick: 0.7, land: 0.68, fall: 0.7,
+    finalLap: 0.65, 'finish:win': 0.55, 'finish:podium': 0.63, 'finish:other': 0.66,
+    coin: 0.7, driftLevel: 0.7, turbo: 0.48, itemGet: 0.7, cue: 0.69, scanMatch: 0.7, pauseTick: 0.7
+  };
+  function trimOf(name) {
+    if (Object.prototype.hasOwnProperty.call(TRIM, name)) return TRIM[name];
+    const fam = name.split(':')[0];
+    return Object.prototype.hasOwnProperty.call(TRIM, fam) ? TRIM[fam] : 1;
+  }
+
   /** Play a catalogue sound. pan -1 / +1 picks a pre-panned variant when one exists. */
   function play(name, opts) {
     if (!inited) init();
@@ -3090,7 +3107,7 @@
       s = sounds.get(key);
       if (!s) return false;
     }
-    const v = clamp(s.vol * (o && o.vol !== undefined ? +o.vol : 1) * (s.crit ? 1 : duckS), 0, 1);
+    const v = clamp(s.vol * trimOf(name) * (o && o.vol !== undefined ? +o.vol : 1) * (s.crit ? 1 : duckS), 0, 1);
     playOneShot(PREFIX + key, v);
     return true;
   }
@@ -3400,7 +3417,7 @@
     const bt = this.boosting ? 1 : 0, dg = this.drifting ? 1 : 0;
     this.bm += (bt - this.bm) * (1 - Math.exp(-dt * (bt > this.bm ? 14 : 3)));
     this.dm += (dg - this.dm) * (1 - Math.exp(-dt * (dg > this.dm ? 12 : 5)));
-    const g = this.level * duckS;
+    const g = this.level * duckS * ENGINE_TRIM;
     L.hum.setRate(0.7 + 1.2 * this.sm + 0.08 * this.bm);
     L.hum.setVolume(L.hum.base * g * (0.55 + 0.45 * this.sm));
     L.hum.step(dt);
@@ -3457,7 +3474,7 @@
   }
   function startDanger(d) {
     if (!sfxOn || hidden) return;
-    d.el.volume = clamp(d.vol, 0, 1);                 // guidance: never ducked
+    d.el.volume = clamp(d.vol * DANGER_TRIM, 0, 1);   // guidance: never ducked
     try { d.el.currentTime = 0; const pr = d.el.play(); if (pr && pr.catch) pr.catch(() => {}); } catch (e) { /* ignore */ }
   }
 

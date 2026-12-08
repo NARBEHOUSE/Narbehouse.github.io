@@ -64,15 +64,16 @@ const LEVEL_THRESHOLD = 5;
 const audio = {
     ctx: new (window.AudioContext || window.webkitAudioContext)(),
     
-    playTone: function(freq, type, duration) {
+    // level scales the tone (1 = as designed).
+    playTone: function(freq, type, duration, level = 1) {
         const osc = this.ctx.createOscillator();
         const gain = this.ctx.createGain();
         
         osc.type = type;
         osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
         
-        gain.gain.setValueAtTime(0.1, this.ctx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.01, this.ctx.currentTime + duration);
+        gain.gain.setValueAtTime(0.1 * level, this.ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01 * level, this.ctx.currentTime + duration);
         
         osc.connect(gain);
         gain.connect(this.ctx.destination);
@@ -95,7 +96,8 @@ const audio = {
     playFanfare: () => {
         // Simple arpeggio
         [440, 554, 659, 880].forEach((freq, i) => {
-            setTimeout(() => audio.playTone(freq, 'square', 0.2), i * 100);
+            // under the TTS voice (2026-12-08): level was 1
+            setTimeout(() => audio.playTone(freq, 'square', 0.2, 0.68), i * 100);
         });
     }
 };

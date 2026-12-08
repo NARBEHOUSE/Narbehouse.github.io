@@ -26,6 +26,8 @@ const sounds = {
     laser: new Audio('sounds/laserbeam.wav'),
     squish: new Audio('sounds/squish.wav')
 };
+// under the TTS voice (2026-12-08): per-sound volume, all were 1.0
+const SOUND_VOLUME = { hitTower: 0.52, towerShoot: 1.0, enemyDestroyed: 1.0, bomb: 0.39, laser: 0.43, squish: 0.7 };
 
 let audioStarted = false;
 let audioCtx = null;
@@ -40,7 +42,7 @@ let scan_speed_index = 1; // Default 2.0s
 let last_autoscan_time = 0;
 let sfx_enabled = true;
 let music_enabled = true;
-let music_volume = 0.15;
+let music_volume = 0.105; // under the TTS voice (2026-12-08): was 0.15
 
 let bgMusic = new Audio('sounds/bug-defender-cozy.wav');
 bgMusic.loop = true;
@@ -49,16 +51,17 @@ bgMusic.volume = music_volume;
 function playSound(name) {
     if (!sfx_enabled) return;
     if (!sounds[name]) return;
-    
+    const vol = SOUND_VOLUME[name] !== undefined ? SOUND_VOLUME[name] : 1.0;
+
     // Prefer shared helper for iOS
     if (window.NarbeAudioHelper && window.NarbeAudioHelper.play) {
-        window.NarbeAudioHelper.play(sounds[name].src, 1.0);
+        window.NarbeAudioHelper.play(sounds[name].src, vol);
         return;
     }
 
     // Clone to allow overlapping sounds
     const s = sounds[name].cloneNode();
-    s.volume = 1.0;
+    s.volume = vol;
     s.play().catch(e => console.log(e));
 }
 

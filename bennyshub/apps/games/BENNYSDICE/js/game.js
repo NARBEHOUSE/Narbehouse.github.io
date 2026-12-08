@@ -126,13 +126,17 @@ const SoundFX = {
         }
     },
 
+    // Volume per sound (SafeAudio plays anything not listed at 1).
+    // Under the TTS voice (2026-12-08): all were 1.
+    level: { roll: 0.7, select: 0.61, score: 0.7, bust: 0.7, bank: 0.7, fahtzee: 0.41, win: 0.67, lose: 0.64 },
+
     play(type) {
         // Check if sound is disabled in settings
         if (!gameSettings.sound) return;
         
         // Use SafeAudio (auto-loads built-in sounds if not preloaded)
         if (window.SafeAudio) {
-            window.SafeAudio.play(type);
+            window.SafeAudio.play(type, SoundFX.level[type]);
         }
     },
     

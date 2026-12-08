@@ -253,8 +253,24 @@ function resolveSound(name){
   const m=name.split(':'); if(m.length===3) return voiceKey(m[0],m[1],m[2]);
   return SOUND_DEFS[name]?name:null;
 }
+/* Per-sound cut under the TTS voice (2026-12-08), multiplied into every call's volume; was 1 for all.
+   Sized from each sound's loudest 400 ms RMS at its loudest call volume. Absent = 1. */
+const FX_TRIM={choose:.7,place:.7,thunder:.52,beat:.66,ding:.7,dingdong:.43,cheer:.7,happy:.7,fanfare:.67};
+/* Synthesized pet voices, by kind.voice (loudest life stage). */
+const VOICE_TRIM={'dog.whimper':.51,'dog.growl':.33,'dog.sigh':.46,'dog.sneeze':.54,'dog.snore':.7,'cat.trill':.21,'cat.chatter':.7,'cat.sneeze':.53,'cat.snore':.7};
+/* Recorded pet voices, by recording id. */
+const REC_TRIM={'dog.bark.baby':.44,'dog.bark.teen':.44,'dog.bark.adult':.37,'dog.bark.senior':.37,
+  'dog.barkHappy.baby':.41,'dog.barkHappy.teen':.41,'dog.barkHappy.adult':.31,'dog.barkHappy.senior':.31,
+  'dog.barkFriendly.baby':.6,'dog.barkFriendly.teen':.6,'dog.barkFriendly.adult':.29,'dog.barkFriendly.senior':.29,
+  'dog.pant':.7,'dog.yawn':.48,'cat.meow':.23,'cat.meowSad':.57,'cat.purr':.38,'cat.purrShort':.7,'cat.yawn':.39};
+function trimFor(key){
+  let t;
+  if(key.startsWith('rec:')) t=REC_TRIM[key.slice(4)];
+  else { const b=key.split('.'); t=b.length===4?VOICE_TRIM[b[0]+'.'+b[1]]:FX_TRIM[key]; }
+  return t==null?1:t;
+}
 function play(name,vol){
-  if(!gs.sound) return; const key=resolveSound(name); if(!key) return; const url=urlFor(key); if(!url) return; vol=vol==null?.7:vol;
+  if(!gs.sound) return; const key=resolveSound(name); if(!key) return; const url=urlFor(key); if(!url) return; vol=(vol==null?.7:vol)*trimFor(key);
   const sa=SA(); if(sa){ try{ const id='petpals-'+key; if(!saLoaded[id]){ sa.preload(id,url); saLoaded[id]=1; } sa.play(id,vol); }catch(e){} return; }
   try{ const a=new Audio(url); a.volume=clamp(vol,0,1); const p=a.play(); if(p&&p.catch) p.catch(()=>{}); }catch(e){}
 }

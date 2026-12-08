@@ -124,6 +124,7 @@ NAF.Audio = (function () {
         'creak':      { file: 'sounds/door-creak.wav',   gentleFile: 'sounds/door-creak-soft.wav',
                         synth: [{ freq: 220, sweepTo: 330, dur: 0.55, wave: 'sawtooth', gain: 0.22, noise: 0.25, attack: 0.25 }] },
         'thump':      { file: 'sounds/door-close.wav',   gentleFile: 'sounds/door-close-soft.wav',
+                        trim: 0.69, // under the TTS voice (2026-12-08): was 1
                         synth: [{ freq: 110, sweepTo: 70, dur: 0.16, wave: 'triangle', gain: 0.55, noise: 0.2, attack: 0.01 },
                                 { freq: 170, dur: 0.05, wave: 'square', gain: 0.3, noise: 0.5 }] },
         'footsteps':  { file: 'sounds/footsteps.wav',    gentleFile: null,
@@ -133,11 +134,13 @@ NAF.Audio = (function () {
                                 { freq: 0.001, dur: 0.10, wave: 'sine', gain: 0 },
                                 { freq: 155, dur: 0.06, wave: 'noise', gain: 0.20 }] },
         'landing':    { file: 'sounds/landing.wav',      gentleFile: null,
+                        trim: 0.7, // under the TTS voice (2026-12-08): was 1
                         synth: [{ freq: 95, sweepTo: 60, dur: 0.18, wave: 'sine', gain: 0.45, noise: 0.15, attack: 0.01 }] },
         'stamp':      { file: 'sounds/stamp.wav',        gentleFile: null,
                         synth: [{ freq: 320, dur: 0.05, wave: 'square', gain: 0.4, noise: 0.35, attack: 0.01 },
                                 { freq: 140, dur: 0.12, wave: 'triangle', gain: 0.45 }] },
         'fanfare':    { file: 'sounds/fanfare.wav',      gentleFile: 'sounds/fanfare-soft.wav',
+                        trim: 0.48, // under the TTS voice (2026-12-08): was 1
                         synth: [{ freq: 523, dur: 0.14, wave: 'triangle', gain: 0.5 },
                                 { freq: 659, dur: 0.14, wave: 'triangle', gain: 0.5 },
                                 { freq: 784, dur: 0.14, wave: 'triangle', gain: 0.5 },
@@ -165,10 +168,12 @@ NAF.Audio = (function () {
                                 { freq: 2093, dur: 0.09, wave: 'sine', gain: 0.20 }] },
         // A friend joining the barnyard. Warm and short, not a sticker thunk.
         'friend':     { file: 'sounds/friend.wav', gentleFile: null,
+                        trim: 0.7, // under the TTS voice (2026-12-08): was 1
                         synth: [{ freq: 784, dur: 0.09, wave: 'triangle', gain: 0.40 },
                                 { freq: 1047, dur: 0.09, wave: 'triangle', gain: 0.40 },
                                 { freq: 1319, dur: 0.22, wave: 'triangle', gain: 0.38 }] },
         'confirm':    { file: null, gentleFile: null,
+                        trim: 0.7, // under the TTS voice (2026-12-08): was 1
                         synth: [{ freq: 700, dur: 0.06, wave: 'sine', gain: 0.4 },
                                 { freq: 1050, dur: 0.10, wave: 'sine', gain: 0.4 }] },
         'nudge':      { file: null, gentleFile: null,
@@ -178,6 +183,7 @@ NAF.Audio = (function () {
                                 { freq: 1320, dur: 0.28, wave: 'sine', gain: 0.18 }] },
         // The four-note tune that rises while the player waits and wonders.
         'barnsong':   { file: 'sounds/barn-song.wav',    gentleFile: 'sounds/barn-song-soft.wav',
+                        trim: 0.7, // under the TTS voice (2026-12-08): was 1
                         synth: [{ freq: 392, dur: 0.16, wave: 'triangle', gain: 0.30 },
                                 { freq: 494, dur: 0.16, wave: 'triangle', gain: 0.30 },
                                 { freq: 587, dur: 0.16, wave: 'triangle', gain: 0.32 },
@@ -197,6 +203,7 @@ NAF.Audio = (function () {
         // A glass hatch, not a wooden door: a soft slide and a run of bubbles
         // rather than a creak.
         'tap':        { file: 'sounds/aquarium/tap.wav', gentleFile: null,
+                        trim: 0.7, // under the TTS voice (2026-12-08): was 1
                         synth: [{ freq: 900, dur: 0.05, wave: 'sine', gain: 0.42, attack: 0.01 },
                                 { freq: 1400, dur: 0.06, wave: 'sine', gain: 0.24 }] },
         'bubbles':    { file: 'sounds/aquarium/bubbles.wav', gentleFile: null,
@@ -213,6 +220,7 @@ NAF.Audio = (function () {
                         synth: [{ freq: 520, sweepTo: 220, dur: 0.24, wave: 'sine', gain: 0.24, noise: 0.18, attack: 0.02 },
                                 { freq: 1200, sweepTo: 700, dur: 0.14, wave: 'sine', gain: 0.12 }] },
         'tanksong':   { file: 'sounds/aquarium/song.wav', gentleFile: null,
+                        trim: 0.69, // under the TTS voice (2026-12-08): was 1
                         synth: [{ freq: 523, dur: 0.16, wave: 'sine', gain: 0.28 },
                                 { freq: 622, dur: 0.16, wave: 'sine', gain: 0.28 },
                                 { freq: 784, dur: 0.16, wave: 'sine', gain: 0.30 },
@@ -228,9 +236,11 @@ NAF.Audio = (function () {
         'gateopen':   { file: 'sounds/safari/gate-open.wav', gentleFile: null,
                         synth: [{ freq: 130, sweepTo: 190, dur: 0.48, wave: 'sawtooth', gain: 0.22, noise: 0.28, attack: 0.24 }] },
         'gateclose':  { file: 'sounds/safari/gate-close.wav', gentleFile: null,
+                        trim: 0.61, // under the TTS voice (2026-12-08): was 1
                         synth: [{ freq: 150, sweepTo: 80, dur: 0.24, wave: 'triangle', gain: 0.52, noise: 0.22, attack: 0.01 },
                                 { freq: 220, dur: 0.07, wave: 'square', gain: 0.26, noise: 0.4 }] },
         'safarisong': { file: 'sounds/safari/song.wav', gentleFile: null,
+                        trim: 0.7, // under the TTS voice (2026-12-08): was 1
                         synth: [{ freq: 349, dur: 0.15, wave: 'triangle', gain: 0.30 },
                                 { freq: 440, dur: 0.15, wave: 'triangle', gain: 0.30 },
                                 { freq: 523, dur: 0.15, wave: 'triangle', gain: 0.32 },
@@ -374,7 +384,9 @@ NAF.Audio = (function () {
 
         const gentle = NAF.Settings.get('gentleSounds');
         const scale = volumeScale === undefined ? 1 : volumeScale;
-        const vol = Math.max(0, Math.min(1, NAF.Settings.get('volume') * scale * (gentle ? 0.7 : 1)));
+        // entry.trim: per-sound cut under the TTS voice (2026-12-08); 1 when absent
+        const trim = entry.trim === undefined ? 1 : entry.trim;
+        const vol = Math.max(0, Math.min(1, NAF.Settings.get('volume') * scale * trim * (gentle ? 0.7 : 1)));
 
         const backed = fileBacked[name];
         window.SafeAudio.play(backed || key(name), vol);
@@ -417,14 +429,36 @@ NAF.Audio = (function () {
         return fileMs[animalKey(animal.id)] || 900;
     }
 
+    /**
+     * Per-animal cut under the TTS voice (2026-12-08): each call measured
+     * (loudest 400 ms RMS, stereo = mean channel power) and scaled to land
+     * at or under -24 dBFS at the default volume 0.6. Was 1 for every
+     * animal; animals not listed stay at 1.
+     */
+    const ANIMAL_TRIM = {
+        elephant: 0.18, tiger: 0.19, seal: 0.21, rhino: 0.22, bull: 0.24,
+        lion: 0.24, cow: 0.27, owl: 0.28, gorilla: 0.28, zebra: 0.28,
+        giraffe: 0.29, tropicalfish: 0.29, eagle: 0.3, sloth: 0.3,
+        crocodile: 0.31, rooster: 0.31, fish: 0.32, leopard: 0.32,
+        otter: 0.34, dolphin: 0.34, butterfly: 0.37, kangaroo: 0.37,
+        turkey: 0.37, squid: 0.38, jellyfish: 0.39, monkey: 0.39,
+        camel: 0.43, hippo: 0.45, peacock: 0.45, crab: 0.46, frog: 0.46,
+        rabbit: 0.48, bigwhale: 0.49, penguin: 0.5, turtle: 0.5, whale: 0.5,
+        bee: 0.52, horse: 0.53, parrot: 0.54, llama: 0.55, lizard: 0.57,
+        flamingo: 0.59, shark: 0.63, sheep: 0.63, starfish: 0.64, mouse: 0.67,
+        squirrel: 0.69, hedgehog: 0.7, octopus: 0.7, duck: 0.7,
+        blowfish: 0.7, shrimp: 0.7, pig: 0.7
+    };
+
     /** An animal's own recorded call. Silent if it has none, or if the player
      *  has turned Animal Sounds off. */
     function playAnimal(animal, volumeScale) {
         if (!window.SafeAudio || !animalSoundPlays(animal)) return;
         const gentle = NAF.Settings.get('gentleSounds');
         const scale = volumeScale === undefined ? 1 : volumeScale;
+        const trim = ANIMAL_TRIM[animal.id] === undefined ? 1 : ANIMAL_TRIM[animal.id];
         const vol = Math.max(0, Math.min(1,
-            NAF.Settings.get('volume') * scale * (gentle ? 0.7 : 1)));
+            NAF.Settings.get('volume') * scale * trim * (gentle ? 0.7 : 1)));
         window.SafeAudio.play(fileBacked[animalKey(animal.id)], vol);
     }
 

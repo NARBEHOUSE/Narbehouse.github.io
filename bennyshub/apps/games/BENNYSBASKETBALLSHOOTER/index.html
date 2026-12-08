@@ -361,7 +361,7 @@
                 this.speechToken = 0;
                 this.bgm = new Audio('sounds/courtside-chill.mp3');
                 this.bgm.loop = true;
-                this.bgm.volume = 0.1;
+                this.bgm.volume = 0.07; // under the TTS voice (2026-12-08): was 0.1
             }
 
             updateSettings() {
@@ -424,7 +424,7 @@
             }
 
             playBeep(pitch = 600) { this.playTone(pitch, 'square', 0.1, 0.05); }
-            playDing() { this.playTone(1000, 'sine', 0.8, 0.2); } // aim/power sweet-spot cue
+            playDing() { this.playTone(1000, 'sine', 0.8, 0.13); } // aim/power sweet-spot cue; under the TTS voice (2026-12-08): was 0.2
             playSwish() { SFX.play('swish', 1, { minGap: 0.4 }); }
             playCheer(big = false) {
                 SFX.play('cheer', big ? 0.55 : 0.4, { minGap: 1 });
@@ -962,7 +962,7 @@
             horse = BB.Horse.newGame();
             queuePause(false);
             document.querySelectorAll('.screen').forEach(s => s.style.display = 'none');
-            SFX.play('whistle', 0.7, { minGap: 1 });
+            SFX.play('whistle', 0.49, { minGap: 1 }); // under the TTS voice (2026-12-08): was 0.7
             audio.speak(`HORSE. ${horse.players[horse.leader].name} goes first.`);
             setTimeout(goToSpotPicker, 1200);
         }
@@ -1660,7 +1660,7 @@
             perfectGame = true;
             bonusMode = false;
             queuePause(false);
-            SFX.play('whistle', 0.7, { minGap: 1 });
+            SFX.play('whistle', 0.49, { minGap: 1 }); // under the TTS voice (2026-12-08): was 0.7
             setupRound();
         }
 

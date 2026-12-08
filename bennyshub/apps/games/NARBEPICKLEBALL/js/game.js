@@ -14,7 +14,10 @@ function speak(text){return vm.speak(text);}
 function callForHelp(){const say=()=>vm.speak('I need help',{force:true});return window.NarbeCommunicationSpeech?NarbeCommunicationSpeech.help(say):say();}
 function save(){try{localStorage.setItem(STORE,JSON.stringify({settings,stats,saved}));}catch{}}
 function checkpoint(){if(['play','aim','manual','flight','serve','serveAim','pause'].includes(view)&&state.phase!=='over'){saved=JSON.parse(JSON.stringify(state));save();}}
-function sound(name){if(settings.sound)SafeAudio.play(name,.4);}
+// Per-sound volumes under the TTS voice (2026-12-08): select was .4, so a serve (select + bank) stays
+// <= -30 dBFS together; the rest stay .4 (already under their targets with this SafeAudio).
+const SOUND_VOL={select:.28};
+function sound(name){if(settings.sound)SafeAudio.play(name,SOUND_VOL[name]||.4);}
 for(const name of ['select','hover','score','win','lose','bank'])SafeAudio.preload(name);
 function isAssisted(){return settings.playStyle==='assisted';}
 function isOneSwitch(){return settings.playStyle==='one'||settings.playStyle==='manual'&&sm.getSettings().autoScan;}

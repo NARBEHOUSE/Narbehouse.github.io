@@ -13,6 +13,11 @@
 // TTS routes through the shared NarbeVoiceManager when present.
 // ═══════════════════════════════════════════════════════════════════════════════
 
+// Under the TTS voice (2026-12-08). Per-SFX output gain; absent = 1 (was 1 for all).
+const SNS_SFX_TRIM = { select: 0.7, land: 0.6 };
+// Panel (pack) clips: element volume, was 1. Sized for the loudest pack clip.
+const SNS_PANEL_VOLUME = 0.16;
+
 class AudioSystem {
     constructor() {
         this.ctx = null;
@@ -74,7 +79,11 @@ class AudioSystem {
         if (!ctx) return;
 
         const now = ctx.currentTime;
-        const connect = (node, g) => { node.connect(g); g.connect(ctx.destination); };
+        // Every sound below routes through this per-type trim node.
+        const out = ctx.createGain();
+        out.gain.value = SNS_SFX_TRIM[type] !== undefined ? SNS_SFX_TRIM[type] : 1;
+        out.connect(ctx.destination);
+        const connect = (node, g) => { node.connect(g); g.connect(out); };
 
         switch (type) {
             case 'scan': {
@@ -127,7 +136,7 @@ class AudioSystem {
                 filt.Q.value = 1.2;
                 g.gain.setValueAtTime(0.16, now);
                 g.gain.exponentialRampToValueAtTime(0.001, now + 0.5);
-                src.connect(filt); filt.connect(g); g.connect(ctx.destination);
+                src.connect(filt); filt.connect(g); g.connect(out);
                 src.start(now);
                 break;
             }
@@ -205,6 +214,7 @@ class AudioSystem {
 
         try {
             const audio = new Audio(sounds[idx]);
+            audio.volume = SNS_PANEL_VOLUME;
             this._panelAudio = audio;
             audio.addEventListener('ended', finish, { once: true });
             audio.addEventListener('error', () => {
