@@ -2345,7 +2345,7 @@ NSE.Surface = (function () {
         }
 
         // ----- creatures: herds, flocks, schools and the rare ones -------------------------------------
-        // Each species lives its own way (the user: not "1 or 2 lame looking animals bouncing around"):
+        // Each species lives its own way (not just one or two plain animals bouncing around):
         // grazers in herds, birds in wheeling flocks, fish in schools that leap from the waves, dolphins
         // in pods, crabs and beetles in little colonies, jellies drifting in loose bunches. A few of each
         // species are full animated models (the leaders); the rest of a herd, flock or school are copies

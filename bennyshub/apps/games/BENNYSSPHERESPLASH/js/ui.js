@@ -212,8 +212,8 @@ SS.ui = (function () {
     const row = el.querySelector('.row');
     spec.items.forEach((it, i) => {
       // A teammate, or the Pause button: not a plate. A plate item keeps its old element when
-      // the same choice comes back from Pause, so that alone must not skip it (Bryan found the
-      // plates gone after Pause > Continue: every item was skipped as if it were the button).
+      // the same choice comes back from Pause, so that alone must not skip it (the plates were
+      // once gone after Pause > Continue: every item was skipped as if it were the button).
       if (it.focus || (it.el && !it.plate)) return;
       const p = document.createElement('div');
       p.className = 'plate' + (it.cls ? ' ' + it.cls : '');

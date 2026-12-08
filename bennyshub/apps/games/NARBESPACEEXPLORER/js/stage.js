@@ -38,7 +38,7 @@ NSE.Stage = (function () {
     let viewer = null;
     let snapReq = null;
     // The view is lifted while the bottom button bar shows, so the middle of the picture sits
-    // above the buttons instead of behind them (the user: "the buttons are blocking the objects").
+    // above the buttons instead of behind them (so the buttons never block what is being looked at).
     let liftOn = false, liftK = 0;
     // Diving from orbit down into the atmosphere (k 0..1), and Fly Low's descent (0 high .. 1 skimming).
     let dive = null, surfIntro = 1, surfRate = 0;
@@ -119,8 +119,8 @@ NSE.Stage = (function () {
      * The ship's drawn size. Planets are not to scale (a small one is only a few ship-lengths
      * across), so near a world the ship (and the camera's distance from it) is drawn smaller,
      * and during the dive into an atmosphere much smaller still: the ship stays the same size
-     * on screen while the world grows huge below it (the user: the ship looked as big as the
-     * world and seemed to crash into it).
+     * on screen while the world grows huge below it (otherwise the ship looks as big as the
+     * world and seems to crash into it).
      */
     let shipScale = 1;
     let heat = null;     // a soft re-entry glow on the ship's nose
@@ -184,7 +184,7 @@ NSE.Stage = (function () {
     // --- orbit framing ------------------------------------------------------------------------------
     //
     // In orbit the world must sit in the open part of the picture, above the button bar, never
-    // behind it (the user: "the buttons completely block the planet we are orbiting"). The lift
+    // behind it (the buttons must never block the planet being orbited). The lift
     // (applyLift) puts the middle of the lens in the middle of that open part, so the framing
     // below only works in angles from the lens's middle: about +-0.32 of the field of view is
     // open while the bar shows.
@@ -523,7 +523,7 @@ NSE.Stage = (function () {
             heat.visible = bell > 0.01;
         }
         // No speed lines or streaming dust on the way down or up: they read as stars rushing past
-        // inside the air (the user: "they seem to fly in and i see stars go by"). The air itself
+        // inside the air. The air itself
         // (the haze, the glow on the nose, the clouds below) shows the speed instead.
         if (diving) NSE.Space.setWarp(0);
         NSE.Space.setDust(diving || s.mode === 'orbit' ? 0 : 1);
@@ -547,7 +547,7 @@ NSE.Stage = (function () {
      * Show something in the viewer box on the page: kind 'creature' or 'plant' (spec), 'world'
      * (world), 'star' (star; extra.nebula = its system when it sits in a nebula), 'binary' or
      * 'blackhole' (the system). el is the page element the 3D view fills. Everything that can be
-     * scanned shows a picture (the user: "this can't happen").
+     * scanned shows a picture (never an empty viewer).
      */
     function showViewer(kind, subject, el, extra) {
         hideViewer();
@@ -717,7 +717,7 @@ NSE.Stage = (function () {
     /**
      * The viewer draws into its own small canvas inside the scanner window, on top of the card.
      * (Drawing it on the main canvas behind the card showed it blurred through the card's
-     * frosted glass: the user saw "a blurry thing behind a grid".)
+     * frosted glass, as a blurry thing behind a grid.)
      */
     let vRenderer = null, vSize = '';
     function viewerRenderer(el) {

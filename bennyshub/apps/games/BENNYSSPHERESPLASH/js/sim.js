@@ -122,7 +122,7 @@
     if (pl.wilt) pl.eff[pl.wilt] = Math.floor(pl.eff[pl.wilt] * R().WILT);
     if (lowHp(pl)) { pl.eff.pa = Math.floor(pl.eff.pa / 2); pl.eff.sh = Math.floor(pl.eff.sh / 2); }
   }
-  /** Difficulty (Bryan, 2026-09-30). The Bayside Beamers, the player's underdogs, won ~3% of
+  /** Difficulty. The Bayside Beamers, the player's underdogs, won ~3% of
    *  Quick Games even choosing well. Every stat but HP of the team the player plays for is
    *  multiplied by `boost` (RULES.DIFFICULTY); the other team and CPU-vs-CPU matches are
    *  untouched. It can change mid-match, from Settings. */
@@ -326,7 +326,7 @@
   function checkEncounter(s) {
     const RU = R();
     const c = s.players[s.ball.owner], cj = s.ball.owner;
-    // No grace at the goal. Bryan saw "long periods of no activity ... near the goal":
+    // No grace at the goal. Playtesting showed long periods of no activity near the goal:
     // a carrier who got the ball there (point-blank already spent this possession) swam
     // into the goal's keep-out and sat pinned, the keeper pressed against them, until
     // the catch's GRACE or a dodge's cooldown ran out - 6.7 s median, up to 10 s, about
@@ -357,7 +357,7 @@
   function checkShotChance(s) {
     const RU = R(), c = s.players[s.ball.owner];
     const d = V().dist(c.p, A().goalOf(c.team)), f = s.flags;
-    // There is no longer a 14 m "shot chance" stop (Bryan, 2026-09-30). From there a shot
+    // There is no longer a 14 m "shot chance" stop. From there a shot
     // almost never scored - 55% fell short, 99% read Risky - so it was a stop whose answer
     // was always Keep Swimming, and one came ~1.5 s after every kickoff. Point-blank remains.
     if (!f.point && d <= RU.POINT_RANGE) { f.point = true; attackDecision(s, 'point'); return true; }

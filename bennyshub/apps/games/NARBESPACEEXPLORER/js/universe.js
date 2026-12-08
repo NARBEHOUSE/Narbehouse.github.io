@@ -384,8 +384,8 @@ NSE.Universe = (function () {
     // --- a richer world: more life, plants, grander (and rarer) civilisations, rare sights ---------
 
     /**
-     * How often a world with life has an advanced civilisation. Rare (the user: civilisations
-     * should be rare, with cities and technology): about one star system in six has one.
+     * How often a world with life has an advanced civilisation. Rare (civilisations should be
+     * rare, with cities and technology): about one star system in six has one.
      */
     const CIV_RATE = { earth: 0.14, ocean: 0.08, desert: 0.06, crystal: 0.07, toxic: 0.04, ice: 0.04, lava: 0.03, gas: 0.02, rock: 0 };
 

@@ -4,7 +4,7 @@
  * way: the clip poses the body, then every frame each move re-poses what it needs -
  * the whole body (a lean or a dive, pivoting at the pelvis, via swimmer.setTilt) and
  * the arms (rig.twoBone), always blended in from the clip's own pose so nothing snaps.
- * Angles come from pose references (Projects/Assets/SphereSplash/pose-refs):
+ * Angles come from pose references:
  *  - throw (water polo): upright, throwing hand cocked behind the head, elbow high and
  *    out, the other arm pointing at the target; then the arm whips straight forward at
  *    shoulder height while the other swings down and back;
@@ -78,7 +78,7 @@ SS.moves = (function () {
   }
 
   /* ── keeper: ready, reach, then catch / punch / miss ───────────────────
-     From soccer-goalie and volleyball references (Bryan: the first dive threw the arms
+     From soccer-goalie and volleyball references (the first dive threw the arms
      up, or behind the keeper). A shot is aimed at the goal, which is BEHIND the keeper
      (1.5 m on average), so the keeper goes for `to` = where the ball crosses them
      (game.js works it out), never the aim point. Ready is the goalie's set position:
@@ -107,8 +107,8 @@ SS.moves = (function () {
     // Never head-down: the lean takes the sideways and upward part of the way (volleyball
     // digs lean forward, head up), the drop to a low ball is the hips moving down.
     // A ball above the shoulders turns the whole body to it however close it is, so it
-    // ends up straight over the head and the arms go up in line with the body (Bryan: a
-    // high diagonal save left the body upright and the arms crossed over the face).
+    // ends up straight over the head and the arms go up in line with the body (a
+    // high diagonal save had left the body upright and the arms crossed over the face).
     const high = ramp(_dir.y, 0.2, 0.55);
     const stretch = Math.max(miss ? 0.6 : 0, ramp(dist, 0.5, 1.6), high);   // beaten: a committed stretch
     _shift.copy(_dir).multiplyScalar(Math.max(0, Math.min(1.2, dist - 0.8)));
@@ -176,7 +176,7 @@ SS.moves = (function () {
     return ta > 1.2;
   }
 
-  /* ── kick: a technique shot, the flashy one (Bryan: throws for normal shots, kicks
+  /* ── kick: a technique shot, the flashy one (throws for normal shots, kicks
      for techniques). A volley: the ball is let go in front of the shins, the body leans
      back to counter, the right leg cocks behind and then swings straight through at
      the target, arms out wide for balance. Same timing as the throw. */
@@ -219,7 +219,7 @@ SS.moves = (function () {
      high, chest out (a small lean back); the whole body twirls once round, rising in
      the water; then two fist pumps (fists down beside the head and back up) and the V
      held to the end. The legs keep the tread clip's kick. */
-  const CELEBRATE = { spin: [0.2, 0.85], pumps: [1.0, 1.9], end: 2.5 };   // Bryan: a bit shorter (was 3.4 s)
+  const CELEBRATE = { spin: [0.2, 0.85], pumps: [1.0, 1.9], end: 2.5 };   // a bit shorter (was 3.4 s)
   const _spinQ = new THREE.Quaternion(), _leanQ = new THREE.Quaternion(), _rise = V(), X = new THREE.Vector3(1, 0, 0);
   function celebrateMove(sw, mv) {
     const t = mv.t, f = sw.frame, C = CELEBRATE;
@@ -250,7 +250,7 @@ SS.moves = (function () {
 
   /* ── the big technique kicks ───────────────────────────────────────────
      Each family of technique shot gets its own body shape, big enough to tell apart at
-     match size (Bryan, 2026-10-03; refs flip-kick / spin-kick / scorpion in pose-refs):
+     match size (from flip-kick, spin-kick and scorpion pose references):
       - flip (Beamin' Blast): back to the goal, a backflip, and the ball struck over the
         face at the top of it, then round the rest of the somersault;
       - spin (Spin Shot): the ball tossed up, one full turn with the leg out, and a
@@ -403,7 +403,7 @@ SS.moves = (function () {
   }
 
   /* ── tackle: a defender lunges at the carrier ──────────────────────────
-     Bryan's round-3 pick (2026-10-03), in place of the stock dive clip. A tackler is
+     Picked in place of the stock dive clip. A tackler is
      usually swimming flat out, so the lunge aims the body from wherever the clip has it
      (aimBody), not from upright. Wind up (arms cocked), then the whole body shoots at the
      carrier, head first, both arms wrapping round their chest; a winner rips the ball

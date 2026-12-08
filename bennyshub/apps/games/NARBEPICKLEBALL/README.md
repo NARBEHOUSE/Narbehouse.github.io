@@ -57,4 +57,4 @@ Everything below runs in Node only — no browser, Electron or GPU (headless Web
 - `node tests/rally-visual-review.cjs` — writes review sheets (player strokes in first person beside an outside view, the opponent from the player's position and from the side, serve aiming) to tmp/rally-visual-review. These sheets were reviewed for this change.
 - `node tests/rally-stroke-tuner.cjs` — scores (and with --tune re-tunes) the stroke parameters if the robot shapes change.
 
-Not run in this pass: tests/rally-browser.cjs, tests/rally-electron.cjs and the F-drive scripts/check-rally-club.cjs (browser/Electron harnesses). They may need updating for the new serve-aim step. These checks do not replace Ben's physical-switch play test.
+Not run in this pass: tests/rally-browser.cjs, tests/rally-electron.cjs and the F-drive scripts/check-rally-club.cjs (browser/Electron harnesses). They may need updating for the new serve-aim step. These checks do not replace a physical-switch play test.

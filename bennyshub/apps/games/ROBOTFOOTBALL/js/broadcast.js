@@ -9,7 +9,7 @@
  *
  * say(family, slots, priority) picks a line:
  *  - each family has a play rate in the script (play: [chance, most per game]): not every moment is commented;
- *  - a no-repeat shuffle per family, SAVED in the browser by line id, so Ben hears the whole pool across
+ *  - a no-repeat shuffle per family, SAVED in the browser by line id, so the player hears the whole pool across
  *    sessions before a line comes back (he plays every day);
  *  - a line may carry a reply (CAL answering Penny): it plays straight after and is dropped with its line;
  *  - a cooldown per speaker; chatter is dropped inside it, and stale lines are dropped, never played late;
@@ -128,8 +128,8 @@
     if (pumpTimer || !queue.length) return;
     const head = queue[0], t = now();
     // While the interface reads its own line for this moment (a result with its yardage), the line waiting behind it
-    // is not getting older: it is about that same moment. Never longer than MAX_WAIT_S in all (Bryan 2026-11-18: CAL's
-    // two-point quip went stale behind the result line).
+    // is not getting older: it is about that same moment. Never longer than MAX_WAIT_S in all (CAL's
+    // two-point quip had gone stale behind the result line).
     if (host.ttsBusy() && !ttsOurs() && t - head.born < MAX_WAIT_S) head.at = t;
     const stale = q => t - q.at > (q.stale || (q.pri < CALL ? STALE_S : STALE_CALL_S));
     // a reply only follows its own line

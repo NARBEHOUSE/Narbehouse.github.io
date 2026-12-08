@@ -53,3 +53,23 @@ bennyshub/apps/games/BENNYSPEGGLE/tools/tmp-*
 
 # Local reference material stays local. (Switch Stories and its source rules moved to the switch-stories repo.)
 /local-reference/
+
+# Kept on this computer, not published. GitHub holds what runs the site, what its build and tests need, and docs
+# for other people; development notes, history, AI instructions and the games' own tools and tests stay local.
+/AGENTS.md
+/CLAUDE.md
+/CHANGELOG.md
+/docs/history/
+/scripts/copy-big-game.cjs
+/bennyshub/apps/games/*/tools/
+/bennyshub/apps/games/*/tests/
+/bennyshub/apps/games/*/docs/
+/bennyshub/apps/games/*/DESIGN.md
+/bennyshub/apps/games/*/NOTES.md
+/bennyshub/apps/games/*/GAME-BUILD.md
+/bennyshub/apps/games/*/CHANGELOG.md
+/bennyshub/apps/games/BENNYSMATCHYMATCH/packs/SOUNDS-TODO.md
+/bennyshub/apps/games/NARBESPACEEXPLORER/SPACEEXPLORER.md
+/bennyshub/apps/games/ROBOTFOOTBALL/content/
+/bennyshub/apps/tools/*/tests/
+/bennyshub/apps/tools/rtc-lite/RTC-LITE-CONTEXT.md

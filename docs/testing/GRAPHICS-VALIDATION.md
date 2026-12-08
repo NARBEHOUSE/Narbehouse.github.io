@@ -1,6 +1,6 @@
 # Graphics quality: local validation
 
-2026-10-10. Web feature branch **feature/lightweight-graphics**, based on 846545118a240bf9066d07a1a0c96998839e65d1. The owner approved website publication after local testing on 2026-10-10. Desktop source was also implemented and tested after the user clarified the scope. Pi hardware acceptance remains pending.
+2026-10-10. Web feature branch **feature/lightweight-graphics**, based on 846545118a240bf9066d07a1a0c96998839e65d1. Website publication was approved after local testing on 2026-10-10. Desktop source was also implemented and tested once the scope was settled. Pi hardware acceptance remains pending.
 
 ## Reproduce locally
 
@@ -74,4 +74,4 @@ Current four-mode reports are basketball-report.json, games-report.json, frame-r
 
 Local reports are under artifacts/graphics/: basketball-report.json, games-report.json, exit-report.json, frame-report.json, offline-report.json; gameplay/shot-boundary-report.json, racer-owned-report.json, bowling-deep-report.json, phaser-deep-BENNYSBASEBALL2.json, interactions-report.json, ballista/browser-report.json and fish/browser-report.json. Individual earlier failure screenshots/reports remain as debugging evidence; launch-audit.json and the old animal-deep/rally reports predate fixes or use obsolete gameplay assertions and are superseded by the named final suites. Do not count a process exit alone as a passing legacy suite; inspect report result/errors.
 
-No target-device frame-time percentiles or sustained FPS were measured. No audible speech quality, Bluetooth routing, cooling/throttling or AR-display latency claim is made. Some checks use owned speech-completion fixtures; the Pi test must include real output. Further full-game/multiplayer soak play and user visual/accessibility acceptance remain for the user. See docs/development/GRAPHICS-QUALITY.md for the repeatable Pi procedure and docs/development/GRAPHICS-DESKTOP-PARITY.md for the implemented native boundary.
+No target-device frame-time percentiles or sustained FPS were measured. No audible speech quality, Bluetooth routing, cooling/throttling or AR-display latency claim is made. Some checks use owned speech-completion fixtures; the Pi test must include real output. Further full-game/multiplayer soak play and hands-on visual/accessibility acceptance remain to be done. See docs/development/GRAPHICS-QUALITY.md for the repeatable Pi procedure and docs/development/GRAPHICS-DESKTOP-PARITY.md for the implemented native boundary.

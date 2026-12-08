@@ -1,7 +1,7 @@
 /** Benny's Sphere Splash - sound effects, the crowd and the music.
  *
  *  Every sound is a WAV file made offline by tools/generate-audio.mjs (no recordings; the
- *  recipes are the source, and Bryan picked each one in listening rounds). Plain HTML audio
+ *  recipes are the source, and each one was picked in listening rounds). Plain HTML audio
  *  only, never an AudioContext (ACCESSIBILITY.md: it can take down the desktop build).
  *    effects  one-shots through SafeAudio, named 'ss-...' so they never shadow its built-ins.
  *    crowd    a murmur loop under every match, plus three reactions: a sung "ooh" as a shot
@@ -267,7 +267,7 @@ SS.audio = (function () {
     // Browsers hold sound until the first press or tap, and not always with an error: Firefox
     // lets a silent element start, then pauses it (or never starts it) once it turns audible,
     // which the music's fade-in from zero does. So on every press or tap, anything that should
-    // be playing but is not gets started again, inside that gesture (Bryan found the theme
+    // be playing but is not gets started again, inside that gesture (the theme was found
     // silent on first load in Firefox).
     const wake = () => {
       if (music) { music.blocked = false; if (music.state === 'run' && music.els[music.cur].paused) music.kick(music.els[music.cur]); }

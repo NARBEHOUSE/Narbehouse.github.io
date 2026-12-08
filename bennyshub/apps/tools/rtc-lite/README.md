@@ -12,7 +12,7 @@ A simple communication board in Benny's Hub. The user chooses every spoken messa
 
 Speech and suggestions are independent choices. For local operation, choose Local Whisper plus a downloaded local AI model or a genuinely local server model. Browser speech is labeled an online service; it does not use RT Convo's Google Cloud account or this Worker. Native Parakeet and Google service-account recognition are not offered by the website.
 
-Local AI options are Chrome's built-in AI on supported desktop Chrome and a separately installed Ollama/OpenAI-compatible loopback server. Chrome's Gemini Nano website API is unavailable on Android and iPhone/iPad. Cloud API is the mobile option for generated suggestions; saved phrases and dictionary predictions work with AI Off. First downloads need internet; caches can be evicted. ARM Surface performance, recognition quality and battery use still need testing on Ben's device.
+Local AI options are Chrome's built-in AI on supported desktop Chrome and a separately installed Ollama/OpenAI-compatible loopback server. Chrome's Gemini Nano website API is unavailable on Android and iPhone/iPad. Cloud API is the mobile option for generated suggestions; saved phrases and dictionary predictions work with AI Off. First downloads need internet; caches can be evicted. ARM Surface performance, recognition quality and battery use still need testing on the target device.
 
 For a local server, install/download a model yourself, set the exact Hub origin in the server's allowed origins, and choose the installed model in Settings. Browser local-network permission/security rules may apply. Do not disable browser security. The app accepts loopback addresses only and sends no cloud key to that server. See the server's own documentation for configuration.
 
@@ -122,7 +122,7 @@ Run node scripts/check-rtc-speaker-capture.cjs with the local preview server run
 
 ### Confirmed Pi Bluetooth setting (2026-10-18)
 
-On the owner's Raspberry Pi 5 with Chromium, a USB camera microphone and WirePlumber 0.5.8, the microphone-release workaround still produced low quality at the beginning of messages before switching to high quality. The owner then confirmed consistently high quality across several messages after disabling WirePlumber's automatic Bluetooth headset-profile switching. This test used the existing deployed website; the additional website handoff experiment was not pushed.
+On a Raspberry Pi 5 with Chromium, a USB camera microphone and WirePlumber 0.5.8, the microphone-release workaround still produced low quality at the beginning of messages before switching to high quality. Quality was then consistently high across several messages after disabling WirePlumber's automatic Bluetooth headset-profile switching. This test used the existing deployed website; the additional website handoff experiment was not pushed.
 
 For this setup, turn RTC Listening off and let normal speaker quality return, then test:
 
@@ -136,7 +136,7 @@ Turn Listening back on and verify both USB microphone recognition and speaker qu
 wpctl settings --save bluetooth.autoswitch-to-headset-profile false
 ```
 
-This changes the Pi user's audio policy, not the website or voice model. It prevents automatic switching to the lower-quality Bluetooth microphone/headset mode; the separate USB microphone remains the intended input. If Bluetooth-headset microphone auto-switching is wanted later, restore it with wpctl settings --save bluetooth.autoswitch-to-headset-profile true. The website cannot change this OS setting itself. Saving across reboot has been recommended but not yet confirmed by the owner.
+This changes the Pi user's audio policy, not the website or voice model. It prevents automatic switching to the lower-quality Bluetooth microphone/headset mode; the separate USB microphone remains the intended input. If Bluetooth-headset microphone auto-switching is wanted later, restore it with wpctl settings --save bluetooth.autoswitch-to-headset-profile true. The website cannot change this OS setting itself. Saving it across reboots is recommended but not yet confirmed.
 
 References: [WirePlumber settings](https://pipewire.pages.freedesktop.org/wireplumber/daemon/configuration/settings.html), [wpctl settings](https://pipewire.pages.freedesktop.org/wireplumber/man/wpctl.html#settings), [0.5.8 setting definition](https://github.com/PipeWire/wireplumber/blob/0.5.8/src/config/wireplumber.conf).
 

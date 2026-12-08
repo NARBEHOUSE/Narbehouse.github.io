@@ -7,8 +7,8 @@
  *   - wide:      the whole pool (kickoff);
  *   - orbit:     halftime and full time, behind the card: a slow circle round the outside
  *                of the sphere, starting from wherever the camera is, so it never jumps;
- *   - broadcast: live play, in tight on the ball (Bryan: "follow the ball ... focus more
- *                tightly on the ball during plays"), looking a little ahead of where it
+ *   - broadcast: live play, in tight on the ball (it follows the ball and stays tightly
+ *                on it during plays), looking a little ahead of where it
  *                is going; while a pass or shot is in the air it widens to keep where
  *                the ball is headed (the receiver, the goal) in the picture too;
  *   - decision:  pulled back just enough that everything the choice is about - the

@@ -1,6 +1,6 @@
 # NARBE Space Explorer
 
-A calm, switch-accessible space exploration game, built from `SPACEEXPLORER.md` (the design doc).
+A calm, switch-accessible space exploration game, built from a design doc.
 You stay in your spaceship and explore a near-infinite, seeded universe of galaxies, star systems,
 planets and moons. No combat, no score, no timer and nothing to lose. Three.js r155, vendored in
 `vendor/` because the hub runs offline. Listed in both hubs' `games.json` (id `narbespaceexplorer`,
@@ -40,12 +40,12 @@ GPU, on real switches or with real speakers yet.
 - **Flying**: the ship flies forward by itself. Each steering press turns 30 degrees (up/down 20)
   smoothly. Far from anything it speeds up a lot (an accelerated, not-to-scale pace) and eases back
   near stars and planets so the prompt comes in good time. It never flies through anything.
-- **The scans are kept short** (the user: "there's a lot to scan to for someone with just 1 or 2
-  buttons"): steering lives behind Steer, View in the Pause menu, and each bar has 4-5 stops.
+- **The scans are kept short** (every stop is a lot to scan through with just 1 or 2 buttons):
+  steering lives behind Steer, View in the Pause menu, and each bar has 4-5 stops.
 - **Next Stop** (not in the doc, added so steering is optional): turns toward the nearest place
   not visited yet; a ring on screen marks it.
-- **Explore System** (the user's idea, then "instead of a menu that pops up, a shot over the solar
-  system, and each planet highlights as you scan to it"): no card. The camera rises up and over the
+- **Explore System** (a shot over the solar system instead of a menu that pops up, with each
+  planet highlighted as the scan reaches it): no card. The camera rises up and over the
   whole system (2.3 s, 2.8 s with Motion: Calm) to a framed three-quarter shot; each world gets a
   ring in the picture (a page button over the 3D view) that lights up in the hub's highlight colour
   and style where the world is, with its name as a big label; a small panel at the bottom says what
@@ -68,14 +68,14 @@ GPU, on real switches or with real speakers yet.
 - **Orbit**: a smooth glide in; the name, type and facts (gravity, moons, day length, weather,
   rings, life, people) are spoken (Settings > Spoken Facts) and it goes into the logbook with a
   picture taken once the planet's maps are painted.
-- **Views**: Chase (the default since 2026-11-23: the user said it "seems to look the best"; saved
+- **Views**: Chase (the default, as it looks the best; saved
   settings switch to it unless View was picked by hand, `viewChosen`), Wide, and Cockpit (a light
   canopy drawn by the page: thin top rim, two slim corner struts, a low console only where the button
   bar is, a faint tint at the glass's edges; also shown in Fly Low and on the way down and up). Changes
   glide, never cut; a glide that follows the ship keeps aiming between the two views' aim points, so the
   ship never swings out of the picture.
 - **Orbit framing** (`js/stage.js` orbitChasePose / orbitCockpitPose): the world sits whole in the open
-  part of the picture above the button bar (the user: the buttons "completely block the planet").
+  part of the picture above the button bar (so the buttons never block the planet).
   Chase looks down past the ship from behind and above, the ship just over the world's top edge;
   Cockpit tips the nose down at the world; Wide is the sightseeing shot. The ship is drawn up to 1.7
   times bigger beside big or ringed giants, and the camera stays far enough back beside small moons.
@@ -90,13 +90,13 @@ GPU, on real switches or with real speakers yet.
   toxic mushrooms, gas-giant cloud tops, cratered moons with the planet in the sky), with that
   world's creatures wandering and, on inhabited worlds, towers, domes and passing saucers. Turn Left
   and Turn Right steer it (one press, one smooth turn). Back to Orbit climbs out the same way, nose up.
-  No speed lines or streaming dust on the way down or up (the user saw "stars go by" inside the air).
+  No speed lines or streaming dust on the way down or up (stars must not seem to go by inside the air).
   Plants are named when there are any ("Trees and bushes grow here, but no creatures were found").
 - **Scan**: a viewer window shows each thing turning slowly: the people first (on an inhabited
   world), a golden creature or gentle giant next, then every animal (name, size, how it moves, a
   silly fact, its sound), then every kind of plant; or the world, or the star (a black hole with
   its disk, both stars of a pair, a star in its nebula) and its facts. Everything that can be
-  scanned shows a picture (the user: "this can't happen"); creatures and plants are framed by
+  scanned shows a picture (never an empty viewer); creatures and plants are framed by
   their own shape. Animals and plants go in the Field Guide, creatures in the logbook.
 - **Planets from orbit** (`js/planets.js`, 2026-11-23): continents with crinkled coasts, mountain
   spines, rivers and biomes from each world's palette; deep oceans, lighter shelves, atolls, a
@@ -123,8 +123,8 @@ GPU, on real switches or with real speakers yet.
   "Do you want to fly in and explore?": Fly In turns to one of its arms, speeds down into it and comes
   out among its stars the way a warp does (the lines of light easing off). **Visit Again** in the logbook warps straight back and into orbit.
 - While the button bar shows, the picture is lifted (an off-centre lens) so the middle of the view
-  sits above the buttons, and the prompt card sits low where the bar was (the user: buttons were
-  covering things).
+  sits above the buttons, and the prompt card sits low where the bar was (so the buttons never
+  cover things).
 - Where you are is saved every few seconds and on leaving; Keep Exploring carries on from there.
 
 ## Decisions that differ from the design doc (hub rules win)
@@ -143,8 +143,8 @@ GPU, on real switches or with real speakers yet.
 
 ## Replayability: the Field Guide and rare sights (2026-11-23)
 
-The user asked for the game to feel replayable, then for "a ton of different animals and plants to
-identify" and rare, grand civilisations. So:
+The game should feel replayable, with a great many different animals and plants to identify and
+rare, grand civilisations. So:
 
 - **Field Guide** (`js/fieldguide.js`, Logbook > Field Guide): a collection book of every kind of
   world (9), landscape (32), star (8), animal (`NSE.Creatures.KINDS`), plant (`NSE.Flora.KINDS`),

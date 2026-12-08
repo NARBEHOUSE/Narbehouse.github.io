@@ -4,7 +4,7 @@
 
 The three new applications now live under **Tools**. The apps retain their original interfaces; the migration changes native persistence and playback connections to browser storage and the companion. Provider compatibility remains experimental.
 
-For the October 2026 whole-web scan update, use [the test guide](../testing/SWITCH-ACCESS-TESTING.md) and [current validation](../../submission/VALIDATION.md). The active immutable Companion candidate is 1.0.8, prepared locally and not submitted or approved. It fixes Netflix framing where provider centering transforms displaced the fitted video, leaving only a quarter visible. It adds no permissions. All prior release archives remain unchanged. The owner reported 1.0.7 submitted and awaiting review on October 4, 2026; that historical status has not been independently verified.
+For the October 2026 whole-web scan update, use [the test guide](../testing/SWITCH-ACCESS-TESTING.md) and [current validation](../../submission/VALIDATION.md). The active immutable Companion candidate is 1.0.8, prepared locally and not submitted or approved. It fixes Netflix framing where provider centering transforms displaced the fitted video, leaving only a quarter visible. It adds no permissions. All prior release archives remain unchanged. 1.0.7 was reported submitted and awaiting review on October 4, 2026; that historical status has not been independently verified.
 
 ## Try it locally
 
@@ -41,7 +41,7 @@ The companion requests streaming and news access together through one **Streamin
 
 Keyboard predictions use the original local dictionary, contextual word pairs/triples and learned vocabulary. No model worker, API, microphone, server or credential is used. Learned data stays in the existing browser storage; the keyboard works offline after the PWA assets are cached.
 
-The release preparation clears the website and staging streaming libraries and episode catalogs, keeps the public journal empty, and excludes development artifacts and RT-Convo from deployment. Private catalog backups remain only under ignored artifacts/. This does not revoke old credentials, clear users' browser storage, or erase older OneDrive copies or remote history. Public company branding and the approved support contact remain.
+The release preparation clears the website and staging streaming libraries and episode catalogs, keeps the public journal empty, and excludes development artifacts and RT-Convo from deployment. Private catalog backups remain only under ignored artifacts/. This does not revoke old credentials, clear users' browser storage, or erase older synced copies or remote history. Public company branding and the approved support contact remain.
 
 Do not deploy the entire working directory. Run npm run build and publish the reviewed dist folder. Never save personal exports inside the website tree. The browser test profiles in artifacts contain synthetic test data only and are excluded from deployment and Git.
 

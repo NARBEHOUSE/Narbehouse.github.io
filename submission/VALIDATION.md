@@ -1,6 +1,6 @@
 # Validation — Streaming fixes and Companion 1.1.0
 
-October 18, 2026. The owner reports 1.0.8 installed and 1.0.9 pending Chrome Web Store approval. The owner authorized the website repository push after local verification. Companion 1.1.0 remains a test candidate; the owner will install it locally and submit it to Google only if that test succeeds. This task does not install in the owner's profile or submit to a store.
+October 18, 2026. Version 1.0.8 is installed and 1.0.9 is pending Chrome Web Store approval. The website changes were published after local verification. Companion 1.1.0 remains a test candidate; it will be installed locally and submitted to Google only if that test succeeds. Nothing here installs it in a browser profile or submits it to a store.
 
 - Package: releases/1.1.0/bennys-hub-companion-1.1.0.zip; 30 members, 114,031 bytes.
 - SHA-256: 25da9ff5bbfb7050f6f516450be861d601a6101b46255b402b053f033e411b58.
@@ -15,7 +15,7 @@ Local evidence: artifacts/streaming-fixes/ (unit, build, provider, progress, aud
 
 ## Historical 1.0.9 validation
 
-The owner requested the website repository push and will upload Companion separately. This task has not submitted it to a store.
+Companion is uploaded to the store separately from the website; it has not been submitted from here.
 
 - Package: `releases/1.0.9/bennys-hub-companion-1.0.9.zip`; 30 members, 113,808 bytes.
 - SHA-256: `34afd049789f41159061ec9df9c63b6844f59eae38f61c8912f3240ecc203e90`.
@@ -28,7 +28,7 @@ The owner requested the website repository push and will upload Companion separa
 ## Earlier release evidence (historical)
 
 
-Companion 1.0.8 is the prepared update for the Netflix-style video clipping defect and Companion-managed app storage. The current candidate uses the `keyboard-wrap` filename revision while keeping manifest version 1.0.8. It has not been submitted to or approved by the store. On October 4, 2026, the owner previously reported 1.0.7 submitted/pending while 1.0.5 remained public; the publisher dashboard has not been independently checked. Website deployment and store approval are separate.
+Companion 1.0.8 is the prepared update for the Netflix-style video clipping defect and Companion-managed app storage. The current candidate uses the `keyboard-wrap` filename revision while keeping manifest version 1.0.8. It has not been submitted to or approved by the store. On October 4, 2026, 1.0.7 was submitted and pending while 1.0.5 remained public. Website deployment and store approval are separate.
 
 ## Current keyboard compatibility candidate
 
@@ -78,7 +78,7 @@ All paths in the evidence column are **local-only maintainer records**, excluded
 | --- | --- | --- |
 | Original Companion 1.0.8 frame-fix release | 145 unit checks; 15 focused transform checks; five provider layout fixtures; 1,179 public files audited; 905 link references; exact ZIP checksum | `artifacts/companion-1.0.8/`; `artifacts/netflix-frame-fix/` |
 | Full runtime unit baseline | 142 passed, zero failed | `artifacts/companion-blanket-access/unit-tests.tap` |
-| All web apps | 26 catalogue games, six tools, legacy Mini Golf, Hub and Companion; per-app stationary menus and native exclusions recorded | `artifacts/scan-web-complete/completion.json`; [implementation map](../docs/history/DEVELOPMENT-HISTORY.md) |
+| All web apps | 26 catalogue games, six tools, legacy Mini Golf, Hub and Companion; per-app stationary menus and native exclusions recorded | `artifacts/scan-web-complete/completion.json` |
 | Classic games | 13 apps, 116 surface-category records; held input and mobile checks | `artifacts/scan-completion-classic/final-ledger.json`; later `artifacts/quiet-parking-off/shared/final-ledger.json` |
 | Sports/complex games | 12 app paths including legacy Mini Golf; root/nested menus, native multiplayer ownership, pause/shot boundaries and outcomes | `artifacts/scan-completion-sports/completion.json` |
 | Six tools | 33 groups, zero page errors; nested rows, calendars, predictions, media and connection gates | `artifacts/scan-completion-tools/completion.json` |
@@ -110,4 +110,4 @@ Native aim/charge/steering, moving/timed receivers, CPU/physics/animation, busy 
 - Verify actual switches, installed voices, speech quality, focus/OS dialogs, intended Chrome/Edge/PWA modes, and signed-in live providers. CDN/provider fixtures and mock media cannot prove current Netflix/Disney/Plex layouts, all paid-service controls or provider-specific resume/next behavior.
 - Test optional news/calendar with a test account; no personal feed URL or credentials belong in public evidence.
 
-The earlier blanket scan validation did not change or test Electron. The owner subsequently authorized a scoped keyboard repair: eight desktop keyboard renderers were tested and their source files updated, as recorded in [the implementation record](../docs/history/DEVELOPMENT-HISTORY.md). The live desktop process and physical switches were not exercised. Follow [the manual checklist](../docs/testing/SWITCH-ACCESS-TESTING.md) and [script prerequisites](../scripts/README.md). Website checks do not authorize an Electron port.
+The earlier blanket scan validation did not change or test Electron. A scoped keyboard repair followed: eight desktop keyboard renderers were tested and their source files updated. The live desktop process and physical switches were not exercised. Follow [the manual checklist](../docs/testing/SWITCH-ACCESS-TESTING.md) and [script prerequisites](../scripts/README.md). Website checks do not authorize an Electron port.

@@ -30,7 +30,7 @@ RT.data = (function () {
 
   /* ── Tunables ─────────────────────────────────────────────────────────── */
   const CFG = {
-    /* Input, matching the rest of the hub. See ../../../../AGENTS.md. */
+    /* Input, matching the rest of the hub and its input rules. */
     SPACE_HOLD_MS   : 3000,   // hold Space this long in a list to scan by itself
     RETURN_HOLD_MS  : 3000,   // hold Return this long to back out / open Pause
     SCAN_DIR_ON_HOLD: -1,     // -1 = backward, matching every other hub game

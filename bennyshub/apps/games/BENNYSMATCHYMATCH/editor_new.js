@@ -1206,7 +1206,7 @@ function selectCategory(name) {
     updateSelectionUI();
     
     // Auto-populate if Unassigned is selected - DISABLED
-    // User requested no auto-population when deleting.
+    // Deleting never auto-populates.
     // if (name === 'Unassigned') {
     //    syncAssets(true); // Silent sync
     // }
@@ -1993,7 +1993,7 @@ function importManifestFile() {
                 }
 
                 if (newCategories) {
-                    // Always replace logic as per user request
+                    // Import always replaces the categories
                     showConfirm("This will REPLACE all current categories with the data from the imported file. Any unsaved changes will be lost. Continue?").then(async confirmed => {
                         if (!confirmed) {
                             return; // User cancelled
@@ -2431,8 +2431,7 @@ function updateSelectorList(type, query, callback) {
         });
         
         // Better fix: Modify renderAssetList slightly to support highlighting?
-        // Let's stick to just the search implementation requested.
-        // The user just asked for a search box.
+        // Kept to a plain search box for now.
     }
 }
 
@@ -3665,9 +3664,9 @@ async function saveEditedPhoto() {
         // Create blobUrl for fallback download and cache
         const blobUrl = URL.createObjectURL(blob);
 
-        // 2. Trigger Download (As user requested: "save that image to my local disc")
-        // We do this REGARDLESS of server save, or maybe if the user wants it.
-        // The user prompt implies they want to save it locally AND have it populate.
+        // 2. Trigger Download: save the image to the local disk.
+        // We do this REGARDLESS of server save.
+        // The image is saved locally AND populates the editor.
         
         let savedFilename = filename;
 

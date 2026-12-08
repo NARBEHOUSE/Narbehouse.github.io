@@ -49,5 +49,3 @@ node bennyshub/apps/games/NARBEKART/tools/audio_check.js
 ~~~
 
 **tools/node_render.cjs** draws the real scene on the CPU and writes PNGs: `node tools/node_render.cjs track jungle --at 0.2` renders a chase view at a lap fraction; `node tools/node_render.cjs props temple_big,sky_whale` renders a prop sheet. It approximates lighting per triangle and skips shader effects, so treat it as a layout and composition check, not a pixel-exact preview.
-
-See **DESIGN.md** for module contracts and **tools/** for focused visual galleries and test scenarios.

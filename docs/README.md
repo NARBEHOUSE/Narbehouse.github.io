@@ -23,11 +23,6 @@ Start here when developing, testing or publishing Benny’s Hub. Runtime pages s
 | [Publishing and Companion releases](../submission/START-HERE.md) | Website publishing and immutable Companion packages. |
 | [Release validation](../submission/VALIDATION.md) | Coverage, fixture limits and remaining checks. |
 
-## History
-
-- [Release changelog](../CHANGELOG.md): concise release summaries.
-- [Development history](history/DEVELOPMENT-HISTORY.md): detailed changes, file scope and validation. Older records describe the state at that time, not current requirements.
-
 ## What belongs in GitHub
 
 Keep source code, runtime assets (including the game audio), licenses and credits, reproducible build/test scripts, and maintained documentation. App-specific guides stay with their app. The existing submission folder groups release instructions and checksum records.

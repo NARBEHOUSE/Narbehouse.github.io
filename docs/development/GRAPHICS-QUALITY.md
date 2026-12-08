@@ -1,6 +1,6 @@
 # Graphics quality contract
 
-Web and desktop source implementations: 2026-10-10. The owner approved website publication after local testing on 2026-10-10. Raspberry Pi hardware acceptance remains pending. Desktop source stays local; no installer build is included.
+Web and desktop source implementations: 2026-10-10. Published to the website after local testing on 2026-10-10. Raspberry Pi hardware acceptance remains pending. Desktop source stays local; no installer build is included.
 
 ## Player behavior
 
@@ -116,7 +116,7 @@ No central game scaffold exists in this checkout. This example, the maintained d
 - Exercise actual gameplay, pause/settings/Back/resume, game exit and reopen. Check readable text, targets, character recognition and essential effects in all four modes.
 - Dispose replaced targets/listeners; repeat changes and remounts to check resource growth.
 - Record target-device configuration and frame-time results, or explicitly mark hardware acceptance pending. Do not claim Raspberry Pi support from Windows or preference tests alone.
-- Preserve web analytics/favicon/cache integration and desktop bridge/native differences. Record every changed file and desktop status in docs/history/DEVELOPMENT-HISTORY.md.
+- Preserve web analytics/favicon/cache integration and desktop bridge/native differences.
 
 ## Recovery checkpoint
 
@@ -141,7 +141,7 @@ Local measured results and remaining limitations are recorded in docs/testing/GR
 
 ## Fixed High default — 2026-10-14
 
-The previous Auto controller treated a steady 30 FPS browser cadence as inadequate performance and reduced High to Low in about 7.6 seconds. This does not distinguish GPU capacity from browser pacing. The owner authorized the simpler fallback: remove Auto and default to High in both editions.
+The previous Auto controller treated a steady 30 FPS browser cadence as inadequate performance and reduced High to Low in about 7.6 seconds. This does not distinguish GPU capacity from browser pacing. The simpler fallback was chosen: remove Auto and default to High in both editions.
 
 High now stays fixed; the shared frame hook cannot lower quality. Old saved Auto records resolve to High, including native hydration before renderer creation. Basketball's old automatic Low cache cannot override High. Existing explicit Standard/Low and per-game overrides are preserved. The service-worker cache is advanced for the website.
 

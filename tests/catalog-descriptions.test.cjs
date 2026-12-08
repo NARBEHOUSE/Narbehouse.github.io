@@ -1,7 +1,7 @@
 'use strict';
 // Benny's Hub cards show each catalog description under the title and speak it with the title when the scan
 // reaches the card. Long descriptions made the cards grow out of the grid (worst at the larger text sizes) and
-// made scanning slow, so every description is kept short (owner's request, 2026-11-28).
+// made scanning slow, so every description is kept short.
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const LIMIT=120;
 const root=path.resolve(__dirname,'..');

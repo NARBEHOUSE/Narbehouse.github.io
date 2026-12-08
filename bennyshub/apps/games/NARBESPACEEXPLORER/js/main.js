@@ -322,7 +322,7 @@ NSE.Game = (function () {
     /**
      * Pick a world here (or a nearby star system) instead of steering to it. No menu card: the
      * camera rises up over the whole system and each world lights up where it is as the scan
-     * reaches it (the user's idea). The ship waits meanwhile.
+     * reaches it. The ship waits meanwhile.
      */
     function explore() {
         const s = st();
@@ -565,8 +565,8 @@ NSE.Game = (function () {
 
     /**
      * Fly Low: dive from orbit down toward the surface, through a soft fade in the sky's
-     * colour, then come down from high above to skim the ground (the user asked for a way in,
-     * not a cut). Back to Orbit is the same, backwards.
+     * colour, then come down from high above to skim the ground (a way in, not a cut). Back
+     * to Orbit is the same, backwards.
      */
     function flyLow() {
         if (!target || target.kind === 'star' || !NSE.Surface || trans) return;

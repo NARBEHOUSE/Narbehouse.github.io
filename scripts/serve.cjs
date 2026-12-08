@@ -1,7 +1,7 @@
 const http=require('node:http'),fs=require('node:fs/promises'),path=require('node:path');
 const root=path.resolve(__dirname,'..');
 // Big games are their own GitHub Pages repos, published at /<repo>/ next to this site. Locally they live in
-// F:\PROJECT FILES\WEBSITES\GAMES\<repo>, a sibling of this repo. Every folder there with an index.html is served at
+// ../GAMES/<repo>, beside this repo. Every folder there with an index.html is served at
 // the address GitHub Pages gives it, so the preview matches the live site. `--log` prints every request and its status.
 const gamesRoot=path.resolve(root,'..','GAMES');
 const BIG_GAMES=(()=>{const sync=require('node:fs');try{return sync.readdirSync(gamesRoot,{withFileTypes:true}).filter(d=>d.isDirectory()&&!d.name.startsWith('.')&&sync.existsSync(path.join(gamesRoot,d.name,'index.html'))).map(d=>d.name).sort();}catch{return [];}})();

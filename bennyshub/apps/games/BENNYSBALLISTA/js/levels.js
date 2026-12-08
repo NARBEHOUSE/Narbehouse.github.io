@@ -985,7 +985,7 @@ RT.levels = (function () {
      * still does exactly one job, and every gate is a plain copy of the same
      * cols-5-7/rows-6-7 opening, so the one proven direct sightline never
      * has to be re-verified from scratch. 13 cols wide, a 9-row twin-pillar
-     * tower, and now 5 real layers of depth (deepened per Bryan's ask —
+     * tower, and now 5 real layers of depth (deepened later —
      * two new layers inserted, an indestructible steel inner gate and a
      * flanking glass screen, both keeping the SAME open gate footprint as
      * the outer wall rather than a new one, on purpose: a shot only stops
@@ -1091,7 +1091,7 @@ RT.levels = (function () {
      * sits in front of the centre column, so it's flavour, not a shoot-twice
      * trap. The left gate's first draft was only 2 cols wide with the crown
      * behind it sitting at the gate's own EDGE — a genuinely uncomfortable
-     * shot at sweep speed (AGENTS.md's hold-to-sweep rule wants targets
+     * shot at sweep speed (the hub's hold-to-sweep rule wants targets
      * forgiving enough to hit), which is reason enough on its own to widen
      * it. It also happened to expose a real bug worth remembering: the
      * now-removed reachability audit's coarse direct-hit grid missed that

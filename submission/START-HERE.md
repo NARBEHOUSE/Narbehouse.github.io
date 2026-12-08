@@ -1,8 +1,8 @@
 # Release maintenance — Benny's Hub Companion 1.1.0
 
-Companion 1.1.0 is a test candidate, not a submitted or approved update. On October 18, 2026, the owner reported installed version 1.0.8 and version 1.0.9 pending Chrome Web Store approval. That status is the owner's report; the publisher dashboard was not accessed. The submitted 1.0.9 archive is unchanged. Use the [existing Chrome listing](https://chromewebstore.google.com/detail/bennys-hub-companion/mgebpldbnicoldgheklaaocloplgmmkc) for updates. Website deployment and store approval are separate.
+Companion 1.1.0 is a test candidate, not a submitted or approved update. As of October 18, 2026, version 1.0.8 is installed and version 1.0.9 is pending Chrome Web Store approval. The submitted 1.0.9 archive is unchanged. Use the [existing Chrome listing](https://chromewebstore.google.com/detail/bennys-hub-companion/mgebpldbnicoldgheklaaocloplgmmkc) for updates. Website deployment and store approval are separate.
 
-Version 1.1.0 fixes Plex Previous/Next activation while the switch toolbar holds focus, with no new permissions. Netflix handlers and the 1.0.9 communication/storage features remain unchanged. The related website update fixes false playback-save conflicts and adds confirmed progress, search-history and watch-history clearing. [Validation](VALIDATION.md) records checks and live acceptance still pending. [The implementation map](../docs/history/DEVELOPMENT-HISTORY.md) records every changed file; this pass does not edit or launch Electron.
+Version 1.1.0 fixes Plex Previous/Next activation while the switch toolbar holds focus, with no new permissions. Netflix handlers and the 1.0.9 communication/storage features remain unchanged. The related website update fixes false playback-save conflicts and adds confirmed progress, search-history and watch-history clearing. [Validation](VALIDATION.md) records checks and live acceptance still pending. Website checks do not edit or launch Electron.
 
 ## Current files
 
@@ -50,7 +50,7 @@ After deployment, check refreshed/offline assets, the package checksum, Companio
 
 ## Store follow-up and manual acceptance
 
-The owner reports 1.0.9 pending review. The prepared 1.1.0 package has not been submitted; a website push does not upload it to a store. Confirm the dashboard's actual status before any store action. Keep reviewer URLs aligned with the deployed website. Approval and timing remain the store's decision.
+Version 1.0.9 is pending review. The prepared 1.1.0 package has not been submitted; a website push does not upload it to a store. Confirm the dashboard's actual status before any store action. Keep reviewer URLs aligned with the deployed website. Approval and timing remain the store's decision.
 
 With synthetic records, verify automatic migration, draft recovery, clear-site-data recovery, normal extension-update persistence, exports/restores and intentional clearing. Test signed-in providers, particularly Netflix picture framing after resize/fullscreen, Plex Resume, YouTube playlist actions and Disney+ next episode, as well as physical switches, installed voices and intended Chrome/Edge/PWA modes. Native permission prompts and OS UI require manual review. Calendar/news checks should use test data. Browser fixtures do not certify every provider's current UI. See [review steps](REVIEWER-INSTRUCTIONS.md) and [privacy reference](PERMISSIONS-AND-PRIVACY.md).
 
@@ -58,4 +58,4 @@ With synthetic records, verify automatic migration, draft recovery, clear-site-d
 
 The public Streaming library starts empty (`data.json=[]`, `episodes.json={}`); the public Journal has no entries. Existing user browser data is retained locally. Day Hub has no personal calendar or default place, and RT-Convo is not shipped. Exclude local evidence, browser profiles, `TO BE ADDED/`, dependencies, credentials and backup trees from publication. Keep worker secrets in the configured secret store. Removing a current file does not erase Git history or revoke a previously disclosed secret.
 
-The owner separately authorized the Electron port on October 17. It is implemented and tested in the desktop workspace, including the Python Help/Suction bridge, and is not part of this website repository. Desktop source backups and test evidence remain local.
+A separate Electron port was approved on October 17. It is implemented and tested in the desktop workspace, including the Python Help/Suction bridge, and is not part of this website repository. Desktop source backups and test evidence remain local.

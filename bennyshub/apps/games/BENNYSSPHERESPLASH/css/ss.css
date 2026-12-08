@@ -14,7 +14,7 @@
   --stroke: #14161f;       /* the outline round big display text (GOAL!, titles) */
   --on-focus: #14161f;     /* text on the yellow highlight */
   --hover: #fff1d2;
-  /* The 3D world's colours (theme.js reads these). Standard: the teal pool, Bryan's picks. */
+  /* The 3D world's colours (theme.js reads these). Standard: the teal pool, the picked colours. */
   --w-sky: #0e6f86; --w-fog: #0e6f86; --w-fog-density: .011;
   --w-water-top: #b8f3f0; --w-water-mid: #4fc4c8; --w-water-deep: #2a8fa8; --w-haze: .55; --w-surface: .5;
   --w-glass: #1fb3c9; --w-rim: #dff9ff; --w-stadium: 1; --w-crowd: 1;
@@ -29,8 +29,8 @@
    Fish Mystery's way: black behind everything, white lines and text, one pure yellow for
    the highlight with black text on it, no gradients, glows or soft shadows. The 3D world
    goes dark and plain too: no stadium or crowd behind the water, swimmers in their usual
-   cartoon shading inside a thicker white outline, a white ball on a yellow trail. Bryan's
-   pick (D) of four, 2026-10-03: flat swimmers merged into one shape where bodies overlapped. */
+   cartoon shading inside a thicker white outline, a white ball on a yellow trail. Picked
+   (D) from four: flat swimmers merged into one shape where bodies overlapped. */
 body[data-theme="contrast"] {
   --ink: #fff; --ink2: #fff; --paper: #000; --paper2: #000; --chip: #000; --hi: #000; --dark: #000;
   --stroke: #000; --on-focus: #000; --focus: #ffe600; --focus2: #ffe600; --sea: #000; --hover: #262626;
@@ -125,15 +125,15 @@ kbd { display: inline-block; padding: 0 .35em; border: 2px solid var(--ink); bor
 .plate b { display: block; font: 900 1.55rem/1.1 var(--head); }
 .plate .sub { display: block; font: 700 .9rem/1.2 var(--body); color: var(--ink2); margin-top: .1rem; }
 .plate .sub:empty { display: none; }
-/* the Tech card names its moves: as big and dark as the odds, not the small grey detail line (Bryan, for Ben) */
+/* the Tech card names its moves: as big and dark as the odds, not the small grey detail line, so the player can read them */
 .plate.techs .sub { font: 900 1.2rem/1.15 var(--head); color: var(--ink); margin-top: .3rem; }
-/* The odds bar is the card's big visual (Bryan's playtest: the bar read best, make it
+/* The odds bar is the card's big visual (in playtesting the bar read best, so it is
    bigger): the full plate width and tall, with the word under it. */
 .plate { position: relative; }
 .plate .odds { display: flex; flex-direction: column; align-items: stretch; gap: .3rem; margin-top: .45rem; font: 900 1.15rem/1 var(--body); }
 .plate .odds i { display: block; width: 100%; height: 1.5rem; border-radius: .6rem; border: .22rem solid var(--ink); background: var(--hi);
   background-image: linear-gradient(90deg, var(--tone, var(--fair)) calc(var(--p) * 100%), transparent 0); }
-/* The word sits on a pill of the bar's colour (Bryan: colour-code the words too). Dark ink on
+/* The word sits on a pill of the bar's colour (the words are colour-coded too). Dark ink on
    the colour reads far better than coloured letters on the cream card, and the ▲●▼ shape stays. */
 .plate .odds em { align-self: center; font-style: normal; white-space: nowrap; color: var(--ink); background: var(--tone, var(--fair));
   padding: .2rem .65rem .25rem; border-radius: 99rem; border: .18rem solid var(--ink); }

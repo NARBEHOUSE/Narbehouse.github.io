@@ -20,7 +20,11 @@ async function list(directory,skip=()=>false){let result=[];for(const entry of a
   for(const file of ['.gitignore','README.md','package.json','package-lock.json','bennyshub/ACCESSIBILITY.md','bennyshub/test-player.html','bennyshub/test-player.js','workers/tmdb/package.json','workers/tmdb/package-lock.json','workers/tmdb/worker.mjs','workers/tmdb/wrangler.jsonc','workers/tmdb/README.md'])sources.set(file,path.join(root,file));
   // Include the reusable BYOK service sources, never local state or credentials.
   for(const file of await list(path.join(root,'workers/byok'),(file,entry)=>['node_modules','dist','artifacts'].includes(entry.name)||entry.name.startsWith('.')))sources.set(path.relative(root,file).replaceAll('\\','/'),file);
-  for(const name of ['README.md','RTC-LITE-CONTEXT.md']){const file='bennyshub/apps/tools/rtc-lite/'+name;sources.set(file,path.join(root,file));}
+  for(const name of ['README.md']){const file='bennyshub/apps/tools/rtc-lite/'+name;sources.set(file,path.join(root,file));}
+  // Files kept on this computer (.gitignore: notes, history, the games' tools and tests) never go into the handoff.
+  {const r=require('node:child_process').spawnSync('git',['-C',root,'check-ignore','--stdin'],{input:[...sources.keys()].join('\n'),encoding:'utf8',maxBuffer:1<<28});
+   if(r.status>1)throw Error('git check-ignore failed: '+r.stderr);
+   for(const rel of r.stdout.split('\n').filter(Boolean))sources.delete(rel);}
   const problems=[];let bytes=0;
   for(const [relative,file]of sources){
     const stat=await fs.stat(file);bytes+=stat.size;

@@ -416,8 +416,8 @@ BNR.Events = (function () {
     // "Another train!" is said when the freight is on screen (its engine or its middle, within FREIGHT_SEEN of the train
     // and well inside the fog, by the camera of the last frame drawn: scene.js onScreen), not when it sets off at the far
     // end of its line: that is 350 to 520 units
-    // away, in the fog, so the line came about 20 s before there was anything to see (the user, 2026-11-18: "there's no
-    // other train?"). Never on screen (Look turned away, say): never said; its horn still sounds. Without a camera (the
+    // away, in the fog, so the line came about 20 s before there was anything to see and the
+    // other train seemed missing. Never on screen (Look turned away, say): never said; its horn still sounds. Without a camera (the
     // Node checks) "on screen" is within about 45 degrees of the way the train is going. At night it has to come
     // closer (FREIGHT_NIGHT): unlit, it is only dark shapes at 190 (Night City).
     const FREIGHT_SAY = 'Another train!', FREIGHT_SEEN = 260, FREIGHT_NIGHT = 100;

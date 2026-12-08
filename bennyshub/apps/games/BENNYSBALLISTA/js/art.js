@@ -7,13 +7,13 @@
  * art.js core (paperTexture / paper / glow / outline / ink / part / setShadow,
  * lines 1-205 there) — byte-identical except for the road/cloud/hill helpers
  * this game has no use for, which were dropped rather than carried as dead
- * code (see AGENTS.md and the ballista-3d plan on FishMaster's world.js wart).
+ * code (the hub's rules keep unused code out of a game).
  *
  * Two rules run through all of it:
  *   1. Big, round, saturated shapes — toy-like rather than realistic.
  *   2. Anything the player must react to gets a dark ink outline. It reads as
  *      craft-paper edging and it is the cheapest way to buy the contrast
- *      Ben's low vision needs — every block gets one, and so does the crown.
+ *      low vision needs — every block gets one, and so does the crown.
  */
 RT.art = (function () {
   'use strict';
@@ -315,7 +315,7 @@ RT.art = (function () {
   }
 
   /**
-   * Two things Ben has to tell apart must differ in SHAPE as well as colour —
+   * Two things the player has to tell apart must differ in SHAPE as well as colour —
    * a marking or a shade alone does not survive low vision. Materials that are
    * always a single cell can therefore afford their own silhouette, and the
    * powder keg is the clearest case: as a box it was indistinguishable from
@@ -408,7 +408,7 @@ RT.art = (function () {
      ------------------------------------------------------------------
      A crossbow is a T in PLAN view: a rail running downrange, a prod
      crossing it at the FRONT, strings drawn back to a catch at the rear.
-     (Bryan's top-down reference was twice misread here as a front
+     (The top-down reference was twice misread here as a front
      elevation, which produced a bow with a handle in the same plane — an
      arc, with no depth along the firing axis at all. A three-quarter view
      hides that error, and the in-game camera IS three-quarter, so
@@ -426,10 +426,10 @@ RT.art = (function () {
      A crossbow is also trivial geometry — a rail, two mirrored limbs, a
      string, a bolt. Built from primitives it is exactly symmetric by
      construction rather than by hope, it reads at any size (which is the
-     whole point for Ben — see the accessibility notes), and it can be
+     whole point for the player — see the accessibility notes), and it can be
      genuinely two-tone: a baked model is repainted ONE flat palette
      colour at runtime, so wood-vs-steel separation is impossible for it
-     but free here. That is Bryan's call, made after seeing the two L's.
+     but free here. That choice was made after seeing the two L's.
 
      The base stays generated: a wheeled cart has surface detail worth
      having and it reconstructed cleanly. */
@@ -460,7 +460,7 @@ RT.art = (function () {
   const HERO_MECH_DRAW_Y = -1.46;
   /* Slides the whole crossbow along its own length so the prod sits over the
      cart's front axle rather than hanging off the nose, matching how the
-     real toy in Bryan's reference photos is mounted. */
+     real toy in the reference photos is mounted. */
   const HERO_MECH_DRAW_Z = 0.2;
 
   /* Where the prod crosses the rail, and how far each limb reaches. The span
@@ -541,7 +541,7 @@ RT.art = (function () {
       const last = LIMB_SEGMENTS[LIMB_SEGMENTS.length - 1];
 
       /* A steel spike at each tip — four blade points total counting the
-         bend, the detail that reads as "siege weapon" in Bryan's reference. */
+         bend, the detail that reads as "siege weapon" in the reference. */
       add(part(new THREE.ConeGeometry(0.055, 0.2, 6), steel, {
         pos: [tipX, 0, tipZ],
         rot: [0, -last.angle * side, -Math.PI / 2 * side],
@@ -607,7 +607,7 @@ RT.art = (function () {
       base.position.y = HERO_BASE_LIFT_Y;
       /* The generated mesh's wheel axles land along world Z, so the wheels'
          flat hubcap faces pointed at the AIM camera instead of rolling
-         front-to-back — caught from Bryan's own in-game screenshot, not
+         front-to-back — caught from an in-game screenshot, not
          this file's own review renders. A 90° yaw here is enough: it's the
          wheel axis that was wrong, not the whole chassis's footprint (which
          reads fine from either angle since the base is close to square in

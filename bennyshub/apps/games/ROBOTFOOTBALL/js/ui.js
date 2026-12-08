@@ -118,7 +118,7 @@
   // True once an outcome's speech is done and has had a short breath; never waits forever.
   // The broadcast: a commentary line that has started always finishes (cutting one half way sounds worse than the wait;
   // BROADCAST_FINISH_MS is only a safety cap), then a short breath. A line still waiting gets BROADCAST_HOLD_MS to start;
-  // after that the playbook opens and the waiting line is dropped (Bryan 2026-11-18: CAL's two-point quip was cut).
+  // after that the playbook opens and the waiting line is dropped (CAL's two-point quip used to be cut off).
   const BROADCAST_HOLD_MS = 2000, BROADCAST_FINISH_MS = 7000;
   let readyAt = 0;
   function sceneReady(now) {
@@ -131,7 +131,7 @@
     return true;
   }
   // The pre-game, halftime and the final whistle: the field holds for the broadcast (any switch skips it). A hold ends
-  // as soon as the broadcast has nothing left to say; its length is only a safety cap (Bryan 2026-11-18: a cap counted
+  // as soon as the broadcast has nothing left to say; its length is only a safety cap (a cap counted
   // from the start let the coin toss cut CAL's hello when the menu's own speech ran first).
   // The cap counts from when the broadcast starts speaking (it first waits for the interface's own speech, e.g. the
   // menu choice just made); until then the hold may wait up to BROADCAST_WAIT_MS. Lines that cannot start in time go

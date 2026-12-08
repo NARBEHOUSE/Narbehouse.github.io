@@ -302,7 +302,7 @@ SS.game = (function () {
 
   /* ══ room to see everyone ════════════════════════════════════════════
      The match lets players share the same water; on screen that was a defender standing
-     on a passer (Bryan, 2026-10-03). Each body is a line from head to feet (as it was drawn
+     on a passer. Each body is a line from head to feet (as it was drawn
      last frame, relative to where it stands, so a nudge never feeds back into itself); any
      two lines closer than SEP_MIN as the camera sees them (arms and legs reach ~0.5 m off the line) are nudged apart, eased so nobody jumps, never
      more than SEP_MAX. The ball's player, whoever the ball is flying to, and a shot's
@@ -434,8 +434,8 @@ SS.game = (function () {
       cine.cross = cine.from.clone().addScaledVector(d, u);
       if (e.result !== 'goal') cine.stopAt = cine.cross;
       else {
-        // A goal beats the keeper, so it must not fly through them (Bryan's catch: the ball
-        // passed through a keeper who barely moved). Its path bends to pass at least 0.9 m
+        // A goal beats the keeper, so it must not fly through them (the ball once passed
+        // through a keeper who barely moved). Its path bends to pass at least 0.9 m
         // from their chest, on the side it was aimed, and the keeper reaches for it there.
         const kc2 = keeper.chest.getWorldPosition(new THREE.Vector3());
         const off = cine.cross.clone().sub(kc2), dn = d.clone().normalize();
@@ -618,7 +618,7 @@ SS.game = (function () {
     replayOwner = owner;
     fadeBlockers(dt);
   }
-  /* The ball carrier glows (a gold band round their outline, Bryan's pick of four marks)
+  /* The ball carrier glows (a gold band round their outline, picked from four marks)
      and a loose ball draws its trail, live or in a replay. */
   let replayOwner = null;
   function drawCarrier(dt) {
@@ -698,7 +698,7 @@ SS.game = (function () {
   /* ══ a technique's flourish ═══════════════════════════════════════════
      Its name in giant type on a burst of its colour (hud.techFlourish), and a sparkle
      burst of the same colour round the player (world.techBurst). One colour per family,
-     so Ben can learn them by colour: stings violet, snoozes sky blue, wilts gold-brown,
+     so the player can learn them by colour: stings violet, snoozes sky blue, wilts gold-brown,
      Beamin' Blasts yellow; the rest their own, or the team's kit. */
   const TECH_FX_STATUS = { poison: 0xb46cff, sleep: 0x6fc3ff, wilt: 0xc99a3a };
   const TECH_FX = { beaminBlast: 0xffd23f, beaminBlast2: 0xffd23f, spinShot: 0xff8a3d, ghostShot: 0x9ff7ee, longPass: 0x8fe3ff,
@@ -756,7 +756,7 @@ SS.game = (function () {
     });
   }
 
-  /* How a swimmer turns. Bryan saw treading swimmers "spinning in place": they turned to
+  /* How a swimmer turns. Treading swimmers looked like they were spinning in place: they turned to
      face the ball every frame, and the ball moves fast, so everyone near it swivelled
      (46-92 degrees a second on average), and a swimmer slowing down flipped between facing
      its swim and facing the ball. Now:
@@ -1103,8 +1103,8 @@ SS.game = (function () {
       anchor: swimmers[dec.carrier].head, speech: 'Tech moves.', onLeave: () => showLane(null) }, back);
   }
 
-  /* Defending. Bryan's playtest: both stances read "Risky / Risky" - winning the ball back
-     is rarely likely, so the words told him nothing. Now the heading says what the
+  /* Defending. In playtesting both stances read "Risky / Risky" - winning the ball back
+     is rarely likely, so the words told the player nothing. Now the heading says what the
      carrier will likely do, each plate says what it stops, and the odds words compare
      the choices with each other (the bar still shows the real chance). */
   const LIKELY_CLEAR = 0.55, ODDS_EVEN = 0.1;
@@ -1156,7 +1156,7 @@ SS.game = (function () {
   }
 
   /* ══ showing a formation change ════════════════════════════════════════
-     Bryan's M2 playtest: "not sure what effect the formations have". When the player
+     The playtest showed it was unclear what effect the formations have. When the player
      picks a new formation, play resumes with the camera pulled back, a ring at every
      fielder's new spot, and the analyst saying what the shape does - so the team can be
      seen swimming into it. */

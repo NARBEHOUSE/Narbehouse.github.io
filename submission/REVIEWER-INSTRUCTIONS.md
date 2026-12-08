@@ -1,6 +1,6 @@
 # Reviewer instructions
 
-Prepared instructions for Companion 1.1.0, a test candidate that has not been submitted or approved. On October 18, 2026, the owner reported 1.0.8 installed and 1.0.9 pending Chrome Web Store approval. Version 1.1.0 fixes Plex Previous/Next while toolbar focus is protected and retains 1.0.9's features. It adds no permissions; prior archives are unchanged. Related website changes fix progress-save conflicts and add confirmed clearing controls.
+Prepared instructions for Companion 1.1.0, a test candidate that has not been submitted or approved. As of October 18, 2026, 1.0.8 is installed and 1.0.9 is pending Chrome Web Store approval. Version 1.1.0 fixes Plex Previous/Next while toolbar focus is protected and retains 1.0.9's features. It adds no permissions; prior archives are unchanged. Related website changes fix progress-save conflicts and add confirmed clearing controls.
 
 Website: https://narbehouse.github.io/bennyshub/
 Privacy: https://narbehouse.github.io/bennyshub/companion-privacy.html
@@ -22,7 +22,7 @@ No Hub account, Python helper or Electron app is needed. Streaming provider acco
 
 Screenshots use the real Companion UI with clearly labeled demonstration playback and no personal movie catalog, sign-in information, calendar or journal entries. Provider-specific previous/next actions are available only where the provider exposes suitable controls.
 
-Publisher follow-up: these instructions do not establish deployment, submission or approval. The owner reports 1.0.9 pending review; this separate 1.1.0 candidate awaits the owner’s local acceptance test. Verify deployed URLs and dashboard state before store follow-up.
+Publisher follow-up: these instructions do not establish deployment, submission or approval. Version 1.0.9 is pending review; this separate 1.1.0 candidate awaits a local acceptance test. Verify deployed URLs and dashboard state before store follow-up.
 
 Open **Help & shortcuts** during playback: the video should pause. **Say I need help** uses browser speech even with spoken scan labels disabled. **Back to video** leaves playback paused. **Open keyboard**, **Open phrase board**, and **Hub main menu** close the managed streaming window and navigate the original Hub tab directly without adding another Hub. No Messenger or personal care phrases are included.
 

@@ -2,8 +2,8 @@
  * NARBE Space Explorer - a whole galaxy seen from outside.
  *
  * After warping to a new galaxy, the camera rushes backwards out of it and the
- * whole galaxy is revealed. Every galaxy looks different (the user: "they all
- * look the same"): its shape (arms, bar, ring, ellipse or clumps), its colour
+ * whole galaxy is revealed. Every galaxy looks different (they must not all
+ * look the same): its shape (arms, bar, ring, ellipse or clumps), its colour
  * scheme, bright star clusters, glowing nebulae along the arms, and small
  * companion galaxies nearby all come from its seed through
  * NSE.Universe.galaxyPoints, the same layout the galaxy map draws. It turns

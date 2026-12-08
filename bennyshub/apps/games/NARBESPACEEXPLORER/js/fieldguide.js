@@ -2,8 +2,8 @@
  * NARBE Space Explorer - the Field Guide: everything there is to find, and what you have found
  * (localStorage, headless: the Node tests load it too).
  *
- * The user asked for a reason to come back ("make sure this game feels replayable") and for
- * "a ton of different animals and plants to identify". The guide is a collection book in pages:
+ * A reason to come back (the game should feel replayable), with a great many different animals
+ * and plants to identify. The guide is a collection book in pages:
  *
  *   Worlds        every kind of world (found by going into orbit)
  *   Landscapes    every kind of landscape on each kind of world (orbit)

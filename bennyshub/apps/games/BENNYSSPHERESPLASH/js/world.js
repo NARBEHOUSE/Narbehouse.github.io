@@ -3,8 +3,8 @@
  * No post-processing library (EffectComposer is not in the hub's vendored Three): the
  * underwater look is the sphere's skin (a Fresnel shader: clear glass from outside, the
  * water's own hazy colour from inside) and teal depth fog. The water has no ambient
- * decoration - no caustics, drifting bubbles or light shafts (Bryan, pool round 4:
- * visibility first; they moved behind and across every play and helped nobody read it).
+ * decoration - no caustics, drifting bubbles or light shafts (visibility first: they
+ * moved behind and across every play and helped nobody read it).
  * techBurst() is a technique's sparkle round the player; goalBurst() is the net's part of a goal: bubbles burst out of it, a ring of the
  * scorers' colour spreads across the mouth, the net lights up and the crowd jumps.
  */
@@ -18,8 +18,8 @@ SS.world = (function () {
 
   /* ── the sphere's skin ─────────────────────────────────────────────────── */
   /* Seen from inside, the skin is the backdrop of every play, so it is also the depth of the
-     water: a haze that softens the stadium's tiers behind the swimmers (Bryan picked a light
-     one, so the stadium still shows as soft shapes), bright above (the surface) and deeper
+     water: a haze that softens the stadium's tiers behind the swimmers (a light one, so the
+     stadium still shows as soft shapes), bright above (the surface) and deeper
      below, so up and down read at a glance. Teal, not blue: blue water hid the blue kits.
      From outside the skin stays clear glass: the near side is a window, and through it the
      far side is the same water (the inside of the skin is always water, the outside glass). */
@@ -66,7 +66,7 @@ SS.world = (function () {
      The mouth is the sim's (RULES.GOAL_SIZE: a triangle's "radius"); the frame is one
      thick rounded tube round it with an ink shell like the swimmers', lit from within so
      it stays bright in the haze, and a net with a visible mesh. Each goal is in the colour
-     of the team that DEFENDS it (Bryan's pick, M3): you shoot at the goal in their colours.
+     of the team that DEFENDS it: you shoot at the goal in their colours.
      The -z goal is ours (team 0 attacks +z) and nobody changes ends. */
   const GOAL_TUBE = 0.42, GOAL_DEFAULT = [0xff4f9a, 0xff8a3d];      // -z, +z when no match is on
   let goalKits = null, netTex = null, netOpacity = 0.7;            // the net's opacity is the colour profile's (--w-net)
@@ -214,7 +214,7 @@ SS.world = (function () {
   }
 
   /* ── the arena: a stadium at a time of day ─────────────────────────────────
-     Any stadium at any time of day (Bryan, M3): each match picks one of each at random
+     Any stadium at any time of day: each match picks one of each at random
      unless Settings fixes them. A stadium is the building - its paint, what holds the
      sphere up, its lights, its flags; a time of day is the sky, a shade over the whole
      building (darker and bluer at night, warmer at sunset) and whether the lights are on.

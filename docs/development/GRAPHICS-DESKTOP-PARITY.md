@@ -1,6 +1,6 @@
 # Graphics quality: desktop and web parity
 
-The owner authorized both editions on 2026-10-10, superseding the original web-only staging plan. Both source trees now expose **Auto, High, Standard, Low** in Hub Settings and **Use Hub setting** plus those four choices in supported games. The shared resolver is identical. The owner subsequently approved the website push on 2026-10-10. Desktop source remains local, with no installer build. A previously packaged installed executable is not replaced by source edits.
+Both editions were approved on 2026-10-10, superseding the original web-only staging plan. Both source trees now expose **Auto, High, Standard, Low** in Hub Settings and **Use Hub setting** plus those four choices in supported games. The shared resolver is identical. The website release followed on 2026-10-10. Desktop source remains local, with no installer build. A previously packaged installed executable is not replaced by source edits.
 
 ## Native integration
 

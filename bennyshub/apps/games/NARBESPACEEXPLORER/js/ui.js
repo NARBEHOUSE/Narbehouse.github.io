@@ -4,7 +4,7 @@
  *
  * Every screen is a stationary choice scan (js/input.js). Scan order:
  *   Main menu   Start/Keep Exploring, Logbook, How to Play, Settings, Exit Game
- *   (Kept short: every stop costs a switch user time on every pass; the user asked for it.)
+ *   (Kept short: every stop costs a switch user time on every pass.)
  *   Flying      Next Stop, Explore System (Nearby Stars in deep space), Warp, Steer,
  *               Pause (top right)
  *   Steer       Turn Left, Turn Right, Up, Down, Speed (cycles), Back
@@ -164,8 +164,8 @@ NSE.UI = (function () {
         // The cockpit: a light canopy, under the controls. A thin rim along the top, two slim curved
         // struts in the corners (behind the title box and Pause), a low console only where the
         // button bar already is, and a faint tint at the edges of the glass. It used to be a heavy
-        // frame and dashboard that hid the planet (the user: "a very subtle cockpit view with less
-        // blocking"); it stays the same in Fly Low.
+        // frame and dashboard that hid the planet (a very subtle cockpit view blocks less); it
+        // stays the same in Fly Low.
         el.cockpit = node('div', 'nse-cockpit', el.root);
         el.cockpit.innerHTML = '<svg viewBox="0 0 1600 900" preserveAspectRatio="none" aria-hidden="true" focusable="false">' +
             '<defs>' +
@@ -336,7 +336,7 @@ NSE.UI = (function () {
 
         // Explore System (the worlds here) / Nearby Stars (the closest systems). No card over the
         // view: the camera rises over the system (js/stage.js) and each world is a ring in the
-        // picture that lights up where it is as the scan reaches it (the user's idea). A small
+        // picture that lights up where it is as the scan reaches it. A small
         // panel at the bottom says what the highlighted world is, beside Back.
         el.system = node('section', 'nse-screen nse-screen-survey', el.root);
         el.surveyHead = node('div', 'nse-info nse-survey-head', el.system);

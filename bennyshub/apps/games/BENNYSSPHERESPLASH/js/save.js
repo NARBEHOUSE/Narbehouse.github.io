@@ -11,7 +11,7 @@ SS.save = (function () {
 
   const KEY_SETTINGS = 'ss-settings', KEY_MATCH = 'ss-match', KEY_ARENA = 'ss-arena', VERSION = 1, SETTINGS_VERSION = 2;
   const DEFAULTS = {
-    stops: 'both',          // Decision stops: ours | both | key | coach (Bryan: defend by default)
+    stops: 'both',          // Decision stops: ours | both | key | coach (defend by default)
     shotCam: 'cinematic',   // cinematic | steady: the camera's shot move (game.js shot moment)
     replays: true,          // goal replays (game.js goal moment)
     difficulty: 'normal',   // easy | normal | hard: how much stronger the player's team plays (RULES.DIFFICULTY)

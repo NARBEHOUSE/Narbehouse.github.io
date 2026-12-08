@@ -196,8 +196,8 @@ BNR.Terrain = (function () {
         /**
          * Water: a flat surface on every grid cell whose ground dips below a water surface, cut along
          * the ground's own triangles where the ground rises out of it or the water body's outline ends
-         * (world sample().edge), so the edge is a smooth line and not the grid's squares (the user,
-         * 2026-11-18: Crystal Lake's edges looked blocky, in Ride and in Build).
+         * (world sample().edge), so the edge is a smooth line and not the grid's squares (Crystal
+         * Lake's edges had looked blocky, in Ride and in Build).
          */
         function waterGeometry(ch) {
             const N = ch.N, st = ch.step;

@@ -27,7 +27,7 @@ SS.models = (function () {
      head/hand/foot scale about that joint; limb and torso push the surface out along its
      normal, in metres. outlinePx is the ink line's thickness on screen at any distance,
      never thinner than outlineMin metres up close.
-     chunky (Bryan's pick, 2026-10-02, of four side by side): the only one where every
+     chunky (picked from four side by side): the only one where every
      swimmer stands out from the water by a clear margin, and big cartoon shapes read for
      a low-vision player. classic is the original body, kept for before/after captures. */
   const STYLES = {
@@ -202,8 +202,8 @@ SS.models = (function () {
     }
     /* Shoulder pads, one on the back of each shoulder over the blade. A flat swimmer's back
        faces the camera, so they stand up out of its outline from either side (on top of
-       the shoulder they tucked in beside the cap and merged with it; Bryan picked these
-       2026-10-02 over a single pad and a back plate). Mostly on the chest bone, so they
+       the shoulder they tucked in beside the cap and merged with it; these were picked
+       over a single pad and a back plate). Mostly on the chest bone, so they
        do not ride up beside the head when the arms go overhead. */
     function pad(side) {
       const shoulder = jointOf(skel, 'upperarm' + side), clav = jointOf(skel, 'clavicle' + side);
@@ -243,11 +243,11 @@ SS.models = (function () {
       add(fin, m4, weights);
     });
     /* The team's ornament: a pair, one on each side of the cap where the horns grow
-       (Bryan, 2026-10-02: on the sides like the horns, not along the top). Flat shapes
+       (on the sides like the horns, not along the top). Flat shapes
        face sideways, so the side-on camera sees the whole shape whichever way the swimmer
        faces; the horns are real tapered tubes. Shapes are drawn in (back, up) metres and
        centred on the mount point. */
-    const CREST_SCALE = { round: 0.8, star: 0.8, hex: 0.8, gear: 0.8 };   // Bryan: these four a bit smaller
+    const CREST_SCALE = { round: 0.8, star: 0.8, hex: 0.8, gear: 0.8 };   // these four a bit smaller
     const CREST_UP = 0.6, CREST_BACK = 0.3;                                  // mount point, x head radius
     function crest(kind, col, k) {
       const head = [[boneIdx('Head'), 1]], back = hf.front.clone().negate();
@@ -302,7 +302,7 @@ SS.models = (function () {
       const across = new THREE.Vector3().crossVectors(back, hf.up);
       [-1, 1].forEach(side => {
         const out = hf.right.clone().multiplyScalar(side);
-        // Up and back on the side of the cap, clear of the cheek and neck (Bryan, 2026-10-02).
+        // Up and back on the side of the cap, clear of the cheek and neck.
         const level = hf.centre.clone().addScaledVector(hf.up, CREST_UP * hf.radius).addScaledVector(back, CREST_BACK * hf.radius);
         const at = level.addScaledVector(out, topAbove(level, 0.04, ['Head'], out) + depth / 2 + 0.006);   // on the cap's side
         m4.makeBasis(back, hf.up, across).setPosition(at);
@@ -549,7 +549,7 @@ SS.models = (function () {
     const _tq = new THREE.Quaternion(), _tp = new THREE.Vector3(), _rest = new THREE.Quaternion();
     /* The turn is about the pelvis where the clip has it this frame. (It was the bind
        pose's pelvis, 1.3 m higher than the clips hold it, so every lean also slid the body:
-       a keeper's full dive slid back into the post. Bryan's round-3 fix, 2026-10-03.) */
+       a keeper's full dive slid back into the post.) */
     const _lp = new THREE.Vector3();
     function setTilt(q, shift) {
       const pv = tilt.worldToLocal(bones.pelvis.getWorldPosition(_lp));
@@ -603,7 +603,7 @@ SS.models = (function () {
      team). The red keeper cap is water polo's own rule; white gloves beat red ones (red
      sat too close to the Monarchs' pink). */
   const KEEPER_CAP = 0xe8322e, KEEPER_GLOVES = 0xffffff;
-  const CREST_SIZE = 1.05;           // the team ornament on the cap, x its drawn size (Bryan: 1.4 was too big, 2026-10-02)
+  const CREST_SIZE = 1.05;           // the team ornament on the cap, x its drawn size (1.4 was too big)
   function lookFor(kit, pos) {
     const keeper = pos === 'GL';
     return {

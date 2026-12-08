@@ -243,7 +243,7 @@ window.NarbeScanManager = (function () {
   };
 
   /**
-   * Menus open parked when Auto Scan and Parking are on (the user, 2026-11-27):
+   * Menus open parked when Auto Scan and Parking are on:
    * nothing moves until Enter starts the scan, then Parking works as set (Auto park
    * after 1-3 loops, or Park when chosen). Parking Off and Step mode are unchanged.
    *

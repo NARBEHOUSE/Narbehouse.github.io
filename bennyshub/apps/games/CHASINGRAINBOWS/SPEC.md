@@ -59,8 +59,8 @@ simulation descriptions are superseded by the October 14 rules above for new gam
 
 # Chasing Rainbows: Switch Access Edition
 
-**Game spec. Approved 2026-10-12, with changes, and built the same day.** The site owner
-has now authorized a direct-link web release for creator testing. It remains absent from
+**Game spec. Approved 2026-10-12, with changes, and built the same day.** A direct-link web
+release is available for creator testing. It remains absent from
 the website Hub game manifest. This supersedes the earlier desktop-only publication plan
 for this review release; the partner retains its art and rules rights. See "What changed
 after approval" below. Files, tests and simulation numbers are in README.md; the

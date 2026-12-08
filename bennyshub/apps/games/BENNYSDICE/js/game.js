@@ -2212,7 +2212,7 @@ function yarkleRoll() {
             
             // Calculate POTENTIAL total if they take all available points
             // This is just for announcement context.
-            // The user asked for "Turn points added up".
+            // It adds the turn's points up so far.
             
             const potentialTotal = yarkleState.turnScore + yarkleCheck.score;
             speak(`${yarkleCheck.score} points available. Potential Total: ${potentialTotal}.`);

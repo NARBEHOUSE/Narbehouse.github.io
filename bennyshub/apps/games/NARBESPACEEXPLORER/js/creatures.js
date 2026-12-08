@@ -18,8 +18,8 @@
  * rare ones: world.goldSeed is a GOLDEN creature, world.giantSeed a GENTLE GIANT (3x, up to 12 m).
  * build(..., 'tiny') is the cheap model Fly Low merges for the far members of a herd.
  *
- * Built like a nature film's friendly cousins, not toys (the user: the old ones looked "very
- * very silly"). What makes them read well, from character-design and procedural-creature
+ * Built like a nature film's friendly cousins, not toys (the old ones looked far too
+ * silly). What makes them read well, from character-design and procedural-creature
  * practice (Spore, No Man's Sky):
  *   - real body plans with anatomy: grazers with necks and two-jointed legs, upright hoppers,
  *     crabs, frogs, rays, caterpillars, jellyfish, tortoises, beetles, snails, birds and moths

@@ -60,6 +60,6 @@ Open a fresh stream from the local Hub after enabling access.
 - Check blank, Parked, scan pause, Help/Back, fullscreen and Exit to Hub. In the Companion, scan pause uses only a dotted highlight on the selected button; it adds no Paused label or badge.
 - Confirm playback with your actual provider. Automated checks use controlled provider fixtures; they cannot establish signed-in DRM playback or audible output from your installed voice.
 
-If anything differs, record the app, exact menu, Auto/Parking/Brake/Wait values, and the key sequence. The implementation/coverage record is [docs/history/DEVELOPMENT-HISTORY.md](../history/DEVELOPMENT-HISTORY.md); automated evidence is summarized in [submission/VALIDATION.md](../../submission/VALIDATION.md).
+If anything differs, record the app, exact menu, Auto/Parking/Brake/Wait values, and the key sequence. Automated evidence is summarized in [submission/VALIDATION.md](../../submission/VALIDATION.md).
 
 The complete pre-upgrade website is preserved under the workspace’s Website Backups/NARBE-LLC-WEBSITE-before-scan-upgrade-20261003 folder. Later per-pass snapshots and previous Companion ZIPs are also retained. Electron remains untouched by this pass.

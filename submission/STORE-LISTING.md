@@ -1,6 +1,6 @@
 # Benny's Hub Companion — store copy
 
-Copy for the Companion 1.1.0 test candidate, which has not been submitted or approved. On October 18, 2026, the owner reported installed version 1.0.8 and version 1.0.9 pending Chrome Web Store approval. This package fixes Plex Previous/Next activation while the switch toolbar holds focus. It retains Netflix framing, Companion-managed storage and communication speaker features, adds no permissions and preserves prior release archives. Signed-in validation with the new package remains pending.
+Copy for the Companion 1.1.0 test candidate, which has not been submitted or approved. As of October 18, 2026, version 1.0.8 is installed and version 1.0.9 is pending Chrome Web Store approval. This package fixes Plex Previous/Next activation while the switch toolbar holds focus. It retains Netflix framing, Companion-managed storage and communication speaker features, adds no permissions and preserves prior release archives. Signed-in validation with the new package remains pending.
 
 The [Chrome Web Store listing is live](https://chromewebstore.google.com/detail/bennys-hub-companion/mgebpldbnicoldgheklaaocloplgmmkc). This copy supports future Chrome updates and a separate Microsoft Edge Add-ons submission; it does not establish Edge approval or approval of the pending update.
 

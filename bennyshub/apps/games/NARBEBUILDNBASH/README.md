@@ -27,8 +27,8 @@ held Space scans backward, Enter chooses on release, Auto Scan moves by itself.
 Every screen opens with nothing highlighted. In play, **Pause is always a scan
 choice**, and there is no hold-to-pause. Escape and a click or tap on Pause also pause.
 
-**Hold to Build** (Settings, on by default; added 2026-11-07 because Ben builds
-with head turns and a big build took many of them): a press on Build still
+**Hold to Build** (Settings, on by default, because a player who presses with
+head turns needed many of them for a big build): a press on Build still
 places one block, on release. Holding Enter on Build for 3 seconds places a
 block, then one more every second until the build is finished or the switch
 comes up. The release after a hold that built adds nothing, so it can never
@@ -80,7 +80,7 @@ balance, so any design stands exactly as built. A destroyer loosens its chunk
 Decisions worth knowing:
 - **Every build has its own world**, and the camera sits low (11 degrees, the
   build a little below centre: `Sim.VIEW_SHIFT_Y`) so each world's sky and
-  skyline show. The user asked for unique, interesting backgrounds per level.
+  skyline show. Every level gets its own unique, interesting background.
 - **The Pyramid is smooth and Egyptian**: four corner pyramids, four
   tetrahedra (shape `tet`), an upside-down middle and a gold capstone, so every
   face is flat and made of triangles, on a 5-piece platform (15 presses).

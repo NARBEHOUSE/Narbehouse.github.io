@@ -30,7 +30,7 @@ The website build automatically generates `dist/bennyshub/offline-manifest.json`
 
 Start the local preview with `npm start` (port 4173). The `check-*.cjs` runners exercise actual pages and, where applicable, isolated extension copies/profiles. Many scan suites default to installed Microsoft Edge on Windows; some accept `EDGE_PATH`, `HUB_TEST_ORIGIN` or `HUB_TEST_ARTIFACTS`. Inspect the runner's options before using another browser/path: these overrides are not universal. Install the matching Playwright browser only for runners that use its bundled browser.
 
-Run headed keyboard/focus/fullscreen suites one at a time. Concurrent headed windows can steal native focus and invalidate timing checks. Runners use temporary profiles rather than the owner's everyday browser. Production extension copies connect to HTTPS; local preview uses workspace development scoping or an explicitly isolated test copy.
+Run headed keyboard/focus/fullscreen suites one at a time. Concurrent headed windows can steal native focus and invalidate timing checks. Runners use temporary profiles rather than an everyday browser profile. Production extension copies connect to HTTPS; local preview uses workspace development scoping or an explicitly isolated test copy.
 
 Examples:
 
@@ -56,6 +56,6 @@ Obtain those exact files from the URLs already named in the runner before runnin
 
 ## Local evidence and historical utilities
 
-Reports, screenshots, downloaded engines, browser profiles and release archives remain under ignored local folders. `docs/history/DEVELOPMENT-HISTORY.md` and `submission/VALIDATION.md` summarize accepted coverage and distinguish fixture boundaries from real gameplay/provider checks. The one-time historical archive/backup audit remains workstation-only because it requires preserved external backups and older ZIPs. Do not copy those trees into the repository to make that audit portable.
+Reports, screenshots, downloaded engines, browser profiles and release archives remain under ignored local folders. `submission/VALIDATION.md` summarizes accepted coverage and distinguishes fixture boundaries from real gameplay/provider checks. The one-time historical archive/backup audit remains workstation-only because it requires preserved external backups and older ZIPs. Do not copy those trees into the repository to make that audit portable.
 
 Legacy full-kit or release-artwork scripts may target historical output paths. Review their input/output contract before use; they are not necessary for the current immutable package and website build. Tests/helpers are WEB-ONLY; equivalent scenarios must later be rerun through real Electron adapters after explicit authorization.

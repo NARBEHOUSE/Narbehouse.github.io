@@ -54,7 +54,7 @@ let browser;
     await expect(page.locator('#fullscreen-modal .modal-title')).toHaveText('Use Fullscreen for the Best Experience');
     await context.close();
   }
-  // 3. A saved scan setting (e.g. Ben's) never sees the choice and is never changed.
+  // 3. A saved scan setting never sees the choice and is never changed.
   {
     const saved=JSON.stringify({autoScan:false,scanSpeedIndex:3,inputSensitivityIndex:2,parking:'off',loopsBeforeParking:2,spaceBrake:true,waitForSpeech:false});
     const {context,page}=await open({'narbe-scan-settings':saved});

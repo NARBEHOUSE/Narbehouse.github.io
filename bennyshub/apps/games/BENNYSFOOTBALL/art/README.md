@@ -195,8 +195,8 @@ bounded by a check rather than left unbounded.
 
 ## Coverage cues
 
-Open / covered / doubled is shown as a **glow around the player**, chosen by
-Ari and Ben over the circle/triangle/square shapes the discs use. It is traced
+Open / covered / doubled is shown as a **glow around the player**, chosen
+over the circle/triangle/square shapes the discs use. It is traced
 from each frame's own silhouette, so unlike a shape drawn at a fixed radius it
 always frames the player in any pose at any size — which is what went wrong
 when the taller sprite replaced the disc, leaving the shape ringing the

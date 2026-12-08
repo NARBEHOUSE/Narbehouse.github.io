@@ -82,7 +82,7 @@ Local development and release preparation are optional workflows for people chan
 | `bennyshub/` | Hub, games, tools and shared runtime assets |
 | `extension/` | Optional browser Companion source |
 | `workers/` | Optional backend services |
-| `docs/` | Development guides, test checklists and history |
+| `docs/` | Development guides and test checklists |
 | `scripts/` and `tests/` | Build, release and automated checks |
 | `submission/` | Companion publishing instructions and checksums |
 

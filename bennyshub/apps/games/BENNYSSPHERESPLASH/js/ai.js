@@ -55,7 +55,7 @@
       const ball = state.ball.p;
       out.x += (ball.x - out.x) * 0.22; out.y += (ball.y - out.y) * 0.22; out.z += ball.z * 0.25;
       // Nobody parks. Each fielder drifts round their spot on a slow loop of their own
-      // (Bryan's M2 playtest: off-ball swimmers sat still 61% of the time, and the quiet
+      // (the playtest showed off-ball swimmers sat still 61% of the time, and the quiet
       // spells between passes looked dead). It follows the match clock, so it saves and
       // replays exactly like everything else.
       const k = WANDER_PHASE[pl.pos] + pl.team * 2.1, t = state.clock + state.period * 300;

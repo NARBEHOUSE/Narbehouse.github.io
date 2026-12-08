@@ -583,7 +583,7 @@ BNR.Game = (function () {
         // Each route's picture ships as a file (images/routes/<id>.jpg, made by tools/route-pictures.cjs).
         // Building them here meant a whole little world per route, each a quarter second (over a second
         // on a slower computer) with the page frozen, so the menu's camera stuttered for the first
-        // seconds (the user, 2026-11-18). A route with no file yet still gets its picture built.
+        // seconds. A route with no file yet still gets its picture built.
         function pictures() {
             const id = ids.shift();
             if (!id) return;

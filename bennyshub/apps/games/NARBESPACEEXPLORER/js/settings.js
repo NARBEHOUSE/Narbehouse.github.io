@@ -43,7 +43,7 @@ NSE.Settings = (function () {
 
     const DEFAULTS = {
         speedIndex: 2,
-        view: 'chase',              // cockpit | chase | wide (the user: chase "seems to look the best")
+        view: 'chase',              // cockpit | chase | wide (chase looks the best)
         viewChosen: false,          // true once the player picks a view (View in the Pause menu)
         hails: 'sometimes',
         motion: 'full',

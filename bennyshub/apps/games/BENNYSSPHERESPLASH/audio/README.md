@@ -13,7 +13,7 @@ node tools/check-audio.cjs
 ```
 
 All files are 16-bit PCM WAV, 22,050 Hz, stereo, about 6.5 MB in all. Each recipe starts from
-the random seed it had when Bryan picked it in a listening round, so the files come out
+the random seed it had when it was picked in a listening round, so the files come out
 byte-for-byte the same every time. If you change a recipe, listen to it again.
 
 - `crowd/bed.wav`: a 10-second murmur loop, heard as if from inside the water sphere.
@@ -24,4 +24,4 @@ byte-for-byte the same every time. If you change a recipe, listen to it again.
 - `music/theme.wav`: the island theme, a 33.1 s loop followed by a copy of its first 3 s, which the gapless player in `js/audio.js` needs.
 - `music/goal.wav`, `win.wav`, `lose.wav`: the anthem stings.
 
-`vo/` is the voice slot for recorded commentary (see DESIGN.md, Broadcast). Its clips come from a separate pipeline.
+`vo/` is the voice slot for the recorded match commentary. Its clips come from a separate pipeline.

@@ -14,7 +14,7 @@
   const CALL = 3;
   // A quip that itself says what happened (a miss, a sack, a turnover) plays BEFORE the game's result line, as a call:
   // the result line waits for a recorded call (ui.js speechBusy). Reactions ("Small gain...") still follow the yardage.
-  // Bryan 2026-11-18: CAL's kick-miss quip "would work better after the whistle and before the kick wide".
+  // CAL's kick-miss quip works better after the whistle and before the kick-wide line.
   const FIRST = CALL;
   // How the game words each kick (simulation.js) -> the family that calls it.
   const KICKS = [[/onside/i, 'onside'], [/punt/i, 'punt'], [/field goal/i, 'fieldGoalUp'], [/extra point/i, 'extraPointUp'], [/kickoff|here comes the kick/i, 'kickoff']];
