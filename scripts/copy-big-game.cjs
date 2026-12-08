@@ -139,7 +139,10 @@ if(cfg.cacheTag){
   }
 }
 const P=plan(tag);
-const repoFiles=[['.nojekyll',''],['LICENSE',fs.readFileSync(path.join(SITE,'LICENSE'),'utf8')]].filter(([f])=>!fs.existsSync(path.join(DEST,f)));
+// (the main site's MIT LICENSE only for a game with no licence of its own: Ben's Food Court and NARBE A Maze In Stories
+// carry their own LICENSE.md, a community licence, 2026-12-08, and an MIT file beside it would contradict it)
+const ownLicence=dir=>['LICENSE','LICENSE.md','LICENSE.txt'].some(f=>fs.existsSync(path.join(dir,f)));
+const repoFiles=[['.nojekyll',''],['LICENSE',fs.readFileSync(path.join(SITE,'LICENSE'),'utf8')]].filter(([f])=>!fs.existsSync(path.join(DEST,f))&&!(f==='LICENSE'&&(ownLicence(DEST)||ownLicence(SRC))));
 
 /* ── report ──────────────────────────────────────────────────────────────── */
 const list=(title,a)=>{if(!a.length)return;console.log('\n'+title+' ('+a.length+'):');(ALL?a:a.slice(0,40)).forEach(f=>console.log('  '+f));if(!ALL&&a.length>40)console.log('  … '+(a.length-40)+' more (--all lists them)');};

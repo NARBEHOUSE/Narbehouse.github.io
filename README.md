@@ -2,7 +2,7 @@
 
 > **Notice:** NARBE House, NARBE Foundation, SwitchedGames, and Benny's Hub are not affiliated with any cryptocurrency or crypto token. We accept donations only through official campaigns listed on our official websites.
 
-Benny's Hub is a free, open-source collection of accessible games and everyday tools, built for Ben and families like ours. It is built for one- and two-switch access first, with touch and mouse or pointer clicks to play the games and use the tools. Other access methods that work like a mouse, such as head pointers or eye gaze, should work in theory, but we haven't tested them extensively.
+Benny's Hub is a free collection of accessible games and everyday tools, most of it open source, built for Ben and families like ours. It is built for one- and two-switch access first, with touch and mouse or pointer clicks to play the games and use the tools. Other access methods that work like a mouse, such as head pointers or eye gaze, should work in theory, but we haven't tested them extensively.
 
 **[Open Benny's Hub at bennyshub.com](https://bennyshub.com)**
 
@@ -27,7 +27,7 @@ The Hub's **Settings** area includes Companion setup, connection checks, and dat
 
 ## Open source
 
-NARBE-authored source code is available under the MIT License for anyone who wants to contribute or adapt the tools. Third-party game content, artwork, fonts and branding can have separate terms; review each game’s LICENSE and NOTICE before hosting or distributing a complete copy.
+NARBE-authored source code is available under the MIT License for anyone who wants to contribute or adapt the tools. A few games have their own licenses: Benny's Bowling (GPLv3), Chasing Rainbows (its card art and rules belong to Inclusive Imagination), and Ben's Food Court and NARBE A Maze In Stories, which are free to play and source-available (their code may be used in free projects, their characters and stories belong to NARBE, and nobody may charge for them). Check the license in each game's folder or repository. Third-party game content, artwork, fonts and branding can have separate terms; review each game’s LICENSE and NOTICE before hosting or distributing a complete copy.
 
 ---
 
@@ -38,6 +38,8 @@ NARBE-authored source code is available under the MIT License for anyone who wan
 The NARBE-authored software is licensed under the **MIT License**, subject to separately identified third-party content and licenses.
 
 You are free to use, modify, distribute, and use this software commercially, provided that the original copyright notice and license are included in all copies or substantial portions of the Software.
+
+A few games have their own licenses: Benny's Bowling (GPLv3), Chasing Rainbows (its card art and rules belong to Inclusive Imagination), and Ben's Food Court and NARBE A Maze In Stories, which are free to play and source-available (their code may be used in free projects, their characters and stories belong to NARBE, and nobody may charge for them). Check the license in each game's folder or repository.
 
 See the [LICENSE](./LICENSE) file for the software terms. **Chasing Rainbows has open-source implementation code and separately protected game content and artwork**; its [game LICENSE](bennyshub/apps/games/CHASINGRAINBOWS/LICENSE) and [ownership notice](bennyshub/apps/games/CHASINGRAINBOWS/NOTICE.md) identify the exclusions, credits and separate font license.
 

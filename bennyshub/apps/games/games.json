@@ -443,6 +443,18 @@
         "Interactive",
         "Educational"
       ]
+    },
+    {
+      "id": "narbeamazeinstories",
+      "title": "NARBE A Maze In Stories",
+      "description": "Walk story mazes on pirate islands, in space and in a spooky castle. Meet people, find things and find the way out.",
+      "path": "/a-maze-in-stories/",
+      "onlineOnly": true,
+      "image": "images/games/narbeamazeinstories.png?v=a7dfe1bb4eb1",
+      "genres": [
+        "Puzzle",
+        "Interactive"
+      ]
     }
   ]
 }

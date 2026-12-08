@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "version": "5f33b89770b17ba9b7a5dd767b380482f23d27a9a7cd8f0e82fe304d3f36abd7",
-  "totalBytes": 440081251,
+  "version": "5ff9e2d3ac1fd82c24921ae48214e028fbfd4bec4e7d5f5bbaf42df7930c92f0",
+  "totalBytes": 441593614,
   "assets": [
     {
       "url": "./apps/games/BENNYSAYS/index.html",
@@ -17555,7 +17555,7 @@
     },
     {
       "url": "./apps/games/NARBEPETPALS/index.html",
-      "revision": "bb2103b1d751bc4529e59a6d7f7b891866e2bdef97df8d9a8728c92bfa337453",
+      "revision": "8f229bffce8c10b42cb1c108b9edd852c5042a4625e7e53708f47a43356e0dfc",
       "bytes": 11333
     },
     {
@@ -17575,13 +17575,13 @@
     },
     {
       "url": "./apps/games/NARBEPETPALS/js/core.js",
-      "revision": "48d3124afcd082005a1a970910036bec4be10e610bef0d07ec80cb09052f61d2",
+      "revision": "09eac9bf060fa14bcedd9be3e14b5fd2022f9b633617362a5b929800e299f4f1",
       "bytes": 6664
     },
     {
       "url": "./apps/games/NARBEPETPALS/js/game.js",
-      "revision": "fe5e47884a01c6e70b89698cf0a71c553e1fbf28abc81400f913da09500ba3e8",
-      "bytes": 118859
+      "revision": "d2fa98df1a51b19198f5252d0deeb560a4c4bb0afd361dbdfd04f0e2f4bfd89f",
+      "bytes": 120150
     },
     {
       "url": "./apps/games/NARBEPETPALS/js/howtodemo.js",
@@ -17635,8 +17635,8 @@
     },
     {
       "url": "./apps/games/NARBEPETPALS/js/review-player.js",
-      "revision": "cd32f58a760cbf726cd0cb74ba76dc8dc9437418ec45d1ead1bfbbf11630fc1b",
-      "bytes": 18553
+      "revision": "e56218880962f12a693fa1a81665c9533a82c70ed0cec8c5443d67e67ce6be16",
+      "bytes": 18518
     },
     {
       "url": "./apps/games/NARBEPETPALS/js/room.js",
@@ -17665,8 +17665,8 @@
     },
     {
       "url": "./apps/games/NARBEPETPALS/js/seasons.js",
-      "revision": "3df3a4b4edc000738487cbeb7338525954e9d6c22bb1942b57386a189601091e",
-      "bytes": 59392
+      "revision": "16f3a9649c91293ff1dda0d0bccacce752dee04e402bd597452268f0c485c61e",
+      "bytes": 56194
     },
     {
       "url": "./apps/games/NARBEPETPALS/js/sound.js",
@@ -22245,8 +22245,8 @@
     },
     {
       "url": "./apps/games/games.json",
-      "revision": "c30d5e7b225dba8884900f0154c7c4f133361817e0ce66ca06f5a4ee9246cf18",
-      "bytes": 15166
+      "revision": "cc03884dc8bfaeb1ebf199e7506dfec9d925eedbbecc161e8a1ed65fbc191f12",
+      "bytes": 15595
     },
     {
       "url": "./apps/tools/calc/app.js",
@@ -22974,6 +22974,11 @@
       "bytes": 276895
     },
     {
+      "url": "./images/games/narbeamazeinstories.png",
+      "revision": "a7dfe1bb4eb1dffb1f0619c9e717ae8e0c1f88d69430fa83f318f8f0c792da3b",
+      "bytes": 1513263
+    },
+    {
       "url": "./images/games/narbeanimalfriends.png",
       "revision": "15f9fa4be7e8d65d7271684adf4ba8ca997a688cfd7fa5b77024c2e8bd002ff9",
       "bytes": 1075350
@@ -23115,8 +23120,8 @@
     },
     {
       "url": "./index.html",
-      "revision": "cee1b187917e46694dffeef7606b3a34eb25dad2479543e66d51cc9f9f0fd4f8",
-      "bytes": 144784
+      "revision": "dc529d1d6004f53f54f49e8324555a7f18b7407980354c68bfe2b8d99e15c0ff",
+      "bytes": 145206
     },
     {
       "url": "./manifest.webmanifest",
@@ -23535,8 +23540,8 @@
     },
     {
       "url": "./shared/platform.js",
-      "revision": "186a5fd82d3db7a9cd3cc1995c7b483478aaf5875c30a19c4c3cec310e20b255",
-      "bytes": 7354
+      "revision": "537eb88f80dbcb015af467e7c920752172e2fc44661c8c282317bd2fe6421226",
+      "bytes": 7715
     },
     {
       "url": "./shared/safe-audio.js",
@@ -23570,8 +23575,8 @@
     },
     {
       "url": "./shared/tutorial-modal.js",
-      "revision": "14599e36788832bc1b4728087514a895a25fc098fbac2960e3f0d1d87abc3399",
-      "bytes": 10959
+      "revision": "81394b32b4f690d254ff6b61e70269ee86d8e107bdef6663563f7a7f2bb0d9ec",
+      "bytes": 10789
     },
     {
       "url": "./shared/usage-analytics.js",

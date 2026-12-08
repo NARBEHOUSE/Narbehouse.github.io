@@ -17,7 +17,19 @@ const GAMES={
   'bens-food-court':{
     source:'BENSFOODCOURT',
     exclude:[],                              // everything, reference art and docs included (for the hand-over)
-    keep:['README.md','LICENSE','.gitignore','.nojekyll'],
+    // LICENSE.md: the Ben's Food Court Community License (2026-12-08), the same in the PC copy and the repo.
+    // .github/: the Pages workflow, in the repo only.
+    keep:['README.md','LICENSE.md','.gitignore','.nojekyll','.github/'],
+    cacheTag:false,
+  },
+  'a-maze-in-stories':{
+    source:'NARBEAMAZEINSTORIES',
+    // The whole game folder (code, data, assets, tools, tests and docs), so new adventures can be built from the repo
+    // (2026-12-08: "we are going to be expanding a maze in stories to a ton of different adventures"). Its art and
+    // sound working files stay on the PC (local-reference/narbememorymaze-art-source, outside the game folder).
+    // README.md, LICENSE.md (its community license) and CREDITS.md come from the PC copy, which is the same.
+    exclude:[],
+    keep:['.gitignore','.nojekyll','.github/'],
     cacheTag:false,
   },
   'color-splash':{

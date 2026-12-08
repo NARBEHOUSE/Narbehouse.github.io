@@ -2,6 +2,36 @@
 
 Detailed implementation and verification records for Benny’s Hub and the NARBE House website. This file was formerly SCAN-UPGRADE-CHANGES.md; its scope now covers all development. Historical entries retain the names and status recorded at the time. Start with [the documentation index](../README.md) for maintained guidance.
 
+## 2026-12-08 — NARBE A Maze In Stories in its own repo; community licenses for it and Ben's Food Court
+
+Scope: at the owner's request, publish the PC Hub game NARBE A Maze In Stories (`NARBEAMAZEINSTORIES`, catalog id `narbeamazeinstories`) in its own Pages repo, `a-maze-in-stories`, like Ben's Food Court ("we are going to be expanding a maze in stories to a ton of different adventures"). Give it and Ben's Food Court a plain-English community license, and remove every claim that contradicts them. The owner's terms: the code, and how the game plays, may be used in free projects; the characters and stories, with their artwork, dialogue and voices, belong to NARBE; and nobody may charge for either game ("we don't want a company charging for what we put out for free"). Both games are described as "free to play and source-available". Everything else stays MIT.
+
+Changed files (Electron port: **NO** code change. The PC Hub copies of the two games gained `LICENSE.md` and a short public `README.md`. The maze's build record moved to `DEVELOPMENT.md`, and the PC `ACCESSIBILITY.md` and `shared/tutorial-modal.js` got the same wording as here):
+- new repo folder `F:\PROJECT FILES\WEBSITES\GAMES\a-maze-in-stories`. It is the whole game folder (1,627 files, 71 MB), made by `scripts/copy-big-game.cjs a-maze-in-stories --write`, plus `.gitignore`, `.nojekyll` and `.github/workflows/pages.yml`. The workflow publishes only `index.html`, `css`, `js`, `data`, `assets`, `vendor`, `LICENSE.md` and `CREDITS.md`.
+- `scripts/big-games.cjs` — the `a-maze-in-stories` entry. Ben's Food Court now keeps `LICENSE.md` and `.github/`.
+- `scripts/copy-big-game.cjs` — the main site's MIT `LICENSE` is added to a game repo only when the game has no license file of its own.
+- `bennyshub/apps/games/games.json` — new entry: `"path": "/a-maze-in-stories/"`, `onlineOnly`, genres Puzzle and Interactive (41 games).
+- new `bennyshub/images/games/narbeamazeinstories.png`, the PC Hub's catalog picture.
+- `index.html` — home-page card, first in Games & Tools (image `?v=a7dfe1bb4eb1`).
+- `bennyshub/ACCESSIBILITY.md` — per-game row and scannable-pause row; the §8 count now reads 41; §13 names Chasing Rainbows and the two community-licensed games.
+- `docs/development/GRAPHICS-QUALITY.md` — the game's Low profile row.
+- `bennyshub/shared/tutorial-modal.js` — "available publicly, open source and free" now says "publicly and free, with their source code on GitHub"; the Foundation keeps the hub "free".
+- `README.md`, `index.html`, `build-with-us/index.html`, `crypto-statement/index.html`, `the-dream.html`, `bennyshub/index.html` (license pop-up), `codex-physical-builds/README.md` and `index.html`:
+  - "everything we build is free and open source" now says "free, and most of it is open source";
+  - badges, meta descriptions and the "Open Source" card heading now say public code;
+  - each MIT statement is followed by the games with their own licenses.
+- Ben's Food Court repo (its own): `LICENSE` (MIT) replaced by `LICENSE.md`, the Ben's Food Court Community License. Its README has a License and sharing section, and its workflow publishes `LICENSE.md`.
+- SwitchedGames (its own repository): the about page, home page, footers, crypto statement and support pop-up no longer say everything is open source, and its terms name the two community-licensed games.
+
+Verification (Node only; no browser was launched on the development PC):
+- this repo's Node tests, 401/401, without the four suites that launch a browser (companion-data-client, companion-scan-sync, core, streaming);
+- `node scripts/build.cjs`, `node scripts/check-pages.cjs` (no issues; the game is listed as an external big game), and the offline manifest regenerated;
+- in the new repo copy: the game's asset test, 1960/1960, and its sound test;
+- the game's jsdom sessions, run against the repo copy with this site's shared Hub files: two-switch and one-switch Free Play, a Guided pirate campaign, reopening a saved game, captions and looking into rooms. All passed in 352 s;
+- `node scripts/serve.cjs` returns 200 for `/bennyshub/`, `/a-maze-in-stories/`, its `LICENSE.md`, `/bens-food-court/` and the catalog picture.
+
+Pushed at the owner's request on 2026-12-08, after the game repo NARBEHOUSE/a-maze-in-stories was created and its first Pages deploy passed. Ben's Food Court's license commit (79ebbcd) deployed too.
+
 ## 2026-11-30 — Robot Baseball on Benny's Hub and the home page
 
 Scope: publish the PC Hub game Robot Baseball (`ROBOTBASEBALL`, catalog id `robotbaseball`) to the web Hub, the NARBE House home page and SwitchedGames, at the owner's request. A 3D robot rebuild of Benny's Baseball, built the way Robot Football rebuilt Benny's Football: the same rules, nine teams, odds and season (leaned the player's way on Rookie), Pick a Swing or Hold to Charge at the plate, five pitch locations by badge, throws chosen while time freezes, and the benches clearing on the third hit batter (a robot brawl; with reduced motion the robots only shout). About 4 MB, so it lives in this repo like Robot Football; three.js is bundled with its MIT licence header.
