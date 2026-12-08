@@ -21,7 +21,7 @@ Changed files (Electron port: **NO** code change. The PC Hub copies of the two g
   - badges, meta descriptions and the "Open Source" card heading now say public code;
   - each MIT statement is followed by the games with their own licenses.
 - Ben's Food Court repo (its own): `LICENSE` (MIT) replaced by `LICENSE.md`, the Ben's Food Court Community License. Its README has a License and sharing section, and its workflow publishes `LICENSE.md`.
-- SwitchedGames (its own repository): the about page, home page, footers, crypto statement and support pop-up no longer say everything is open source, and its terms name the two community-licensed games.
+- SwitchedGames (its own repository): the about page, home page, footers, crypto statement and support pop-up no longer say everything is open source, and its terms name the two community-licensed games. After this site and the game repo were live, the game got the first card and a Details/search entry there (category Puzzle, Word & Memory, `added` 2026-12-08), and the count went to 41 games; see its CHANGELOG.
 
 Verification (Node only; no browser was launched on the development PC):
 - this repo's Node tests, 401/401, without the four suites that launch a browser (companion-data-client, companion-scan-sync, core, streaming);
