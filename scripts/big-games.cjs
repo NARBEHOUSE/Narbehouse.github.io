@@ -15,7 +15,8 @@ const GAMES={
       'stories/*/ARTWORK.json','stories/*/CHARACTERS.json','ASSET-OPTIMIZATION.md'],
     // Website-owned files: made or changed for the website only. The copy never overwrites or removes them.
     // js/descriptions.js: the web copy reads descriptions through the parent page's offline cache.
-    keep:['README.md','LICENSE','CREDITS.md','.gitignore','.nojekyll','tests/','js/descriptions.js'],
+    // DEVELOPMENT.md and tests/: kept in the local copy only; the repo's .gitignore leaves them out.
+    keep:['README.md','DEVELOPMENT.md','LICENSE','CREDITS.md','.gitignore','.nojekyll','tests/','js/descriptions.js'],
     cacheTag:true,                           // ?v=<date> on the game's own scripts and styles in index.html
   },
   'bens-food-court':{
