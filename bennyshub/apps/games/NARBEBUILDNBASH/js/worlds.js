@@ -1751,7 +1751,8 @@ BNB.Worlds.register('planet', {
         ];
         for (let i = 0; i < 4; i++) {
             const a = i * Math.PI / 2 + Math.PI / 4, ca = Math.cos(a), sa = Math.sin(a);
-            lander.push({ g: G.box(0.14, 2.2, 0.14), x: ca * 1.75, y: 1.0, z: sa * 1.75, rx: sa * 0.42, rz: -ca * 0.42, c: '#c9ced4' });
+            // Splayed: top tucked into the body, foot out on its pad (tilt signs put the bottom outward).
+            lander.push({ g: G.box(0.14, 2.2, 0.14), x: ca * 1.75, y: 1.0, z: sa * 1.75, rx: -sa * 0.42, rz: ca * 0.42, c: '#c9ced4' });
             lander.push({ g: G.cyl(0.38, 0.42, 0.12, 10), x: ca * 2.2, y: 0.06, z: sa * 2.2, c: '#9aa3ad' });
         }
         k.prop(lander, { x: LX, y: ly, z: LZ, ry: 0.6, cast: true });
@@ -1794,11 +1795,13 @@ BNB.Worlds.register('planet', {
             if (!k.freeWide(d[0], d[1], 2, 5)) return;
             const y = hh(d[0], d[1]);
             k.prop([
-                ...[0, 1, 2].map(i => ({ g: G.box(0.12, 2.4, 0.12), x: Math.cos(i * 2.09) * 0.6, y: 1.1, z: Math.sin(i * 2.09) * 0.6, rx: Math.sin(i * 2.09) * 0.25, rz: -Math.cos(i * 2.09) * 0.25, c: '#9aa3ad' })),
+                // Tripod: tops meet under the hub, feet spread on the ground.
+                ...[0, 1, 2].map(i => ({ g: G.box(0.12, 2.4, 0.12), x: Math.cos(i * 2.09) * 0.6, y: 1.1, z: Math.sin(i * 2.09) * 0.6, rx: -Math.sin(i * 2.09) * 0.25, rz: Math.cos(i * 2.09) * 0.25, c: '#9aa3ad' })),
                 { g: G.cyl(0.25, 0.3, 0.5, 8), y: 2.3, c: '#c9ced4' }
             ], { x: d[0], y: y, z: d[1], s: d[2], cast: true });
             const head = k.prop([
-                { g: new T.SphereGeometry(1.8, 16, 5, 0, Math.PI * 2, 0, 0.75), y: 0, rx: Math.PI, c: '#eef0f2' },
+                // Bowl: a sphere cap flipped open-side up, lifted so its bottom sits on the mount box.
+                { g: new T.SphereGeometry(1.8, 16, 5, 0, Math.PI * 2, 0, 0.75), y: 1.72, rx: Math.PI, c: '#eef0f2' },
                 { g: G.cyl(0.04, 0.04, 1.4, 5), y: 0.75, c: '#c9ced4' }, { g: G.ball(0.14, 0), y: 1.45, c: '#ff5a4a' },
                 { g: G.box(0.4, 0.4, 0.4), y: -0.35, c: '#8f97a3' }
             ], { x: d[0], y: y + 2.8 * d[2], z: d[1], s: d[2], cast: true }, { side: T.DoubleSide });

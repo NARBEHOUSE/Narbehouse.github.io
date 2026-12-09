@@ -1,17 +1,17 @@
 {
   "schema": 1,
-  "version": "5ff9e2d3ac1fd82c24921ae48214e028fbfd4bec4e7d5f5bbaf42df7930c92f0",
-  "totalBytes": 441593614,
+  "version": "6bbe4d41f77189a0295b0ab9d8060fb6fd1586917d8d8b99edee89cf60694bc3",
+  "totalBytes": 441627606,
   "assets": [
     {
       "url": "./apps/games/BENNYSAYS/index.html",
-      "revision": "ec207bdeba42a43ab3c4381d18189e9b56a210a79c97a8074c29da9c8edc3660",
-      "bytes": 39964
+      "revision": "e17397985d84b298f38ef087b0ddc27d5c88a0c97ad2cead5849726457788bfc",
+      "bytes": 40234
     },
     {
       "url": "./apps/games/BENNYSAYS/scan-access.js",
-      "revision": "ac7f76b1670aee57caa17bb6d6dcd9c6689259aac6b44843217e2dbd3cb9fdcd",
-      "bytes": 4631
+      "revision": "b2188148ae21d2584fbf4ad49d9cec23ef3d8b182b941cbf1a8eb576f206a6b3",
+      "bytes": 4635
     },
     {
       "url": "./apps/games/BENNYSAYS/sounds/tone0.wav",
@@ -335,13 +335,13 @@
     },
     {
       "url": "./apps/games/BENNYSBALLISTA/js/art.js",
-      "revision": "8571e54a050fb8a3dbb455fcad015eef53de3091b8c924b2f4458d1e5ccd68a7",
-      "bytes": 33114
+      "revision": "0c67410f17e4219e590ee7204fd80b8a1ffd5c92454bc4997576c3c3251f4b75",
+      "bytes": 33073
     },
     {
       "url": "./apps/games/BENNYSBALLISTA/js/audio-safe.js",
-      "revision": "94b342814e852c0005b9cd40ba47b9bdd7fbf53322fd60e22d799b1bb9970584",
-      "bytes": 4602
+      "revision": "f12b039a39735fcebfa2fd8af37ac7910e95a6a5c9f5580151f339a4f5af9d0e",
+      "bytes": 5023
     },
     {
       "url": "./apps/games/BENNYSBALLISTA/js/campaigns.js",
@@ -380,8 +380,8 @@
     },
     {
       "url": "./apps/games/BENNYSBALLISTA/js/data.js",
-      "revision": "0c8b85e067ac91bcd839d55ff0ba32e9ed0b477d0f123531024a98578670fce7",
-      "bytes": 44269
+      "revision": "924b57009f284b7e5c714bf511c58d36847bb8c15fb36b67e791930d288c8c81",
+      "bytes": 44262
     },
     {
       "url": "./apps/games/BENNYSBALLISTA/js/editor-campaigns.js",
@@ -430,8 +430,8 @@
     },
     {
       "url": "./apps/games/BENNYSBALLISTA/js/levels.js",
-      "revision": "4c4c7475de10c67ecb4a1ded30746a325e1f4808a242ab1930b5e5c187c6b0d7",
-      "bytes": 60036
+      "revision": "310bae3c9a553cba77f3421641c79f06dde4fa8a4261e46570812ded75222478",
+      "bytes": 60024
     },
     {
       "url": "./apps/games/BENNYSBALLISTA/js/main.js",
@@ -630,8 +630,8 @@
     },
     {
       "url": "./apps/games/BENNYSBASEBALL2/js/audio.js",
-      "revision": "e5e2a138352130341c5a8eb4c8f146dfe3eec90251322a8206c24cbdd5b7870a",
-      "bytes": 26003
+      "revision": "58faea796dfe9b307a91d6b61350f97d3d05e9bacfd53dfdd71c692222a9aef5",
+      "bytes": 26584
     },
     {
       "url": "./apps/games/BENNYSBASEBALL2/js/ballpark.js",
@@ -720,8 +720,8 @@
     },
     {
       "url": "./apps/games/BENNYSBASKETBALLSHOOTER/index.html",
-      "revision": "e064121c428174ffab932b0bb02ccbfb5d35882550f584ce75abd40325c00751",
-      "bytes": 110675
+      "revision": "2af622c3626fe29faaa33c44ad4227c6e1579fe1cff22b2ad892db91ab48721c",
+      "bytes": 110857
     },
     {
       "url": "./apps/games/BENNYSBASKETBALLSHOOTER/js/arena.js",
@@ -800,8 +800,8 @@
     },
     {
       "url": "./apps/games/BENNYSBASKETBALLSHOOTER/scan-access.js",
-      "revision": "b72cda55390ffb8452d805e77f7cbb0254ac25bb0f8604fd1a8377370c1cd89e",
-      "bytes": 4672
+      "revision": "3e280b2196b8c0dbd5cb824e6883ea93853d9956428f65cdd451db19815f6946",
+      "bytes": 4764
     },
     {
       "url": "./apps/games/BENNYSBASKETBALLSHOOTER/sounds/applause.mp3",
@@ -950,8 +950,8 @@
     },
     {
       "url": "./apps/games/BENNYSBATTLEBOATS/scripts/presentation.js",
-      "revision": "1a5aec7865d75d25ae7c9e1c85323aff58103176ac2e57b7b5593bfc37ce98dd",
-      "bytes": 11365
+      "revision": "9fd1bbae935d2793bda56b8d611c1da569be2067c448497b048c3b755657da86",
+      "bytes": 11689
     },
     {
       "url": "./apps/games/BENNYSBATTLEBOATS/styles/command.css",
@@ -1000,8 +1000,8 @@
     },
     {
       "url": "./apps/games/BENNYSBOWLING/js/bowlchallenge.js",
-      "revision": "e00c9401ac03a6813f9a2aac7d2840bacb71190f7e5178aff9c690e7d405a1d0",
-      "bytes": 151952
+      "revision": "28b5cb521ba5b05833eb82b4f4fae740b3591557c4a6d19a9165153072f0f711",
+      "bytes": 152304
     },
     {
       "url": "./apps/games/BENNYSBOWLING/js/bowlphysics.js",
@@ -1080,8 +1080,8 @@
     },
     {
       "url": "./apps/games/BENNYSBUGBLASTER/game.js",
-      "revision": "bb856f6b7e6798d4d9881393a22d82f6b48a7593aa3dc5a8c5199db81ace516f",
-      "bytes": 151510
+      "revision": "6e60bb706362fed640f422ebe8a043705cc6498e1bcfafa1fe01a645443536ec",
+      "bytes": 151818
     },
     {
       "url": "./apps/games/BENNYSBUGBLASTER/index.html",
@@ -1170,8 +1170,8 @@
     },
     {
       "url": "./apps/games/BENNYSCHESSCHECKERS/script.js",
-      "revision": "cee452ea1022d781a61067dd1d79e50703f068e11ee4b8a6b2d6d0de5b6dd26a",
-      "bytes": 56231
+      "revision": "2df35d5f174a786e1ad3df894a445ffe53441c03767dc8d4ae05189797af39d4",
+      "bytes": 56372
     },
     {
       "url": "./apps/games/BENNYSCHESSCHECKERS/style.css",
@@ -1190,8 +1190,8 @@
     },
     {
       "url": "./apps/games/BENNYSCONNECTFOUR/script.js",
-      "revision": "0ea6aa76cf9a4a5fd3531af781aa5be97110fdd13e8aa38c36863c4de0456e35",
-      "bytes": 41847
+      "revision": "600a414e440ce889e61d404e17341693307d3822a68086d7d9aba76f73a8dc02",
+      "bytes": 41988
     },
     {
       "url": "./apps/games/BENNYSCONNECTFOUR/style.css",
@@ -1215,8 +1215,8 @@
     },
     {
       "url": "./apps/games/BENNYSDICE/js/game.js",
-      "revision": "af5c02670290459a59022f58ee6eaede545032bcc44547cd031666a6bab1c4d2",
-      "bytes": 163128
+      "revision": "33769266a494b1faf9f03d3f7fed4de12bf6bf5cda0ed7971e2ecc4338c52bfb",
+      "bytes": 163381
     },
     {
       "url": "./apps/games/BENNYSDICE/sounds/dice-roll.WAV",
@@ -2720,8 +2720,8 @@
     },
     {
       "url": "./apps/games/BENNYSFISHMYSTERY/js/audio.js",
-      "revision": "72fc0b8fb7bb3b4a0f54220f68e869d4b08ee4b0386f1180da3540d7ade5af11",
-      "bytes": 25410
+      "revision": "de4fac8245d26d98b293a1f1b9285aa92ca3b2bafee22073314a54af5d47257a",
+      "bytes": 25595
     },
     {
       "url": "./apps/games/BENNYSFISHMYSTERY/js/content.generated.js",
@@ -2885,8 +2885,8 @@
     },
     {
       "url": "./apps/games/BENNYSFOOTBALL/js/audio.js",
-      "revision": "5c2f7e6e80c5d47588d3e8ae5d539c33ffe7e2a404a878f14c5783def9fef9ed",
-      "bytes": 27439
+      "revision": "84705fbc0861deb49d68547bfe6586e4c69e1adbaf5849f6860f79b455d25234",
+      "bytes": 28088
     },
     {
       "url": "./apps/games/BENNYSFOOTBALL/js/choice-canvas.js",
@@ -2935,8 +2935,8 @@
     },
     {
       "url": "./apps/games/BENNYSMATCHYMATCH/editor_new.js",
-      "revision": "d5cf2daef22382070927048b7c29a4dfd000d414307d6b56a6f717164a7ab47d",
-      "bytes": 210939
+      "revision": "dc6a255425eb0d34fa4a7b61fc09545737dc2c0318d79a2a4e54c259b84d25cd",
+      "bytes": 210773
     },
     {
       "url": "./apps/games/BENNYSMATCHYMATCH/index.html",
@@ -6650,8 +6650,33 @@
     },
     {
       "url": "./apps/games/BENNYSMATCHYMATCH/script.js",
-      "revision": "ea9b8dab08d247f4ebb2122edbac1ec2fb789bd368679765108a7d87429d512e",
-      "bytes": 106908
+      "revision": "36f4d09dbf8d2d2329ff7063e53e230105a382a22a0e57fe21fe4906b5e49722",
+      "bytes": 108926
+    },
+    {
+      "url": "./apps/games/BENNYSMATCHYMATCH/sound-levels/animals.json",
+      "revision": "8701c23d5191ff088d565df091627f6825681f4f4a00dee546659d5f99a37ed0",
+      "bytes": 3057
+    },
+    {
+      "url": "./apps/games/BENNYSMATCHYMATCH/sound-levels/food.json",
+      "revision": "4fc9bb08dc515b9284885ad275811d20f9b8b03d11cb8b9cfa5d751f4c222ff9",
+      "bytes": 755
+    },
+    {
+      "url": "./apps/games/BENNYSMATCHYMATCH/sound-levels/home_and_hobbies.json",
+      "revision": "f6e3107ee1c7e84360f1d6e02af388a862160a867950feea99dba9faf22a6708",
+      "bytes": 5425
+    },
+    {
+      "url": "./apps/games/BENNYSMATCHYMATCH/sound-levels/influencers.json",
+      "revision": "724bd92c20c02fde8b8489f7c8b99eafa6adca04d19b15d81692355a5609f873",
+      "bytes": 2180
+    },
+    {
+      "url": "./apps/games/BENNYSMATCHYMATCH/sound-levels/miscellaneous.json",
+      "revision": "c13bdaca51ef42545aa77497ededc863c13fc328f377c5da2634b949a2eca6ab",
+      "bytes": 2288
     },
     {
       "url": "./apps/games/BENNYSMATCHYMATCH/style.css",
@@ -6705,8 +6730,8 @@
     },
     {
       "url": "./apps/games/BENNYSMINIGOLF/js/audio.js",
-      "revision": "a8cf25618a230d88fc9b1233ec93d5d8c32fa486ee3fdab1825e5ac2a2ee1197",
-      "bytes": 7193
+      "revision": "3cab72f42bb60f12b13bf924fcd7dfff826ce7a63a6cf7be521d85e274ad30ca",
+      "bytes": 7633
     },
     {
       "url": "./apps/games/BENNYSMINIGOLF/js/game.js",
@@ -6900,8 +6925,8 @@
     },
     {
       "url": "./apps/games/BENNYSPEGGLE/js/audio.js",
-      "revision": "9945a53517cfa60f620fc51fcf4931f3bbe74b3f5a94f33fe32363941cdd56cd",
-      "bytes": 212466
+      "revision": "d10375737d17461e9d02d8a442f403024dde4c33d07d3b3264119cecdba04470",
+      "bytes": 214117
     },
     {
       "url": "./apps/games/BENNYSPEGGLE/js/backdrops-cozy.js",
@@ -7035,8 +7060,8 @@
     },
     {
       "url": "./apps/games/BENNYSRACETRACKS/js/audio.js",
-      "revision": "69e2f57d0dffe69bdec442d4c42eaf16bc7813cc5a17e06afb4d609cbb4349e1",
-      "bytes": 10862
+      "revision": "db0434720e80cee69c5a271896f1efd573f2349232ba9ab837434ec2f4fb5ca7",
+      "bytes": 10967
     },
     {
       "url": "./apps/games/BENNYSRACETRACKS/js/game.js",
@@ -7110,8 +7135,8 @@
     },
     {
       "url": "./apps/games/BENNYSSHOWNSOUND/js/audio.js",
-      "revision": "f631b1e233774d084be47b08a3a2df7aad345758e342e91c5e9ff0666f7bab96",
-      "bytes": 12687
+      "revision": "9bb124d678119fe9d7a7020d529ff0af8574077e8d54040ca9f6be12338fe501",
+      "bytes": 13183
     },
     {
       "url": "./apps/games/BENNYSSHOWNSOUND/js/choice-canvas.js",
@@ -7135,8 +7160,8 @@
     },
     {
       "url": "./apps/games/BENNYSSHOWNSOUND/js/scenes.js",
-      "revision": "769f6a03f89ce892f49a8252ec187db2ff0bd1160420c32f8078be79d1931eca",
-      "bytes": 58229
+      "revision": "0b6f0975fc878f8fb926d385be2a6fcaf00bda85ba61bb9d01959e2957841e14",
+      "bytes": 58306
     },
     {
       "url": "./apps/games/BENNYSSHOWNSOUND/js/ui.js",
@@ -7410,8 +7435,8 @@
     },
     {
       "url": "./apps/games/BENNYSSLOTMACHINE/script.js",
-      "revision": "3e2bd065b7cf7abd4bee20e0ff8a1fe0508e4c37a438d3073a3d0dbef5a13743",
-      "bytes": 100687
+      "revision": "6b73d589e13f8bf433c12ce618e9db0d502f96af1de9faa6fa7d30bf8d623d07",
+      "bytes": 101051
     },
     {
       "url": "./apps/games/BENNYSSLOTMACHINE/style.css",
@@ -15890,8 +15915,8 @@
     },
     {
       "url": "./apps/games/BENNYSSPHERESPLASH/css/ss.css",
-      "revision": "70404b61fed7da45dc66c4592ff288b1611306feec701889028362c75d67a4f4",
-      "bytes": 38765
+      "revision": "74565baa7ebda0534fe6f80ef18ba0d77918bc7335fd680ef72a289e2952fb74",
+      "bytes": 38762
     },
     {
       "url": "./apps/games/BENNYSSPHERESPLASH/index.html",
@@ -15900,8 +15925,8 @@
     },
     {
       "url": "./apps/games/BENNYSSPHERESPLASH/js/ai.js",
-      "revision": "b1fe2f7287c746616e2e6be6356037ed827b532c9396b610d4d584d2cb50327f",
-      "bytes": 12847
+      "revision": "01975bde10c3131c84b0b930c908a96c04b7f443c0eeb245cdc035ae8768c34d",
+      "bytes": 12846
     },
     {
       "url": "./apps/games/BENNYSSPHERESPLASH/js/audio-files.generated.js",
@@ -15910,8 +15935,8 @@
     },
     {
       "url": "./apps/games/BENNYSSPHERESPLASH/js/audio.js",
-      "revision": "c7c883b05abc8c5887311186872705d126a04fca03f6d9b8d866180e20950b5f",
-      "bytes": 15334
+      "revision": "f0b9fa6f8753e99c0bd5e6859eeb1d951d7f3b6bc6aa17cf2c7d3a9299af0645",
+      "bytes": 16074
     },
     {
       "url": "./apps/games/BENNYSSPHERESPLASH/js/broadcast.js",
@@ -15925,13 +15950,13 @@
     },
     {
       "url": "./apps/games/BENNYSSPHERESPLASH/js/director.js",
-      "revision": "e7529de76c1a576602bc0300b5e7559472ae95242ef3097ca8c7eeb0db80f964",
-      "bytes": 12595
+      "revision": "aa47c6a680f6a5731b8fa1e79fac6dc9a8fc984197adf042dcdd046ecca33986",
+      "bytes": 12579
     },
     {
       "url": "./apps/games/BENNYSSPHERESPLASH/js/game.js",
-      "revision": "c01d71553331b485bf41eecce45788a2ac66c84d79300cfaf4a04279e383c127",
-      "bytes": 75307
+      "revision": "3409c5103c13d945ad96730ed3ade080194ab7367461c9f4ffcc59f4f30e9076",
+      "bytes": 75297
     },
     {
       "url": "./apps/games/BENNYSSPHERESPLASH/js/hud.js",
@@ -15950,8 +15975,8 @@
     },
     {
       "url": "./apps/games/BENNYSSPHERESPLASH/js/models.js",
-      "revision": "071f1cc4b255a6b8fdf87e1997828f35f8521ca038931ceefd232fdd64d506e5",
-      "bytes": 35916
+      "revision": "b7fe20f12cd6c12322ed9f7e663c80f4a10d514ddb056176e13f2e8f85085f34",
+      "bytes": 35789
     },
     {
       "url": "./apps/games/BENNYSSPHERESPLASH/js/modes.js",
@@ -15960,8 +15985,8 @@
     },
     {
       "url": "./apps/games/BENNYSSPHERESPLASH/js/moves.js",
-      "revision": "509ba9413068e5a8828a6a56dbe59b9e5b6b3085e5036615d1b2192475b13e85",
-      "bytes": 35998
+      "revision": "a86630e9e048bac7debdbcea40d3ad47eac471cdad69dbcc5f4643b2f84b0e73",
+      "bytes": 35890
     },
     {
       "url": "./apps/games/BENNYSSPHERESPLASH/js/replay.js",
@@ -15975,13 +16000,13 @@
     },
     {
       "url": "./apps/games/BENNYSSPHERESPLASH/js/save.js",
-      "revision": "f9ef8767b254714760d72a0c6f3f100038ba47b331d5ad124666e9479bc7059f",
-      "bytes": 4007
+      "revision": "d3cc4452e0c8f428586276b1d1bfff45944f0ec6726e8ed616db2550f8670cf6",
+      "bytes": 4000
     },
     {
       "url": "./apps/games/BENNYSSPHERESPLASH/js/sim.js",
-      "revision": "e8aa1acc8bf63ed3dc1d0abe986e42e402e610136f5bf4a5ac825b2b8af7d9e4",
-      "bytes": 41827
+      "revision": "d5aae14f0c7a1b8b17b234d75f9a5a9d644e54f01ffe340a4b89c43c29043c9b",
+      "bytes": 41790
     },
     {
       "url": "./apps/games/BENNYSSPHERESPLASH/js/theme.js",
@@ -15990,8 +16015,8 @@
     },
     {
       "url": "./apps/games/BENNYSSPHERESPLASH/js/ui.js",
-      "revision": "5553757db9bdf56dcb3f9d9b6c9476d3f13e34e701c1fb7b0497dfe0fe671c7c",
-      "bytes": 47753
+      "revision": "a17207bf356c3da22da4d7fe150eb9cb93df4739bd6d885cdf332f4c65763cca",
+      "bytes": 47751
     },
     {
       "url": "./apps/games/BENNYSSPHERESPLASH/js/util.js",
@@ -16020,8 +16045,8 @@
     },
     {
       "url": "./apps/games/BENNYSSPHERESPLASH/js/world.js",
-      "revision": "04614bf3f1ae36754e45f0526be8603daae80e433c1f78af16e6cb7cac27b8b1",
-      "bytes": 38434
+      "revision": "f799a713fef52c89d7d2196f6a98c2453c18f66dc2ee1d5fcf518dca86bbb81b",
+      "bytes": 38369
     },
     {
       "url": "./apps/games/BENNYSSPHERESPLASH/js/worldui.js",
@@ -16060,8 +16085,8 @@
     },
     {
       "url": "./apps/games/BENNYSWORDJUMBLE/game.js",
-      "revision": "8a7465494a33f7f278cafe026e904f740411a3d1587e9c95cc5d5230f433ad04",
-      "bytes": 65435
+      "revision": "7670ec44414eff00ce58cb450cb453537b62fb18403a38a4bab42313f5b64f8f",
+      "bytes": 65574
     },
     {
       "url": "./apps/games/BENNYSWORDJUMBLE/index.html",
@@ -16215,13 +16240,13 @@
     },
     {
       "url": "./apps/games/CHASINGRAINBOWS/js/app.js",
-      "revision": "8d8c8f6080ef377a46ee007a13670127ec1887d4ef5b5ecce7e88ea26afc8c43",
-      "bytes": 87582
+      "revision": "99d02c8e10094681131b58eb006386b6fd8166c3a3001c77fe1088d73bf83de8",
+      "bytes": 87629
     },
     {
       "url": "./apps/games/CHASINGRAINBOWS/js/audio.js",
-      "revision": "aa8e17044c67c3a07efbc54135ae39d446dca913441e8dc44bcba2bc1633facf",
-      "bytes": 2816
+      "revision": "d240b941796e4a4ef320c67f9f7168098db066e968aedc617bd14a9e50771b23",
+      "bytes": 3039
     },
     {
       "url": "./apps/games/CHASINGRAINBOWS/js/cards.js",
@@ -16420,8 +16445,8 @@
     },
     {
       "url": "./apps/games/NARBEANIMALFRIENDS/js/audio.js",
-      "revision": "7eb70673f341bb0c741a2084f1cc4a6676b1699faeae72a41df2b8da3c1ce61a",
-      "bytes": 30703
+      "revision": "0326d41814b4b0b76edbf122be423c09adbd1c93085aebd7f050e17f6f8fb632",
+      "bytes": 32879
     },
     {
       "url": "./apps/games/NARBEANIMALFRIENDS/js/facts.js",
@@ -16815,7 +16840,7 @@
     },
     {
       "url": "./apps/games/NARBEBUILDNBASH/index.html",
-      "revision": "67524316de8cc2b48e99a521811743e2d4ec67230e1c22ded60aa0dc2bf15cb2",
+      "revision": "79df4c15254ab16538dfd89e36db07a2c06dd48176293a934ccf6b5d17f89c27",
       "bytes": 2796
     },
     {
@@ -16870,8 +16895,8 @@
     },
     {
       "url": "./apps/games/NARBEBUILDNBASH/js/sound.js",
-      "revision": "e60c3d14693ed9fc9e29b889db29f718949f40336b4a76cf96823dd2336e0bd0",
-      "bytes": 18128
+      "revision": "3ef08be2b1d48fba34469c9a4b83a29ad32cb73306197b16dc01063a7191e0ac",
+      "bytes": 18604
     },
     {
       "url": "./apps/games/NARBEBUILDNBASH/js/stage.js",
@@ -16885,8 +16910,8 @@
     },
     {
       "url": "./apps/games/NARBEBUILDNBASH/js/worlds.js",
-      "revision": "9ac7d7cfa672b08c70dc763ac168828ed7f4119d23615b7c58e47c5f77f98571",
-      "bytes": 153299
+      "revision": "9f8047eb881159bf70741ce64314cd374818dad78a9453186e328e7db1d0c3d2",
+      "bytes": 153595
     },
     {
       "url": "./apps/games/NARBEBUILDNBASH/js/worlds2.js",
@@ -16975,8 +17000,8 @@
     },
     {
       "url": "./apps/games/NARBEBUILDNRIDE/js/events.js",
-      "revision": "8d2af9d49a18286515c7776385a0c0efa9f0f439556e2291de1f71a5e40f74eb",
-      "bytes": 61412
+      "revision": "dec6bf9ecba466c57142d62690339caf1cb6f199078d89ccfb08cada5d9f853a",
+      "bytes": 61397
     },
     {
       "url": "./apps/games/NARBEBUILDNRIDE/js/fx.js",
@@ -16995,8 +17020,8 @@
     },
     {
       "url": "./apps/games/NARBEBUILDNRIDE/js/main.js",
-      "revision": "a726cdd7f16ce677e9b7271efbf6f4e8b4824d289ea174fdd9a72c2de64b9251",
-      "bytes": 32190
+      "revision": "1a26120ddde24b312f57e4ebfb73571556416ddfa8687c298e6f8840e9b88b89",
+      "bytes": 32167
     },
     {
       "url": "./apps/games/NARBEBUILDNRIDE/js/path.js",
@@ -17035,8 +17060,8 @@
     },
     {
       "url": "./apps/games/NARBEBUILDNRIDE/js/sound.js",
-      "revision": "8107b85834687d120158ec19764d5184acf9cc8125e46b7603d6895384b4d8af",
-      "bytes": 34915
+      "revision": "01ed0759a48357f0dbcf1497633dce106d7415375c5d61259083c8c94657035e",
+      "bytes": 35354
     },
     {
       "url": "./apps/games/NARBEBUILDNRIDE/js/stage.js",
@@ -17050,8 +17075,8 @@
     },
     {
       "url": "./apps/games/NARBEBUILDNRIDE/js/terrain.js",
-      "revision": "36472e1915a1b4acb5d1e0b21a9572079bd48b05e9f7b1e4728da4a7672b6274",
-      "bytes": 31241
+      "revision": "47b3df537f7b6f401a7460001582009d716fba0ec36b7e319979d770679152a7",
+      "bytes": 31223
     },
     {
       "url": "./apps/games/NARBEBUILDNRIDE/js/track.js",
@@ -17145,8 +17170,8 @@
     },
     {
       "url": "./apps/games/NARBEGLOWPOP/js/sound.js",
-      "revision": "123e8fcdaa9c95480d7a74a25eab103f3c01bba38a0995dc3a59a5fe20cc7368",
-      "bytes": 14273
+      "revision": "3d0d8f91096c675538f2b59d0116662062b73a6833046eab030f8442dfd64b79",
+      "bytes": 14749
     },
     {
       "url": "./apps/games/NARBEGLOWPOP/js/ui.js",
@@ -17185,8 +17210,8 @@
     },
     {
       "url": "./apps/games/NARBEKART/js/audio.js",
-      "revision": "e4ca47240f2b455b6f74709eb4487ee3875f4f035a2341a12479af5468e158eb",
-      "bytes": 206754
+      "revision": "7cb3a07cbf41eb69a95807f620a30646039b794525cf3192aa1e38833293aaa6",
+      "bytes": 208009
     },
     {
       "url": "./apps/games/NARBEKART/js/camera.js",
@@ -17360,8 +17385,8 @@
     },
     {
       "url": "./apps/games/NARBELOOPS/js/sound.js",
-      "revision": "4159a44397b7a7f234928c118432e148819ef7597b3ca76b87751fae09898c14",
-      "bytes": 7844
+      "revision": "83d1c8adeda033804f3615d7a8093997a1a686841767ad4938e5607886202af5",
+      "bytes": 8287
     },
     {
       "url": "./apps/games/NARBELOOPS/js/synth.js",
@@ -17405,8 +17430,8 @@
     },
     {
       "url": "./apps/games/NARBEMAGICBUTTON/js/sound.js",
-      "revision": "a2d3b2335f7b7c4c76aabe345914df6458518fa0487faf47789a9bf2838f3fb1",
-      "bytes": 26896
+      "revision": "a5a63843ced8299fbe254fd58fe38c6762a95b3187e115599089d112036a7c4d",
+      "bytes": 28062
     },
     {
       "url": "./apps/games/NARBEMAGICBUTTON/js/ui.js",
@@ -17460,8 +17485,8 @@
     },
     {
       "url": "./apps/games/NARBEMINIGOLF/js/audio.js",
-      "revision": "ae571ae98eb63849bed1fbd7f80c5fe1b550f8de58cb74d4e02c4d5440ce21aa",
-      "bytes": 9527
+      "revision": "3cac6c565cbfe26a98fa231879f492a67856b2ebe562fcdc2b9f12ae4b4f542a",
+      "bytes": 9791
     },
     {
       "url": "./apps/games/NARBEMINIGOLF/js/camera.js",
@@ -17590,8 +17615,8 @@
     },
     {
       "url": "./apps/games/NARBEPETPALS/js/music.js",
-      "revision": "0c7e63a55ad229aeb7ad2c67e6df31862c7e78e640961a4b5e29007850e6c5cf",
-      "bytes": 22052
+      "revision": "f7a3f218ccb9d1aa512f562fd88a4b2b388f2539d3d613a9be6b29682fd3be4c",
+      "bytes": 22298
     },
     {
       "url": "./apps/games/NARBEPETPALS/js/mypets.js",
@@ -17670,8 +17695,8 @@
     },
     {
       "url": "./apps/games/NARBEPETPALS/js/sound.js",
-      "revision": "50203904383a768250f414e0be654226d833c03f4dd2493afef72314f8c6fde3",
-      "bytes": 21313
+      "revision": "aef713054131ffbaabab83b525d82a401ddffd64e81e668292bc17695eabc39e",
+      "bytes": 22542
     },
     {
       "url": "./apps/games/NARBEPETPALS/js/sprites.js",
@@ -17860,8 +17885,8 @@
     },
     {
       "url": "./apps/games/NARBEPICKLEBALL/js/game.js",
-      "revision": "13474e671ede96b8d42efe30ce89dd074a85ceec7b5d43c3ea36fa59ca349746",
-      "bytes": 30733
+      "revision": "34343bf9e45641dc2b4365a583b3732c5d8b28eacb541f8998a36b9e9af09775",
+      "bytes": 30979
     },
     {
       "url": "./apps/games/NARBEPICKLEBALL/js/model.js",
@@ -17900,13 +17925,13 @@
     },
     {
       "url": "./apps/games/NARBESPACEEXPLORER/js/creatures.js",
-      "revision": "0555d2fe7bfd2d4bcab91b6a4a8093b634f336c79b4b576d498c1174137db680",
-      "bytes": 154135
+      "revision": "bd4902ecdd2d97295b26ba8c1f514ba874935c4ab4ac55ade6d0d78011d1cbd1",
+      "bytes": 154121
     },
     {
       "url": "./apps/games/NARBESPACEEXPLORER/js/fieldguide.js",
-      "revision": "eab88a1df178f710f347cfdb3ce41f35d4e5f53ac62e022d76a53310790c1928",
-      "bytes": 12544
+      "revision": "9509b8c281c43cd8a09300a9307f37d6871420025d4bd19b7821deff839eabb9",
+      "bytes": 12518
     },
     {
       "url": "./apps/games/NARBESPACEEXPLORER/js/flight.js",
@@ -17920,8 +17945,8 @@
     },
     {
       "url": "./apps/games/NARBESPACEEXPLORER/js/galaxyview.js",
-      "revision": "9931d2089625c145851c344c6b6b097a8c0d71f21e49bf8ba7d32960c9ddbdd3",
-      "bytes": 7464
+      "revision": "2ea524a9dd14972e54aa18071ee14c57d0cb3dbde4e1366bfb0b7e419a591981",
+      "bytes": 7461
     },
     {
       "url": "./apps/games/NARBESPACEEXPLORER/js/input.js",
@@ -17935,8 +17960,8 @@
     },
     {
       "url": "./apps/games/NARBESPACEEXPLORER/js/main.js",
-      "revision": "39383277f7e55dc034c87c265dc11fb36a6458a9bfb78ef2d570da0df426ab3d",
-      "bytes": 59409
+      "revision": "664d06ebdb78223b0334d541425bf5b2fb4c0ea556aabcfb7371efb3abee68d7",
+      "bytes": 59372
     },
     {
       "url": "./apps/games/NARBESPACEEXPLORER/js/planets.js",
@@ -17945,8 +17970,8 @@
     },
     {
       "url": "./apps/games/NARBESPACEEXPLORER/js/settings.js",
-      "revision": "575f9ebae032a7f483431661a199fbee47dfb9af791d23392ec83b82b091d761",
-      "bytes": 6034
+      "revision": "75fbe0ca4904871f1add01758230cbc9d0620819cfc6d2f2cd02fd429819c07c",
+      "bytes": 6014
     },
     {
       "url": "./apps/games/NARBESPACEEXPLORER/js/ship.js",
@@ -17960,8 +17985,8 @@
     },
     {
       "url": "./apps/games/NARBESPACEEXPLORER/js/sound.js",
-      "revision": "09766afa56132da3ddae3f545de14c3eeef66c67f8d25c144911193a26ccb27f",
-      "bytes": 39611
+      "revision": "6d3f0e003d63169ff9daeb8f1ce792f95fe6b307f6cbf5153d3042ed89951a6a",
+      "bytes": 39991
     },
     {
       "url": "./apps/games/NARBESPACEEXPLORER/js/space.js",
@@ -17970,23 +17995,23 @@
     },
     {
       "url": "./apps/games/NARBESPACEEXPLORER/js/stage.js",
-      "revision": "d3f3501729c6363cb0e713cf99a693cbd306612912a878f0cca30bf414a483e9",
-      "bytes": 49054
+      "revision": "23d0cfd5f96551734e569ffa825d02e4bd57c7245db6fecf75d1f2c9434bb7e3",
+      "bytes": 48964
     },
     {
       "url": "./apps/games/NARBESPACEEXPLORER/js/surface.js",
-      "revision": "471c29169789979f6f7537d6fb1458da9de0ae79b5589845460f027ca783d19c",
-      "bytes": 224007
+      "revision": "ae3c9df49fc2705a1708da5dddf053e996d418fb088d306164d01b9b1ebc826f",
+      "bytes": 223997
     },
     {
       "url": "./apps/games/NARBESPACEEXPLORER/js/ui.js",
-      "revision": "e7bb6e33de59314ccdfeb4ec4e0bf857aea4746ed318723a2be77672adbc0369",
-      "bytes": 93605
+      "revision": "8ce2098349065e9ca4a4c8fe4882c1aaafcf07bfd1e8b2f413facb4bf1f42ff7",
+      "bytes": 93545
     },
     {
       "url": "./apps/games/NARBESPACEEXPLORER/js/universe.js",
-      "revision": "fdd544c878c2890593ba07951bd845ac8b4fa4c7a14d9333e050101c3d14df24",
-      "bytes": 52465
+      "revision": "d199b35b068e9eb46521edde827e73180ab6de06d20863dca48cb8fa83fdc052",
+      "bytes": 52455
     },
     {
       "url": "./apps/games/NARBESPACEEXPLORER/js/util.js",
@@ -18530,8 +18555,8 @@
     },
     {
       "url": "./apps/games/NARBESWITCHSONGS/js/sound.js",
-      "revision": "2fecebe6aecb7a11f01c2fad92ef8e6f46b7c9d025508e299579ce8c6336a159",
-      "bytes": 9378
+      "revision": "28a5cea2a52d20326afd46e3af70b7d2828bd43e46e92e4244ec2882249f5d55",
+      "bytes": 9902
     },
     {
       "url": "./apps/games/NARBESWITCHSONGS/js/synth.js",
@@ -18545,8 +18570,8 @@
     },
     {
       "url": "./apps/games/PICKLEBALLRALLY/index.html",
-      "revision": "9a6cdbdfff16c05fbc92cc2b20e58279bbfe3e93096d38a55c173534314a80fd",
-      "bytes": 61104
+      "revision": "24c519629244fb81ce879e9fa548ceeeee54818749a75926553d022fe2017e31",
+      "bytes": 61150
     },
     {
       "url": "./apps/games/PICKLEBALLRALLY/paddle.png",
@@ -18715,8 +18740,8 @@
     },
     {
       "url": "./apps/games/ROBOTBASEBALL/js/audio.js",
-      "revision": "36681ea9e3cff06ee700d01b5149e4b605bd9a65b15bd1d3ec91872475c09a44",
-      "bytes": 7381
+      "revision": "e9c7055c2e5e4412cf517b60cdd6e677d004485268200c4f2704e72e9629496a",
+      "bytes": 8076
     },
     {
       "url": "./apps/games/ROBOTBASEBALL/js/renderer.js",
@@ -22115,18 +22140,18 @@
     },
     {
       "url": "./apps/games/ROBOTFOOTBALL/js/audio.js",
-      "revision": "391a32d06d1d5a106a2aabe5777d8e34dd2176cf7e2665e597faecbc4a7c93b8",
-      "bytes": 7450
+      "revision": "9f6d8b8afeee60d7f64109bc5b706b3a0bef834fd82ceca64a4dfa934be4cb8d",
+      "bytes": 8043
     },
     {
       "url": "./apps/games/ROBOTFOOTBALL/js/broadcast.js",
-      "revision": "9a59ac530b37b59037ff711f7bab9c61c22b0d6f46e3c4b80f2b11c3f4597ff0",
-      "bytes": 13762
+      "revision": "85c0cfba293566c5420f867ba34f84210aad109b833b65fc1f1ab060b56e08a7",
+      "bytes": 13755
     },
     {
       "url": "./apps/games/ROBOTFOOTBALL/js/commentary.js",
-      "revision": "196806e5103db954ee60f73d724ce53bdb9ba75424043f236661aa27dbc9602c",
-      "bytes": 11609
+      "revision": "7ddbe7b16a713b9030ad4292b0073bf821e40e8685eb4c4b75986a9151521c5d",
+      "bytes": 11589
     },
     {
       "url": "./apps/games/ROBOTFOOTBALL/js/renderer.js",
@@ -22155,8 +22180,8 @@
     },
     {
       "url": "./apps/games/ROBOTFOOTBALL/js/ui.js",
-      "revision": "1df4fa4459db50d690281d272ac3fc480d042a29709194a2db5060da6d7cbcfa",
-      "bytes": 94220
+      "revision": "21b11dbbc4ba6344056f98457c066f17a7977c51ab97ac01117bdb41b05bc7f5",
+      "bytes": 94195
     },
     {
       "url": "./apps/games/ROBOTFOOTBALL/js/voice-index.generated.js",
@@ -22165,8 +22190,8 @@
     },
     {
       "url": "./apps/games/ROBOTFOOTBALL/js/voice-lines.generated.js",
-      "revision": "733abcdbc601e042a0b99c22bcca3a6ae63aefde18603df505f94a5d2f05b3d6",
-      "bytes": 59179
+      "revision": "120d997468c75f19e70701d2d141f4361cc693a4bac268579dbda188a025c8d7",
+      "bytes": 59172
     },
     {
       "url": "./apps/games/TRIVIAMASTER/games_manifest.json",
@@ -22180,8 +22205,8 @@
     },
     {
       "url": "./apps/games/TRIVIAMASTER/script.js",
-      "revision": "8c29f3586b459e757d851f6f71a569cc5d400d7861b0d1709968308aa032ec85",
-      "bytes": 81440
+      "revision": "a9ec38b70304d1ca10258d3c5c8dd760486db902306f080ae4bfc908ee92999a",
+      "bytes": 81584
     },
     {
       "url": "./apps/games/TRIVIAMASTER/style.css",
@@ -23550,8 +23575,8 @@
     },
     {
       "url": "./shared/scan-manager.js",
-      "revision": "3bd82c8551351a6fe1de16c11d9d31d19057a41d26279c1e4f97af0da8595eab",
-      "bytes": 12501
+      "revision": "f941a828f7670e4176ba8ce0854ca1fefc03b4fa530a105e6eadd9a1dfa64d47",
+      "bytes": 12478
     },
     {
       "url": "./shared/scan-settings.js",
