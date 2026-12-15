@@ -304,9 +304,10 @@
     {
       "id": "bennysfishmystery",
       "title": "Benny's Fish Mystery",
-      "description": "Tag fish for the lake's research station, work up from a hand net to a motorboat, and solve the mystery of the lake.",
-      "path": "apps/games/BENNYSFISHMYSTERY/index.html",
-      "image": "images/games/bennysfishmystery.png",
+      "description": "Tag fish, haul up lost treasures with a magnet and help Walt solve the mystery of Whispering Lake.",
+      "path": "/bennys-fish-mystery/",
+      "onlineOnly": true,
+      "image": "images/games/bennysfishmystery.png?v=1cbae4318b2b",
       "genres": [
         "Simulation",
         "Strategy"

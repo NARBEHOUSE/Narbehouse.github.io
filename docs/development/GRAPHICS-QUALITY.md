@@ -28,7 +28,7 @@ All twelve Three.js games cap the internal renderer at **921,600 pixels (1280 ×
 | NARBE Pickleball / pickleball | Shadows off; launch antialiasing off. Serve target, court lines and paddle cues remain. |
 | Dice / dice | Shadows off; launch antialiasing off. Dice meshes and physics retained. |
 | P3GL / p3gl | Post-processing off; internal resolution bounded. Renderer antialiasing was already off. New control is in Settings → Display & Sound. |
-| Fish Mystery / fishmystery | Shadows off; launch antialiasing off; internal resolution bounded. |
+| Fish Mystery / fishmystery-v2 | Shadows off; launch antialiasing off; internal resolution bounded. |
 | NARBE Mini Golf / minigolf | Shadows off; launch antialiasing off; internal resolution bounded. |
 | NARBE Racer / racer | Launch antialiasing off; total split-screen resolution bounded. Shadows were already off. All tracks, props, obstacles and set pieces retained. |
 | Animal Friends / animalfriends | Shadows off; launch antialiasing off in the 3D stage. No selector in its existing inexpensive Simple/2D fallback. |

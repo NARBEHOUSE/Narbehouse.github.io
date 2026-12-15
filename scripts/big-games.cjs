@@ -7,6 +7,17 @@
 // paths that are copied (everything else stays on the PC). exclude: PC paths never copied. keep: website-owned files
 // the copy never overwrites or removes.
 const GAMES={
+  'bennys-fish-mystery':{
+    source:'BENNYSFISHMYSTERY',
+    publish:['index.html','lake.css','js/','images/','audio/','THIRD-PARTY-LICENSES.txt'],
+    // Only ship assets the current game uses. Keep legacy sprites, recording notes and authoring files on PC.
+    exclude:['js/surveys.js','images/bait/deep_rig-icon.png','images/tools/*-icon.png',
+      'images/fish/bluegill.png','images/fish/largemouth_dingus.png','images/items/anchor.png','images/npc/walt_full.png',
+      ...['boat.png','crown.png','debt.png','grub.png','title.png','spoon.svg','stinkbait.svg'].map(f=>'images/icons/'+f)],
+    runtimeFile:rel=>rel.endsWith('/') || /^(?:index\.html|lake\.css|THIRD-PARTY-LICENSES\.txt|js\/[^/]+\.js|images\/.+\.(?:png|svg)|audio\/vo\/(?:index\.json|[^/]+\.mp3))$/.test(rel),
+    keep:['LICENSE','.gitignore','.nojekyll'],
+    cacheTag:true,
+  },
   'switch-stories':{
     source:'NARBESWITCHSTORIES',             // bennyshub/apps/games/<source> in Ben's PC Hub
     // PC files that never go to the website: production references the game does not load.

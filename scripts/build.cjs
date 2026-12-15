@@ -25,6 +25,10 @@ async function build(){
   await require('./trinkey-public.cjs').publishTrinkey(root,dest);
   // Inventory the actual public output so newly added games are ready for offline download.
   await require('./offline-manifest.cjs').writeOfflineManifest(dest);
+  // Keep existing bookmarks working without putting the retired game in the offline library.
+  const oldFishPath=path.join(dest,'bennyshub/apps/games/BENNYSFISHMYSTERY');
+  await fs.mkdir(oldFishPath,{recursive:true});
+  await fs.writeFile(path.join(oldFishPath,'index.html'),"<!doctype html><html lang=\"en\"><meta charset=\"utf-8\"><meta http-equiv=\"refresh\" content=\"0;url=/bennys-fish-mystery/\"><title>Benny's Fish Mystery</title><a href=\"/bennys-fish-mystery/\">Play Benny's Fish Mystery</a></html>\n");
   // Only the production-scoped ZIP linked by the setup page is public.
   runPackage([]);
   await fs.mkdir(path.join(dest,'bennyshub/downloads'),{recursive:true});

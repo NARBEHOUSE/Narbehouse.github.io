@@ -550,7 +550,7 @@ The current web catalog contains **41 games**, verified against `apps/games/game
 | **Benny's Mega Slot** | Scan Spin, bet controls, Auto Play and Pause during ordinary play. Bonus mechanics retain their own input. A spin gives an immediate audio-visual payoff. |
 | **Benny's Show n Sound** | Cause and effect: a spinning-wheel See 'n Say. Press to spin, hear the panel named. The play scan is **Spin / Pause**; New Game and Main Menu are inside the pause menu. Phaser-based. |
 | **NARBE Animal Friends** | Scan the reveal action in Peekaboo play, or animal choices in the other play modes, then select on Enter release. Pause is always last in the play scan and remains available while an animal reveal is busy. Space steps, or Auto advances for one-switch play. No score, deadline or losing. |
-| **Benny's Fish Mystery** | Aim and charge the cast by scan, then press to set the hook while the take is on and hold to reel, easing off on a run. Timed on the hook, hold-based on the reel; §9 governs both. The world/scene scans end with **Options**, opening pause, settings and the route back; fishing and boat mechanics retain their native controls. Three.js, with a content editor. |
+| **Benny's Fish Mystery** | Choose a row, then a piece of gear in the tackle box. Hold to cast or steer. By default, press during a bite and hold to reel. In **Settings → Fishing assists & motion**, **Wait for my switch** keeps bites available and **Toggle reel** lets a press start or stop reeling. The **Options** choice opens pause and settings. Requires an internet connection on the web. |
 
 **Benny's Mini Golf (`BENNYSMINIGOLF`)** is a separate legacy direct-URL build; the catalog's NARBE Mini Golf points to `NARBEMINIGOLF` instead.
 
@@ -933,7 +933,7 @@ category; later scans use short labels. Scores use large white numbers on dark c
 team-colored borders and stripes. The occasional repeated-hit-batter warning
 sequence returns everyone automatically and requires no timed response.
 
-**Benny’s Fish Mystery** retains its hook timing and sustained reel/boat controls. Click-to-fish/click-to-catch or a stepped reel is an internal research idea, not an approved implementation. A later decision may instead retain the mechanic with an accurate hold-required notice.
+**Benny’s Fish Mystery** offers adjustable casting time, untimed bites and toggle reeling. Casting and steering still use sustained input.
 
 **Fish Mystery, Bowling and remaining Mini Golf hold paths are internal follow-ups; their existing mechanics are not bugs.** The
 timed form stays for players who enjoy it. The rule for providing an alternative

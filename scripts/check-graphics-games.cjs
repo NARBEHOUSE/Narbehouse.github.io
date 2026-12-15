@@ -4,18 +4,18 @@
 const fs=require('node:fs/promises'),path=require('node:path'),assert=require('node:assert/strict');
 const {chromium}=require('@playwright/test');
 const root=path.resolve(__dirname,'..'),out=path.join(root,'artifacts/graphics');
-const games=[['BENNYSBALLISTA','ballista'],['BENNYSRACETRACKS','racetracks'],['BENNYSFISHMYSTERY','fishmystery'],['NARBEMINIGOLF','minigolf'],['NARBEKART','racer'],['BENNYSPEGGLE','p3gl'],['BENNYSBOWLING','bowling'],['BENNYSDICE','dice'],['ROBOTFOOTBALL','robotfootball'],['NARBEPICKLEBALL','pickleball'],['NARBEANIMALFRIENDS','animalfriends'],['BENNYSBASEBALL2','baseball']].filter(g=>!process.argv[2]||process.argv.slice(2).includes(g[1]));
+const games=[['BENNYSBALLISTA','ballista'],['BENNYSRACETRACKS','racetracks'],['/bennys-fish-mystery/','fishmystery-v2'],['NARBEMINIGOLF','minigolf'],['NARBEKART','racer'],['BENNYSPEGGLE','p3gl'],['BENNYSBOWLING','bowling'],['BENNYSDICE','dice'],['ROBOTFOOTBALL','robotfootball'],['NARBEPICKLEBALL','pickleball'],['NARBEANIMALFRIENDS','animalfriends'],['BENNYSBASEBALL2','baseball']].filter(g=>!process.argv[2]||process.argv.slice(2).includes(g[1])||(g[1]==='fishmystery-v2'&&process.argv.includes('fishmystery')));
 (async()=>{await fs.mkdir(out,{recursive:true});const browser=await chromium.launch({channel:'chrome',headless:true});const reports=process.argv[2]?await fs.readFile(path.join(out,'games-report.json'),'utf8').then(JSON.parse).then(rows=>rows.filter(row=>!games.some(g=>g[1]===row.id))).catch(()=>[]):[];
 try{for(const [folder,id] of games){const context=await browser.newContext({viewport:{width:1920,height:1080}}),page=await context.newPage(),errors=[],checks=[];let failure;
 page.on('pageerror',e=>errors.push(e.message));
 const quality=()=>page.evaluate(id=>NarbeGraphics.openGame(id).get(),id);
 const settle=()=>page.waitForTimeout(250);
 const render=()=>page.evaluate(()=>[...document.querySelectorAll('canvas')].filter(c=>c.clientWidth>200&&c.clientHeight>150).map(c=>{const gl=c.getContext('webgl2')||c.getContext('webgl');return {width:c.width,height:c.height,cssWidth:c.clientWidth,cssHeight:c.clientHeight,antialias:gl?.getContextAttributes()?.antialias};}));
-const scan=()=>page.evaluate(()=>{if(window.RT?.ui?.__test?.choiceState){const s=RT.ui.__test.choiceState();return {index:s.index,context:s.context,id:s.id};}const d=document.querySelector('[data-choice-active="true"]')?.dataset;return d?{index:d.choiceIndex,context:d.choiceContext,id:d.choiceSelected}:null;});
+const scan=()=>page.evaluate(()=>{if(window.RT?.v2&&RT.ui?.__dbg){const {index,context,id}=RT.ui.__dbg().choice;return {index,context,id};}if(window.RT?.ui?.__test?.choiceState){const s=RT.ui.__test.choiceState();return {index:s.index,context:s.context,id:s.id};}const d=document.querySelector('[data-choice-active="true"]')?.dataset;return d?{index:d.choiceIndex,context:d.choiceContext,id:d.choiceSelected}:null;});
 const tap=async key=>{await page.keyboard.press(key);await page.waitForTimeout(160);};
 async function settings(){if(id==='baseball'){await page.waitForFunction(()=>window.__baseball2Game?.scene.isActive('TitleScene'));for(let i=0;i<12&&await page.evaluate(()=>window.__baseball2Game.scene.getScene('TitleScene').menu._choice.adapter.getState().id)!=='settings:0';i++)await tap('Space');await tap('Enter');await page.waitForFunction(()=>window.__baseball2Game.scene.isActive('SettingsScene'));return;}
 if(id==='pickleball'){await page.locator('#action-settings').click();await settle();return;}
-if(id==='fishmystery'){await page.locator('.menuItem').filter({hasText:'Settings'}).click();await settle();return;}
+if(id==='fishmystery-v2'){await page.locator('.menuItem').filter({hasText:'Settings'}).click();await settle();return;}
 let el=page.getByText(/^(?:⚙️?\s*)?settings$/i).filter({visible:true}).first();await el.click();
 if(id==='p3gl')await page.getByText('Display & Sound',{exact:true}).click();
 await page.getByText(/^Graphics quality/).filter({visible:true}).first().waitFor();await page.waitForTimeout(450);}
@@ -23,7 +23,7 @@ const graphicsRow=()=>page.getByText(/^Graphics quality/).filter({visible:true})
 async function activateGraphics(){if(id==='baseball'){for(let i=0;i<12&&await page.evaluate(()=>window.__baseball2Game.scene.getScene('SettingsScene').menu._choice.adapter.getState().id)!=='graphics-quality:0';i++)await tap('Space');await tap('Enter');}else await graphicsRow().click();await settle();}
 try{
 await page.goto('http://127.0.0.1:4173/bennyshub/',{waitUntil:'domcontentloaded'});await page.evaluate(()=>NarbeGraphics.setHub('low'));
-await page.goto('http://127.0.0.1:4173/bennyshub/apps/games/'+folder+'/index.html',{waitUntil:'domcontentloaded'});await page.waitForFunction(id=>window.NarbeGraphics?.openGame(id).get().quality==='low',id);await page.waitForTimeout(1800);
+await page.goto('http://127.0.0.1:4173'+(folder.startsWith('/')?folder:'/bennyshub/apps/games/'+folder+'/index.html'),{waitUntil:'domcontentloaded'});await page.waitForFunction(id=>window.NarbeGraphics?.openGame(id).get().quality==='low',id);await page.waitForTimeout(1800);
 assert.equal((await quality()).choice,'hub');const initial=await render();assert.ok(initial.length);if(id!=='baseball')for(const r of initial)assert.ok(r.width*r.height<=921600,r.width+'x'+r.height);assert.ok(initial.every(r=>r.antialias===false));checks.push({name:'Low inherited before renderer setup',render:initial});
 await settings();await page.screenshot({path:path.join(out,id+'-settings-low.png')});await activateGraphics();assert.equal((await quality()).choice,'high');
 const selected=await scan();for(const mode of ['standard','low']){await tap('Enter');assert.equal((await quality()).choice,mode);}assert.deepEqual(await scan(),selected);checks.push({name:'Graphics choice works with native Enter and retains scan context',selected});
