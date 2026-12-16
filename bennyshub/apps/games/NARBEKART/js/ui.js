@@ -47,7 +47,9 @@ NK.ui = (function () {
   const THEME_EMOJI = { meadow: '🌻', shores: '🏖️', candy: '🍭', dunes: '🏜️',
                         frost: '❄️', spooky: '🎃', lava: '🌋', starlight: '🌌',
                         jungle: '🌴', isles: '☁️', reef: '🐠', dino: '🦕',
-                        toybox: '🧸', carnival: '🎡', neon: '🌃', factory: '⚙️' };
+                        toybox: '🧸', carnival: '🎡', neon: '🌃', factory: '⚙️',
+                        gridiron: '🏈', homerun: '⚾', skate: '🛹', minigolf: '⛳',
+                        moonbase: '🌕', asteroid: '☄️', saturn: '🪐', supernova: '🌟' };
   const MEDAL = { gold: '🥇', silver: '🥈', bronze: '🥉', done: '✅' };
   const CLASS_NOTE = { easy: 'A gentle pace to learn the tracks', medium: 'Quicker rivals, same tracks',
                        fast: 'Full speed, sharp rivals', mirror: 'Every track flipped left to right' };
@@ -141,7 +143,8 @@ NK.ui = (function () {
     const fn = { move: 'menuMove', select: 'menuSelect', blocked: 'menuBlocked' }[kind];
     if (audio(fn)) return;
     if (setting('sfx', true) === false || !window.SafeAudio) return;
-    try { SafeAudio.play(kind === 'move' ? 'hover' : kind === 'select' ? 'select' : 'bust', kind === 'blocked' ? 0.2 : 0.35); }
+    // select: under the TTS voice (2026-12-08), was 0.35
+    try { SafeAudio.play(kind === 'move' ? 'hover' : kind === 'select' ? 'select' : 'bust', kind === 'blocked' ? 0.2 : kind === 'select' ? 0.24 : 0.35); }
     catch (e) { /* ignore */ }
   }
 
@@ -174,6 +177,25 @@ NK.ui = (function () {
   function trackName(id) { const t = trackDef(id); return t ? t.name : String(id || ''); }
   function trackEmoji(id) { const t = trackDef(id); return (t && THEME_EMOJI[t.theme || t.id]) || '🏁'; }
   function cupOf(id) { const l = cups(); for (let i = 0; i < l.length; i++) if (l[i].id === id) return l[i]; return null; }
+  function nextUnlock(mode, open) {
+    const current = cups()[open - 1], next = cups()[open];
+    if (!current || !next) return '';
+    return 'In ' + C.MODES[mode].name + ' Grand Prix, finish ' + current.name +
+      (mode === 'open' ? ' in the top three overall' : '') + ' to open ' + next.name + '.';
+  }
+  function cupOutcome(result) {
+    const gp = result.gp;
+    if (!gp?.done || gp.random) return {};
+    const s = sess(), mode = result.mode || s.mode;
+    const index = cups().findIndex(c => c.id === (result.cupId || s.cupId));
+    const next = index >= 0 && cups()[index + 1];
+    const available = next && unlockedCups(mode) > index + 1;
+    let text = '';
+    if (available && cupsBefore <= index + 1) text = next.name + ' is open!';
+    else if (next && !available && mode === 'open') text = 'Finish in the top three overall to open ' + next.name + '.';
+    if (gp.saved === false) text += (text ? ' ' : '') + 'Could not save all cup progress on this device.';
+    return { next: available ? next : null, text };
+  }
   function cssColor(c) {
     if (c === undefined || c === null) return '';
     return typeof c === 'number' ? '#' + ('000000' + c.toString(16)).slice(-6) : String(c);
@@ -366,7 +388,8 @@ NK.ui = (function () {
     sfx('select');
     const selectedContext=choice?.context?.key,selectedId=choice?.getState()?.id;
     if (typeof it.action === 'function') it.action();
-    if(it.value!==undefined&&choice?.active&&choice.context.key===selectedContext&&choice.getState().id===selectedId)choice.announce();
+    if (it.value !== undefined && !it.announcesOutcome && choice?.active &&
+        choice.context.key === selectedContext && choice.getState().id === selectedId) choice.announce();
   }
 
   /* Fit without shrinking touch targets. Long cards scroll on small screens;
@@ -462,7 +485,8 @@ NK.ui = (function () {
     fitCard();
 
     if (meta.announce !== false && opts.announce !== false) {
-      choice.announce(meta.speech || (U.stripTags(meta.title || '') + '. ' + U.stripTags(meta.sub || '')));
+      if (name === 'draw') readDraw();
+      else choice.announce(meta.speech || (U.stripTags(meta.title || '') + '. ' + U.stripTags(meta.sub || '')));
     }
     restartAutoScan();
   }
@@ -646,13 +670,13 @@ NK.ui = (function () {
     lastResults = null;
     stopAutoScan();
     showOverlay(false);
+    // Stop the menu description before the new race can announce its own cues.
+    U.vm()?.cancel();
     call('setPreview', null);
     if (how === 'next') call('nextRace');
     else if (how === 'restart') call('restartRace');
     else call('startSession');
     if (NK.controls) NK.controls.start(controlOpts());
-    // No announcement: the countdown is about to speak, and speaking now would
-    // only be cut off by it.
   }
 
   function openPause(p) {
@@ -831,6 +855,28 @@ NK.ui = (function () {
     else goToCourse();
   }
 
+  // The automatic highlight must not talk over a draw, even at the fastest
+  // scan speed. The hub's bounded speech hold leaves manual input available.
+  function readDraw() {
+    const ticket = U.vm()?.speak(meta.speech, { longForm: true });
+    if (ticket?.finished) NarbeChoiceScanAdapter.holdForSpeech(ticket, meta.speech);
+  }
+
+  function chooseVehicle(p, charId, vehicleId) {
+    const id = call('setPick', p, { charId, vehicleId });
+    if (vehicleId !== 'random') { afterKart(p); return; }
+    const v = kartById(id);
+    if (!v) { sfx('blocked'); return; }
+    preview(charId, id);
+    setScreen('draw', { player: p, vehicle: v });
+  }
+
+  function chooseRandomCourse(gp) {
+    const tracks = gp ? call('setCup', 'random') : [call('setTrack', 'random')];
+    if (!tracks || !tracks.length || !tracks.every(trackDef)) { sfx('blocked'); return; }
+    setScreen('draw', { tracks, gp });
+  }
+
   function goToCourse() {
     if (sess().type === 'gp') setScreen('cup');
     else setScreen('track');
@@ -907,21 +953,26 @@ NK.ui = (function () {
     rules: () => {
       const two = players() === 2;
       const last = lastPicks().mode;
+      const progress = mode => {
+        const n = unlockedCups(mode), latest = cups()[n - 1];
+        return n > 1 && latest ? ' You have unlocked ' + latest.name + '.' : '';
+      };
+      const nofail = progress('nofail'), open = progress('open');
       return {
         art: artHTML('🚦'),
         title: 'Choose the Rules',
-        sub: two ? 'Two players: <b>Player 1 uses Space</b>, <b>Player 2 uses Enter</b>.' : '',
+        sub: 'Each mode saves its own cups.' + (two ? '<br><b>Player 1 uses Space</b>, <b>Player 2 uses Enter</b>.' : ''),
         items: [
-          { icon: '🛡️', label: 'No-Fail', note: 'Guardrails everywhere. Bumps only wobble you.',
-            speech: 'No-Fail. Guardrails everywhere, and bumps only wobble you. You can not lose.',
+          { icon: '🛡️', label: 'No-Fail', note: 'Guardrails everywhere. Finish a cup to open the next.' + esc(nofail),
+            speech: 'No-Fail. Guardrails everywhere, and bumps only wobble you. Finish a cup to open the next.' + nofail,
             action: () => { call('setMode', 'nofail'); setScreen('type'); } },
-          { icon: '🏁', label: 'Open', note: 'Real racing: walls, drops and spin-outs.',
-            speech: 'Open. Real racing, with walls, drops and spin-outs.',
+          { icon: '🏁', label: 'Open', note: 'Drops and spin-outs. Finish in the top three overall to advance.' + esc(open),
+            speech: 'Open. Walls, drops and spin-outs. Finish in the top three overall to open the next cup.' + open,
             action: () => { call('setMode', 'open'); setScreen('type'); } },
           back(() => setScreen('title'))
         ],
         startIndex: last === 'open' ? 1 : 0,
-        speech: 'Choose the rules. No-Fail, or Open.' + (two ? ' Player 1 uses Space, Player 2 uses Enter.' : '')
+        speech: 'Choose the rules. No-Fail, or Open. Each mode saves its own cups.' + (two ? ' Player 1 uses Space, Player 2 uses Enter.' : '')
       };
     },
 
@@ -929,7 +980,7 @@ NK.ui = (function () {
       const two = players() === 2;
       const last = lastPicks().type;
       const list = [
-        { icon: '🏆', label: 'Grand Prix', note: 'A cup of races, points, and a trophy', speech: 'Grand Prix. A cup of races, points, and a trophy.',
+        { icon: '🏆', label: 'Grand Prix', note: 'Race a cup or mix four tracks', speech: 'Grand Prix. Race a cup or mix four tracks.',
           action: () => { call('setType', 'gp'); setScreen('speed'); }, id: 'gp' },
         { icon: '🚩', label: 'Single Race', note: 'Pick any open track', speech: 'Single Race. Pick any open track.',
           action: () => { call('setType', 'single'); setScreen('speed'); }, id: 'single' },
@@ -980,15 +1031,16 @@ NK.ui = (function () {
       const last = lastPickOf(p);
       const lastChar = charById(last.charId);
       const lastKart = kartById(last.vehicleId) || karts()[0] || null;
+      const random = last.vehicleId === 'random';
       const list = [];
       if (lastChar && lastKart) {
         list.push({
           wide: true, primary: true, icon: '🔁', label: 'Same as last time',
-          note: esc(lastChar.name) + ' in the ' + esc(lastKart.name),
-          speech: 'Same as last time. ' + lastChar.name + ' in the ' + lastKart.name + '.',
-          stats: statBars(lastChar.stats, lastKart.mods, lastChar.blurb),
+          note: esc(lastChar.name) + (random ? ' in a random vehicle' : ' in the ' + esc(lastKart.name)),
+          speech: 'Same as last time. ' + lastChar.name + (random ? ' in a new random vehicle.' : ' in the ' + lastKart.name + '.'),
+          stats: statBars(lastChar.stats, random ? null : lastKart.mods, lastChar.blurb),
           onFocus: () => preview(lastChar.id, lastKart.id),
-          action: () => { call('setPick', p, { charId: lastChar.id, vehicleId: lastKart.id }); afterKart(p); }
+          action: () => chooseVehicle(p, lastChar.id, random ? 'random' : lastKart.id)
         });
       }
       chars().forEach((c) => {
@@ -1033,8 +1085,14 @@ NK.ui = (function () {
         speech: v.name + '. ' + kartTag(v) + '.',
         stats: statBars(ch && ch.stats, v.mods, v.blurb),
         onFocus: () => preview(ch && ch.id, v.id),
-        action: () => { call('setPick', p, { vehicleId: v.id }); afterKart(p); }
+        action: () => chooseVehicle(p, ch.id, v.id)
       }));
+      list.splice(last === 'random' ? 0 : list.length, 0, {
+        id: 'random', wide: true, icon: '🎲', label: 'Random', note: 'Surprise me with a vehicle',
+        speech: 'Random. Pick a vehicle for me.',
+        onFocus: () => call('setPreview', null),
+        action: () => chooseVehicle(p, ch.id, 'random')
+      });
       list.push(back(() => setScreen('racer', { player: p })));
       const key = C.PLAYER_KEYS[p];
       return {
@@ -1056,6 +1114,7 @@ NK.ui = (function () {
     cup: () => {
       const s = sess();
       const open = unlockedCups(s.mode);
+      const goal = nextUnlock(s.mode, open);
       const last = lastPicks().cupId;
       const list = cups().map((c, i) => {
         const ok = i < open;
@@ -1065,20 +1124,28 @@ NK.ui = (function () {
         return {
           id: c.id, icon: c.emoji, label: esc(c.name), note: names.length + ' races: ' + names.map(esc).join(' · '),
           badge: tr ? MEDAL[tr] : '', enabled: ok,
-          speech: ok ? c.name + '. ' + names.length + ' races: ' + names.join(', ') + '.' + (tr && tr !== 'done' ? ' You have the ' + tr + ' trophy.' : '')
+          speech: ok ? c.name + '. ' + names.length + ' races: ' + names.join(', ') + '.' + (tr === 'done' ? ' Completed.' : tr ? ' You have the ' + tr + ' trophy.' : '')
                      : c.name + '. Locked. ' + (s.mode === 'open' ? 'Finish in the top three of the ' + before + ' to open it.'
                                                                   : 'Finish the ' + before + ' to open it.'),
           action: () => { call('setCup', c.id); launch('start'); }
         };
       });
-      list.push(back(backToPicks));
+      list.splice(last === 'random' ? 0 : open, 0, {
+        id: 'random', icon: '🎲', label: 'Random', note: 'Four different tracks from unlocked cups. No trophies or unlocks.',
+        speech: 'Random Grand Prix. Four different tracks from unlocked cups. No trophies or unlocks.',
+        action: () => chooseRandomCourse(true)
+      });
+      list.push({ ...back(backToPicks), wide: false });
       return {
         art: artHTML('🏆'),
         title: 'Choose a Cup',
-        sub: 'Points for every place. A trophy for the top three. If you use brief taps only, you may need help pressing Pause before the race finishes.',
+        sub: (goal ? '<b>' + esc(goal) + '</b><br>' : '') + 'Points for every place. The top three earn trophies in named cups. If you use brief taps only, you may need help pressing Pause before the race finishes.',
         items: list,
+        layout: 'grid2',
+        size: 'wide',
+        cardClass: 'courses',
         startIndex: indexWhere(list, (it) => it.id === last, 0),
-        speech: 'Choose a cup. If you use brief taps only, you may need help pressing Pause before the race finishes.'
+        speech: 'Choose a cup. If you use brief taps only, you may need help pressing Pause before the race finishes.' + (goal ? ' ' + goal : '')
       };
     },
 
@@ -1086,8 +1153,13 @@ NK.ui = (function () {
       const s = sess();
       const tt = s.type === 'tt';
       const open = unlockedCups(s.mode);
+      const goal = nextUnlock(s.mode, open);
       const last = lastPicks().trackId;
       const list = [];
+      if (!tt) list.push({
+        id: 'random', wide: true, icon: '🎲', label: 'Random Track', note: 'Pick from all unlocked cups',
+        speech: 'Random track. Pick from all unlocked cups.', action: () => chooseRandomCourse(false)
+      });
       cups().forEach((c, i) => {
         list.push({ header: true, wide: true, icon: c.emoji, label: esc(c.name) + (i < open ? '' : ' <span class="lk">🔒 locked</span>') });
         (c.tracks || []).forEach((id) => {
@@ -1098,7 +1170,7 @@ NK.ui = (function () {
             id: id, icon: trackEmoji(id), label: esc(trackName(id)),
             note: tt ? (best ? 'Best ' + U.fmtTime(best) : 'No time yet') : esc((t && t.blurb) || ''),
             enabled: ok,
-            speech: trackName(id) + (ok ? (tt ? (best ? '. Best time ' + U.sayTime(best) : '. No time yet') : '') : '. Locked.'),
+            speech: trackName(id) + (ok ? (tt ? (best ? '. Best time ' + U.sayTime(best) : '. No time yet') : '') + '. ' + (t?.blurb || '') : '. Locked.'),
             action: () => { call('setTrack', id); launch('start'); }
           });
         });
@@ -1107,13 +1179,47 @@ NK.ui = (function () {
       return {
         art: '',
         title: tt ? 'Time Trial: Choose a Track' : 'Choose a Track',
-        sub: 'If you use brief taps only, you may need help pressing Pause before the race finishes.',
+        sub: (goal ? '<b>' + esc(goal) + '</b><br>' : '') + 'If you use brief taps only, you may need help pressing Pause before the race finishes.',
         items: list,
         layout: 'grid2',
         size: 'wide',
+        cardClass: 'courses tracks',
         startIndex: indexWhere(list, (it) => it.id === last, 1),
-        speech: 'Choose a track. If you use brief taps only, you may need help pressing Pause before the race finishes.'
+        speech: 'Choose a track. If you use brief taps only, you may need help pressing Pause before the race finishes.' + (goal ? ' ' + goal : '')
       };
+    },
+
+    draw: ({ player, vehicle, tracks, gp }) => {
+      const owned = vehicle && players() === 2;
+      const card = { items: [] };
+      if (vehicle) {
+        const who = owned ? 'Player ' + (player + 1) : 'You';
+        card.showcase = true;
+        card.size = 'showcase';
+        if (owned) { card.owner = player; card.tag = playerTag(player); }
+        card.title = '<span class="kicker">Random Vehicle</span>' + esc(vehicle.name);
+        card.stats = statBars(charById(pickOf(player).charId)?.stats, vehicle.mods, vehicle.blurb);
+        card.speech = who + ' got the ' + vehicle.name + '.';
+        card.items.push({ icon: '▶️', label: 'Continue', primary: true, action: () => afterKart(player) });
+      } else if (gp) {
+        card.title = 'Random Grand Prix';
+        card.sub = 'Race for points. No trophies or unlocks.';
+        card.stats = '<ol class="nkBoard nkDraw">' + tracks.map((id, i) =>
+          '<li class="row"><span class="pl">' + (i + 1) + '</span><span class="em">' + trackEmoji(id) +
+          '</span><span class="nm">' + esc(trackName(id)) + '</span></li>').join('') + '</ol>';
+        card.speech = 'Random Grand Prix. ' + tracks.map((id, i) => 'Race ' + (i + 1) + ', ' + trackName(id) + '.').join(' ');
+        card.items.push({ icon: '🏁', label: 'Start Grand Prix', primary: true, action: () => launch('start') });
+      } else {
+        const id = tracks[0];
+        card.art = artHTML(trackEmoji(id));
+        card.title = '<span class="kicker">Random Track</span>' + esc(trackName(id));
+        card.sub = esc(trackDef(id).blurb);
+        card.speech = 'Your track is ' + trackName(id) + '. ' + (trackDef(id).blurb || '');
+        card.items.push({ icon: '🏁', label: 'Start Race', primary: true, action: () => launch('start') });
+      }
+      if (U.vm()?.getSettings().ttsEnabled) card.items.push({ icon: '🔊', label: 'Hear Again', action: readDraw });
+      card.items.push(back(() => vehicle ? setScreen('kart', { player }) : goToCourse()));
+      return card;
     },
 
     howto: (o) => {
@@ -1140,12 +1246,16 @@ NK.ui = (function () {
         { art: '⚡', title: 'Items and Boosts',
           sub: '<p>Drive through a <b>Power Box</b> to get an item.</p>' +
                '<p>Your item fires by itself after <b>3 to 6 seconds</b>. <b>USE IN</b> beside the item shows the countdown.</p>' +
-               '<p>Collect <b>coins</b>: the more you have when you reach a Power Box, the better your item can be, and coins count for even more when you are behind. Getting an item uses your coins up.</p>' +
+               '<p>More <b>coins</b> improve your odds at a Power Box, especially when you are behind. Getting an item spends them. At ' + C.COIN_MAX + ' coins, extras hop over you for the next racer.</p>' +
                '<p>Glowing pads and road arrows give a free boost. Stay on the <b>inside of a bend</b> to charge a mini-turbo.</p>' },
         { art: '⏸️', title: 'Pausing and Menus',
           sub: '<p>To pause, <b>hold Enter</b> (two players: hold your switch), or press the <b>Pause</b> button.</p>' +
                '<p>In menus, tap <b>Space</b> to move, <b>hold Space</b> to scan backwards, and press <b>Enter</b> to choose.</p>' +
-               '<p>With <b>Auto Scan</b> on, the highlight moves by itself. Press <b>Enter</b> when it is on what you want.</p>' }
+               '<p>With <b>Auto Scan</b> on, the highlight moves by itself. Press <b>Enter</b> when it is on what you want.</p>' },
+        { art: '🛣️', title: 'Forks and Jumps',
+          sub: '<p>At a <b>fork</b>, your lane picks your route. Both roads lead back together.</p>' +
+               '<p>Your kart handles jumps, loops, corkscrews and half-pipes by itself. In <b>low gravity</b>, jumps last longer.</p>' +
+               '<p>Steer through a <b>boost ring</b> for a burst of speed.</p>' }
       ];
       const pg = pages[page] || pages[0];
       const list = [];
@@ -1262,18 +1372,18 @@ NK.ui = (function () {
           action: () => { if (s) { s.cycleScanSpeed(); refresh(); U.speak('Scan speed ' + (s.getScanInterval() / 1000) + ' seconds'); } } },
         { icon: '🔊', label: 'Sound Effects', value: sfxOn ? 'On' : 'Off', speech: 'Sound Effects, ' + (sfxOn ? 'On' : 'Off'),
           action: () => { setSetting('sfx', !sfxOn); refresh(); U.speak('Sound effects: ' + (sfxOn ? 'off' : 'on')); } },
-        { icon: '🗑️', label: 'Reset Progress', value: resetArmed ? 'Sure?' : '', cls: resetArmed ? 'armed' : '',
+        { icon: '🗑️', label: 'Reset Progress', value: resetArmed ? 'Sure?' : '', cls: resetArmed ? 'armed' : '', announcesOutcome: true,
           speech: resetArmed ? 'Select again to erase all progress' : 'Reset Progress',
           action: () => {
             if (resetArmed && Date.now() - resetArmed < RESET_ARM_MS) {
               call('resetProgress');
               resetArmed = 0;
               refresh();
-              U.speak('Progress reset');
+              choice.announce('Progress reset');
             } else {
               resetArmed = Date.now();
               refresh();
-              U.speak('Select again to erase all progress');
+              choice.announce('Select again to erase all progress');
             }
           } },
         back(backFromSettings)
@@ -1347,6 +1457,11 @@ NK.ui = (function () {
         speech = (pl === 1 ? 'You won! ' : 'Finish! ') + (pl ? 'You came ' + sayOrdinal(pl) + '.' : '');
       }
       if (gp) sub += (sub ? '<br>' : '') + 'Race ' + gp.race + ' of ' + gp.of;
+      const outcome = cupOutcome(r);
+      if (outcome.text) {
+        sub += ' · <b>' + esc(outcome.text) + '</b>';
+        speech += ' ' + outcome.text;
+      }
 
       const list = [];
       if (gp) {
@@ -1378,12 +1493,15 @@ NK.ui = (function () {
       const r = lastResults || call('results') || {};
       const gp = r.gp || sess().gp || { race: 1, of: 4, standings: [] };
       const done = !!gp.done || gp.race >= gp.of;
+      const outcome = cupOutcome(r);
       const list = [];
       if (done) {
-        list.push({ icon: '🏆', label: 'Trophy Ceremony', primary: true, speech: 'Trophy ceremony', action: showTrophy });
+        list.push(gp.random
+          ? { icon: '🏁', label: 'View Podium', primary: true, action: showTrophy }
+          : { icon: '🏆', label: 'Trophy Ceremony', primary: true, speech: 'Trophy ceremony', action: showTrophy });
       } else {
         const cup = cupOf(sess().cupId) || cupOf(r.cupId);
-        const nextId = cup && cup.tracks ? cup.tracks[gp.race] : null;
+        const nextId = (gp.tracks || cup?.tracks || [])[gp.race];
         list.push({ icon: '▶️', label: 'Next Race', primary: true, note: nextId ? esc(trackName(nextId)) : '',
                     speech: 'Next race' + (nextId ? ', ' + trackName(nextId) : ''), action: () => launch('next') });
       }
@@ -1398,14 +1516,15 @@ NK.ui = (function () {
       return {
         art: artHTML('📊'),
         title: done ? 'Final Standings' : 'Standings',
-        sub: 'After race ' + gp.race + ' of ' + gp.of,
+        sub: 'After race ' + gp.race + ' of ' + gp.of + (outcome.text ? ' · <b>' + esc(outcome.text) + '</b>' : ''),
         stats: standingsBoard(st),
         cardClass: 'results',
         size: 'wide',
         items: list,
         layout: 'row',
         listenFirst: true,
-        speech: (done ? 'Final standings. ' : 'Standings after race ' + gp.race + ' of ' + gp.of + '. ') + mine
+        speech: (done ? 'Final standings. ' : 'Standings after race ' + gp.race + ' of ' + gp.of + '. ') + mine +
+          (outcome.text ? ' ' + outcome.text : '')
       };
     },
 
@@ -1418,16 +1537,20 @@ NK.ui = (function () {
       const two = players() === 2;
       const cup = cupOf(s.cupId);
       const placeOf = (h) => { for (let i = 0; i < st.length; i++) if (st[i].human === h) return i + 1; return 0; };
-      const kindOf = (pl) => pl === 1 ? 'gold' : pl === 2 ? 'silver' : pl === 3 ? 'bronze' : (nofail ? 'done' : null);
+      const kindOf = (pl) => gp.random ? null : pl === 1 ? 'gold' : pl === 2 ? 'silver' : pl === 3 ? 'bronze' : (nofail ? 'done' : null);
       const p0 = placeOf(0), p1 = two ? placeOf(1) : 0;
       const k0 = kindOf(p0);
       let title, sub, speech;
-      const opened = unlockedCups(s.mode) > cupsBefore && cupsBefore > 0;
+      const outcome = cupOutcome(r);
       if (two) {
-        title = 'Cup Complete!';
+        title = gp.random ? 'Random Grand Prix Complete!' : 'Cup Complete!';
         sub = '<span class="duo"><span class="pt p1">P1 ' + (p0 ? U.ordinal(p0) : '—') + ' ' + (MEDAL[kindOf(p0)] || '') + '</span>' +
               '<span class="pt p2">P2 ' + (p1 ? U.ordinal(p1) : '—') + ' ' + (MEDAL[kindOf(p1)] || '') + '</span></span>';
-        speech = 'Cup complete. Player 1 finished ' + sayOrdinal(p0 || 12) + ' overall. Player 2 finished ' + sayOrdinal(p1 || 12) + ' overall.';
+        speech = title + ' Player 1 finished ' + sayOrdinal(p0 || 12) + ' overall. Player 2 finished ' + sayOrdinal(p1 || 12) + ' overall.';
+      } else if (gp.random) {
+        title = 'Random Grand Prix Complete!';
+        sub = 'You finished <b>' + U.ordinal(p0) + '</b> overall.';
+        speech = title + ' You finished ' + sayOrdinal(p0) + ' overall.';
       } else if (k0 && k0 !== 'done') {
         title = k0.charAt(0).toUpperCase() + k0.slice(1) + ' Trophy!';
         sub = 'You finished <b>' + U.ordinal(p0) + '</b> overall.';
@@ -1442,7 +1565,10 @@ NK.ui = (function () {
         speech = 'Cup over. You finished ' + (p0 ? sayOrdinal(p0) : '') + ' overall. The top three win a trophy.';
       }
       if (cup) sub = esc(cup.name) + (s.classId && C.CLASSES[s.classId] ? ' · ' + C.CLASSES[s.classId].cc : '') + '<br>' + sub;
-      if (opened) { sub += '<br><b class="new">A new cup is open!</b>'; speech += ' A new cup is open!'; }
+      if (outcome.text) {
+        sub += '<br><b' + (outcome.next && gp.saved !== false ? ' class="new"' : '') + '>' + esc(outcome.text) + '</b>';
+        speech += ' ' + outcome.text;
+      }
       return {
         // A trophy on a disc of its own metal (the title names it too).
         art: artHTML(k0 === 'done' || !k0 ? '🏁' : '🏆', 'trophy ' + (k0 || '')),
@@ -1451,7 +1577,14 @@ NK.ui = (function () {
         size: 'showcase',
         cardClass: 'trophy',
         items: [
-          { icon: '🔄', label: 'Play This Cup Again', primary: true, speech: 'Play this cup again', action: () => launch('start') },
+          ...(outcome.next ? [{ icon: '🏁', label: 'Race ' + esc(outcome.next.name), primary: true,
+            action: () => { call('setCup', outcome.next.id); launch('start'); } }] : []),
+          gp.random
+            ? { icon: '🎲', label: 'New Random Grand Prix', primary: true, action: () => {
+                call('quitToMenu');
+                chooseRandomCourse(true);
+              } }
+            : { icon: '🔄', label: 'Play This Cup Again', primary: !outcome.next, speech: 'Play this cup again', action: () => launch('start') },
           { icon: '🏆', label: 'Choose Another Cup', speech: 'Choose another cup', action: () => backToMenus('cup') },
           { icon: '⚙️', label: 'Settings', speech: 'Settings', action: openSettings },
           { icon: '🏠', label: 'Main Menu', speech: 'Main Menu', action: quitToTitle },
@@ -1542,9 +1675,11 @@ NK.ui = (function () {
     get screen() { return screen; },
     /** For the browser checks, which cannot see focus state from the DOM. */
     __dbg: function () {
+      const scan = choice?.getState();
       return {
         screen, index, selected: index >= 0, overlayOn, inRace,
-        owner: owner(), autoScanRunning: !!choice?.active&&scanning(),choice:choice?.getState(),
+        owner: owner(), choice: scan,
+        autoScanRunning: !!scan?.active && scanning() && !scan.inputHeld && !scan.parked && !scan.braked && !scan.suspended,
         keyDown: { Space: keyDown.Space, Enter: keyDown.Enter },
         ignore: { Space: ignoreUntilRelease.Space, Enter: ignoreUntilRelease.Enter },
         rows: items.map((it) => String(it.speech || U.stripTags(it.label || '')))

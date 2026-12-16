@@ -75,8 +75,9 @@ NK.util = (function () {
   function save(key, value) {
     try {
       localStorage.setItem(PREFIX + key, JSON.stringify(value));
+      return true;
     } catch (e) {
-      /* storage disabled — progress just won't persist */
+      return false;
     }
   }
 

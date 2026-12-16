@@ -77,6 +77,10 @@ NK.world = (function () {
   const HAZARD_SIZE = {      // collision half-extents (DESIGN §9.4 hazard sizes)
     block:  { halfWidth: 1.4, halfLength: 1.3 },
     roller: { halfWidth: 1.0, halfLength: 1.0 },
+    snowball: { halfWidth: 1.15, halfLength: 1.15 },
+    swing: { halfWidth: 1.1, halfLength: 1.2 },
+    train: { halfWidth: 1.5, halfLength: 1.3 },
+    burst: { halfWidth: 1.1, halfLength: 1.15 },
     geyser: { halfWidth: 0.8, halfLength: 0.8 },
     puddle: { halfWidth: 1.8, halfLength: 3.0 }
   };
@@ -93,7 +97,8 @@ NK.world = (function () {
   const FLOATERS = { floating_island: 1, airship: 1, cloud_castle: 1, cloud_bank: 1, sky_whale: 1, sky_castle: 1,
     fish_school: 1, giant_turtle: 1, pterodactyl_flock: 1, pterodactyl: 1, glow_jellyfish: 1, angler_light: 1 };
   /** Height above the road for floating landmarks (metres). */
-  const FLOAT_HEIGHT = { sky_whale: 34, sky_castle: -12, giant_turtle: 22 };
+  const FLOAT_HEIGHT = { sky_whale: 34, sky_castle: -12, giant_turtle: 22,
+    ore_titan: 8, ore_tug: 14, ring_skiff: 12, ring_crystal: 5, nova_spire: 8, nova_reactor: 14 };
   /** Height band above the road for floating far props that keep low (default 20-110 m). */
   const FLOAT_RANGE = { fish_school: [5, 26], pterodactyl_flock: [22, 60] };
   /** Landforms are meant to be half buried; they sink rather than settle. */
@@ -132,7 +137,7 @@ NK.world = (function () {
   const hash01 = (n) => { const s = Math.sin(n * 12.9898 + 78.233) * 43758.5453; return s - Math.floor(s); };
 
   /* ── Flat-coloured triangle builder ───────────────────────────────────────
-   * All of the edge dressing — verges, kerbs, fences, walls, cliff faces,
+   * The solid edge dressing — kerbs, fences, walls, cliff faces,
    * posts — is painted with per-face vertex colours and drawn with ONE shared
    * material, so a whole stretch of it is a single draw call. Faces are
    * oriented by an explicit "towards" vector rather than by vertex order,
@@ -590,6 +595,7 @@ NK.world = (function () {
 
     /* Set pieces first: the terrain carves canyons and the road leaves gaps. */
     ctx.pieces = resolvePieces(ctx);
+    const sections = ctx.sections = NK.sections.create(ctx);
     ctx.look = pieceLookups(ctx);
     ctx.canyons = resolveCanyons(ctx);
 
@@ -597,15 +603,16 @@ NK.world = (function () {
     const lapT = (k) => { stats[k] = +(performance.now() - t0).toFixed(1); };
 
     const sky = buildSky(ctx); lapT('sky');
+    ctx.pavement = buildRoad(ctx); lapT('road');
+    ctx.sectionDecks = [];
+    ctx.groundMap = !ctx.voidWorld && NK.art.tex.ground ? NK.art.tex.ground(theme) : null;
     const terrain = ctx.voidWorld ? null : ctx.islandWorld ? buildIslands(ctx) : buildTerrain(ctx); lapT('terrain');
     ctx.groundAt = terrain ? terrain.groundAt : () => -Infinity;
     const liquid = buildLiquid(ctx, terrain); lapT('liquid');
-    buildRoad(ctx); lapT('road');
     buildEdges(ctx); lapT('edges');
     const start = buildStartArea(ctx); lapT('start');
-    const features = buildFeatures(ctx); lapT('features');
     const pieceArt = buildSetPieces(ctx); lapT('pieces');
-    const scenery = placeScenery(ctx); lapT('scenery');
+    const scenery = placeScenery(ctx, terrain); lapT('scenery');
 
     /* ── Frame lookup ─────────────────────────────────────────────────────
      * One frame object, reused by every call: read what you need (or copy
@@ -647,6 +654,8 @@ NK.world = (function () {
     /** Road surface point at (s, x), banking — and loops — included. */
     function pointAt(s, x, out) {
       const v = out || new THREE.Vector3();
+      const zone = sections.at(s);
+      if (zone && zone.kind !== 'tunnel') return sections.sample(zone, U.mod(s - zone.s0, L), x, v);
       if (hasLoops) {
         const hit = look.loopHit(s);
         if (hit) {
@@ -669,6 +678,8 @@ NK.world = (function () {
     const _pose = { pos: new THREE.Vector3(), quat: new THREE.Quaternion(), up: new THREE.Vector3(),
       forward: new THREE.Vector3(), right: new THREE.Vector3() };
     function loopPose(s, x, out) {
+      const zone = sections.at(s);
+      if (zone && zone.kind !== 'tunnel') return sections.pose(zone, s, x, out);
       if (!hasLoops) return null;
       const hit = look.loopHit(s);
       if (!hit) return null;
@@ -679,6 +690,36 @@ NK.world = (function () {
       _basis.makeBasis(_lr, _ln, _lb.copy(_lt).negate());
       o.quat.setFromRotationMatrix(_basis);
       return o;
+    }
+
+    /** Decals need the drawn triangles, including the diagonal across each
+     * banked quad. Keep the whole footprint on the driver's side of a fork. */
+    function roadContact(s, x, driverX, out) {
+      if (hasLoops && look.loopHit(s)) return pointAt(s, x, out);
+      const deck = deckAt(ctx, s, driverX);
+      const d = U.mod(s - (deck.zone ? deck.zone.s0 : 0), L);
+      return deckPoint(deck, d / deck.step, x, out);
+    }
+
+    // A lane has its own incline where the banking changes. Take a short
+    // chord in both directions so a rolling object doesn't snap at a seam.
+    const across = new THREE.Vector3(), along = new THREE.Vector3(), normal = new THREE.Vector3();
+    const sample = new THREE.Vector3(), basis = new THREE.Matrix4();
+    function roadPose(s, x, obj, lift = 0) {
+      if (hasLoops && look.loopHit(s)) {
+        const lp = loopPose(s,x);
+        obj.position.copy(lp.pos).addScaledVector(lp.up,lift);
+        obj.quaternion.copy(lp.quat);
+        return obj;
+      }
+      roadContact(s,x,x,obj.position);
+      roadContact(s,x+.65,x,across).sub(roadContact(s,x-.65,x,sample)).normalize();
+      roadContact(s+.75,x,x,along).sub(roadContact(s-.75,x,x,sample));
+      normal.crossVectors(across,along).normalize();
+      along.crossVectors(across,normal);
+      obj.quaternion.setFromRotationMatrix(basis.makeBasis(across,normal,along));
+      obj.position.addScaledVector(normal,lift);
+      return obj;
     }
 
     /** Height above the road of a kart at progress p over a gap jump (every
@@ -697,8 +738,10 @@ NK.world = (function () {
     }
 
     /** The road surface's normal at s (a loop's, or the banked road's). */
-    function upAt(s, out) {
+    function upAt(s, out, x = 0) {
       const v = out || new THREE.Vector3();
+      const zone = sections.at(s);
+      if (zone && zone.kind !== 'tunnel') return v.copy(sections.pose(zone, s, x).up);
       if (hasLoops) {
         const hit = look.loopHit(s);
         if (hit) { look.loopFrame(hit.lp, hit.lp.path.sigmaOf(hit.d), _lp, _lt, _ln, _lr); return v.copy(_ln); }
@@ -713,6 +756,7 @@ NK.world = (function () {
     const edgeObjs = new Array(N);
     for (let i = 0; i < N; i++) {
       edgeObjs[i] = Object.freeze(railed ? { left: 'rail', right: 'rail' }
+                                         : ctx.pieces.cut[i] === 3 ? { left: 'wall', right: 'wall' }
                                          : { left: kinds[0][i], right: kinds[1][i] });
     }
     const segOf = (s) => { let i = Math.floor(U.mod(s, L) / seg); return i >= N ? N - 1 : i; };
@@ -738,6 +782,10 @@ NK.world = (function () {
         o.minX = -CLAMP.rail; o.maxX = CLAMP.rail; o.fallL = -Infinity; o.fallR = Infinity;
         return o;
       }
+      if (ctx.pieces.cut[segOf(s)] === 3) {
+        o.minX = -CLAMP.wall; o.maxX = CLAMP.wall; o.fallL = -Infinity; o.fallR = Infinity;
+        return o;
+      }
       const f = U.mod(s, L) / seg;
       let i = Math.floor(f);
       if (i >= N) i = N - 1;
@@ -748,6 +796,11 @@ NK.world = (function () {
       o.fallR = kinds[1][i] === 'drop' ? FALL_AT : Infinity;
       return o;
     }
+
+    // Sections publish their actual road vertices before the markings and
+    // hazards are placed. All three use exactly the same banked surface.
+    if (sections.zones.length || sections.rings.length) NK.sections.draw(ctx, roadTexture(theme), gapLift);
+    const features = buildFeatures(ctx, roadContact, roadPose); lapT('features');
 
     /* ── Hazards: a pure function of time (DESIGN §7) ─────────────────────── */
     const HZ = features.resolved.hazards;
@@ -762,7 +815,30 @@ NK.world = (function () {
       if (!h) { o.x = 0; o.active = false; o.warn = false; o.u = 0; return o; }
       const u = h.period > 0 ? U.mod(t / h.period + h.phase, 1) : 0;
       o.u = u;
-      if (h.kind === 'roller') {
+      o.lift = 0;
+      if (h.kind === 'train') {
+        // A single timed crossing. The lights come on before the car
+        // emerges, and the two through lanes are never swept.
+        o.active = u < 0.54;
+        o.warn = !o.active && (1 - u) * h.period < 1.15;
+        o.x = h.xMid + h.sweepDir * h.halfSpan * (o.active ? 2 * u / 0.54 - 1 : -1);
+      } else if (h.kind === 'snowball') {
+        // A snowball rolls down, bounces and rolls back, with a short
+        // hesitation at either end of the bank.
+        o.x = h.xMid - h.sweepDir * h.halfSpan * Math.cos(TAU * u);
+        o.lift = Math.abs(Math.sin(3 * TAU * u)) * 0.56;
+        o.active = true; o.warn = false;
+      } else if (h.kind === 'swing') {
+        const a = Math.sin(TAU * u);
+        o.x = h.xMid + h.sweepDir * h.halfSpan * Math.sin(a * 1.25) / Math.sin(1.25);
+        o.lift = 3.9 * (1 - Math.cos(1.25 * a));
+        o.active = o.lift < 1.9; o.warn = !o.active;
+      } else if (h.kind === 'burst') {
+        // A short aftershock follows the main eruption.
+        o.x = h.x;
+        o.active = u < 0.21 || (u >= 0.34 && u < 0.47);
+        o.warn = !o.active && (u < 0.34 || (1 - u) * h.period <= 0.9);
+      } else if (h.kind === 'roller') {
         o.x = h.xMid + h.sweepDir * h.halfSpan * Math.sin(u * TAU);
         o.active = true; o.warn = false;
       } else if (h.kind === 'geyser') {
@@ -828,10 +904,10 @@ NK.world = (function () {
 
     /* ── Per frame ────────────────────────────────────────────────────────── */
     const _hs = { x: 0, active: false, warn: false, u: 0 };
-    function update(dt, t, cameraPos) {
+    function update(dt, t, cameraPos, drivers) {
       if (cameraPos) sky.follow(cameraPos);
-      scenery.update(t, dt);
-      features.update(t, dt, hazardState, _hs);
+      scenery.update(t, dt, drivers);
+      features.update(t, dt, hazardState, _hs, drivers);
       pieceArt.update(t, dt);
       if (liquid) liquid.update(t);
       sky.update(t);
@@ -866,16 +942,17 @@ NK.world = (function () {
       gantry: start.gantry,
       liquidLevel: ctx.liquid ? ctx.liquid.level : null,
       roadHalf: ROAD_HALF, shoulder: C.SHOULDER,
-      frameAt, pointAt, edgeAt, limits,
+      frameAt, pointAt, roadContact, roadPose, edgeAt, limits,
       // Set pieces (DESIGN §4.8): loops warp progress and bend the road;
       // gaps have no road; falls are curtains the karts burst through.
       pieces: {
+        sections: sections.zones, rings: sections.rings,
         gaps: ctx.pieces.gaps.map((g) => ({ rampS: g.rampS, takeoff: g.takeoff, end: g.cut1, land: g.land, scene: g.scene, kind: g.kind })),
         loops: ctx.pieces.loops.map((lp) => ({ s0: lp.s0, len: lp.len, arc: lp.path.arc })),
         falls: ctx.pieces.falls.map((fl) => ({ s: fl.s, air: fl.air, style: fl.style })),
         arches: ctx.pieces.arches.map((ar) => ({ s: ar.s, count: ar.count, spacing: ar.spacing }))
       },
-      loopPose, upAt, gapLift,
+      loopPose, upAt, gapLift, sectionAt: sections.at, routeAt: sections.route,
       inLoop: (s) => !!(hasLoops && look.loopHit(s)),
       warpAt: look.warpAt, shiftS: look.shiftS, arcGap: look.arcGap, loopBlend: hasLoops ? look.loopBlend : () => 0,
       inGap: (s) => !!look.gapAt(s), safeProgress: look.safeProgress,
@@ -963,7 +1040,7 @@ NK.world = (function () {
     const skyDir = new THREE.Vector3(sunDir.x, 0, sunDir.z);
     if (skyDir.lengthSq() < 1e-6) skyDir.set(0, 0, -1);
     skyDir.normalize().multiplyScalar(Math.cos(0.36)).setY(Math.sin(0.36));
-    const open = !theme.underwater && !theme.indoors;
+    const open = !theme.underwater && !theme.indoors && ctx.track.cup !== 'cosmic';
     const disc = !open ? null : theme.night ? (ctx.voidWorld ? null : moonDisc(theme)) : sunDisc(theme);
     if (disc) { owned.geos.push(disc.geometry); disc.renderOrder = -8; root.add(disc); }
 
@@ -985,6 +1062,8 @@ NK.world = (function () {
 
     /* Clouds over day themes, welded into a few meshes around the circuit. */
     if (!theme.night && open) buildClouds(ctx);
+    const planet = celestialLandmark(ctx, skyFollow);
+    const air = buildAtmosphere(ctx);
 
     const _p = new THREE.Vector3();
     return {
@@ -998,6 +1077,9 @@ NK.world = (function () {
       },
       update(t) {
         if (stars) stars.rotation.y = t * 0.004;
+        if (planet) planet.rotation.y = t * 0.034;
+        if (air) air(t);
+        if (theme.id === 'supernova' || theme.id === 'lava') sun.intensity = Lt.sunInt * (1 + 0.05 * Math.sin(t * 1.3));
       }
     };
   }
@@ -1043,6 +1125,125 @@ NK.world = (function () {
     const m = new THREE.Mesh(B.geometry(), NK.art.mat.basic(0xffffff, { vertexColors: true, fog: false }));
     m.frustumCulled = false;
     return m;
+  }
+
+  // The planet is fixed on the sky dome. Its latitude bands and the
+  // individual icy belts are actual curved surfaces that occlude each other.
+  function celestialLandmark(ctx, skyFollow) {
+    const id = ctx.theme.id;
+    if (id !== 'saturn' && id !== 'supernova' && id !== 'moonbase') return;
+    const sun = id === 'supernova', earth = id === 'moonbase';
+    const r = U.rng(ctx.track.seed), A = NK.art;
+    const sky = new THREE.Group(), anchor = new THREE.Group();
+    sky.name = 'celestial:' + id;
+    const h = ctx.nodes[0].h + ctx.sideSign * (earth ? -0.36 : 0.22);
+    anchor.position.set(540 * Math.sin(h), earth ? 111 : 93, -540 * Math.cos(h));
+    anchor.rotation.set(0, -h, -ctx.sideSign * 0.27, 'YXZ');
+    sky.add(anchor);
+    skyFollow.push(sky);
+    ctx.root.add(sky);
+    const color = A.tex.cached('celestial-' + id, () => A.tex.canvas(512, 256, (g, w, h) => {
+      const gradient = g.createLinearGradient(0, 0, 0, h);
+      const stops = earth ? ['#bcf8ff', '#246ad0', '#408ee4', '#102b7f', '#84d9ff'] :
+        sun ? ['#ff813d','#ffca45','#fffeca','#ffc555','#ff592b'] :
+        ['#6e699b','#e6bd82','#fff0be','#c68967','#875984'];
+      stops.forEach((c, i) => gradient.addColorStop(i / 4, c));
+      g.fillStyle = gradient; g.fillRect(0, 0, w, h);
+      for (let i = 0; i < (earth ? 115 : sun ? 850 : 94); i++) {
+        const x = r.range(0, w), y = r.range(0, h), size = r.range(2, 8);
+        if (earth || sun) {
+          g.fillStyle = earth ? r.pick(['#76c890aa','#dbfcff99','#ffffffff']) : r.pick(['#ff733443','#ffffc033']);
+          g.beginPath(); g.ellipse(x, y, size * (earth ? 6 : 1.5), size, 0.2 * Math.sin(y), 0, TAU); g.fill();
+        } else {
+          g.fillStyle = r.pick(['#faffff33', '#91273533', '#ffde7c77', '#6229563b']);
+          g.fillRect(0, y, w, r.range(1, 4));
+        }
+      }
+    }));
+    const sphere = new THREE.Mesh(new THREE.SphereGeometry(earth ? 70 : sun ? 100 : 154, 56, 42),
+      sun ? A.mat.basic(0xffffff, { map: color, fog: false }) : A.mat.lambert(0xffffff, { map: color, fog: false, smooth: true }));
+    anchor.add(sphere);
+    if (id === 'saturn') {
+      for (const [a, b, c] of [[177, 186, 0xcb9495], [190, 231, 0xffdfa3], [234, 247, 0xffbf78],
+        [256, 274, 0xffead7], [276, 303, 0xe8af95], [308, 315, 0xffdfa3], [324, 327, 0xffeed2]]) {
+        const ring = new THREE.Mesh(new THREE.RingGeometry(a, b, 112), A.mat.basic(c, { side: 'double', fog: false }));
+        ring.rotation.x = 1.4;
+        anchor.add(ring);
+      }
+    } else if (sun) {
+      const corona = A.tex.cached('nova-corona', () => A.tex.canvas(512, 512, g => {
+        const light = g.createRadialGradient(256, 256, 85, 256, 256, 256);
+        light.addColorStop(0, '#ffdf79'); light.addColorStop(0.18, '#ff8647b8');
+        light.addColorStop(0.54, '#fc434766'); light.addColorStop(1, '#ff3b6600');
+        g.fillStyle = light; g.fillRect(0, 0, 512, 512);
+        for (let i = 0; i < 88; i++) {
+          g.translate(256, 256); g.rotate(r.range(0, TAU));
+          g.beginPath(); g.moveTo(88, -9); g.lineTo(r.range(115, 208), 0); g.lineTo(88, 10);
+          g.fillStyle = '#ff9a462c'; g.fill(); g.resetTransform();
+        }
+      }));
+      const aura = new THREE.Mesh(new THREE.PlaneGeometry(542, 542),
+        A.mat.basic(0xffffff, { map: corona, transparent: true, depthWrite: false, fog: false }));
+      anchor.add(aura);
+    }
+    return sphere;
+  }
+
+  // A single seeded particle field along the entire lap, shared by both
+  // cameras. Keep it off the centre lanes and thin it with adaptive quality.
+  function buildAtmosphere(ctx) {
+    const id = ctx.theme.id;
+    const effect = ({ shores: 'spray', dunes: 'sand', reef: 'bubbles', gridiron: 'confetti',
+      neon: 'rain', carnival: 'confetti', candy: 'sugar', toybox: 'confetti', skate: 'dust' })[id] || ctx.theme.ambient;
+    if (!effect) return;
+    const [palette, speed, size] = ({
+      snow: [[0xffffff, 0xcdeaff], -2.4, 0.3], spray: [[0xffffff, 0xc9faff], -1.4, 0.23],
+      rain: [[0x97cfff, 0xc8bdff], -9, 0.65], embers: [[0xffb451, 0xf96525], 1.8, 0.36],
+      leaves: [[0xeea63b, 0xa1c54e, 0xdbdf8a], -1.35, 0.46],
+      confetti: [[0xff507e, 0xffce42, 0x4ddfe4, 0xfaf2d3], -1.7, 0.43],
+      petals: [[0xffbbde, 0xfff8dd], -1, 0.41], sugar: [[0xff8ab7, 0xfff5be], -0.85, 0.35],
+      bubbles: [[0x88fdff, 0xdafaff], 1.5, 0.62], stars: [[0xffefcc, 0x91caff], 0.45, 0.29]
+    })[effect] || [[0xffcc8c, 0xfff8c1], 0.45, 0.29];
+    const rng = U.rng(ctx.track.seed ^ 0xdc47);
+    const n = effect === 'snow' || effect === 'rain' ? 2100 : 1100;
+    const positions = new Float32Array(n * 3), colors = new Float32Array(n * 3);
+    const color = new THREE.Color();
+    for (let i = 0; i < n; i++) {
+      const k = rng.int(0, ctx.N - 1);
+      const x = rng.sign() * rng.range(11, 40) * ctx.sideSign;
+      positions.set(ctx.P(k, x, rng.range(1, 22)), 3 * i);
+      color.set(rng.pick(palette)).toArray(colors, i * 3);
+    }
+    const map = NK.art.tex.cached('air|' + effect, () => NK.art.tex.canvas(32, 32, g => {
+      g.fillStyle = g.strokeStyle = '#ffffff';
+      if (effect === 'rain') g.fillRect(15, 1, 2, 30);
+      else if (effect === 'confetti') { g.translate(16, 16); g.rotate(0.6); g.fillRect(-6, -13, 12, 26); }
+      else {
+        g.beginPath(); g.ellipse(16, 16, 13, effect === 'leaves' ? 5 : 13, 0.65, 0, TAU);
+        if (effect === 'bubbles') { g.lineWidth = 2; g.stroke(); g.fillRect(8, 7, 5, 4); }
+        else g.fill();
+      }
+    }));
+    const g = new THREE.BufferGeometry(), p = new THREE.BufferAttribute(positions.slice(), 3);
+    g.setAttribute('position', p.setUsage(THREE.DynamicDrawUsage));
+    g.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+    const m = new THREE.PointsMaterial({ size, map, transparent: true, opacity: 0.68, vertexColors: true, depthWrite: false });
+    ctx.owned.mats.push(m);
+    const field = new THREE.Points(g, m);
+    field.name = 'weather:' + effect;
+    ctx.root.add(field);
+    return t => {
+      const low = ctx.quality.detail === 'low' || (NK.main && NK.main.renderer && NK.main.renderer.getPixelRatio() < 0.95);
+      const count = low ? Math.floor(n / 3) : n;
+      g.setDrawRange(0, count);
+      for (let i = 0; i < count; i++) {
+        const j = 3 * i;
+        const drift = Math.sin(t * 0.9 + i) * 1.7;
+        p.array[j] = positions[j] + ctx.sideSign * drift;
+        p.array[j+1] = positions[j+1] + U.mod(i * 7.431 + t * speed, 14) - 7;
+      }
+      p.needsUpdate = true;
+    };
   }
 
   function starfield(ctx, rad) {
@@ -1185,7 +1386,7 @@ NK.world = (function () {
    *                             road height) plus the theme's rolling hills.
    */
   function buildTerrain(ctx) {
-    const { loop, nodes, N, seg, theme, prof, cosH, sinH, sinB, owned, root } = ctx;
+    const { loop, nodes, N, seg, theme, prof, cosH, sinH, sinB } = ctx;
     const b = SP.bounds(loop);
     const reach = theme.fog.far + 220;
     const detail = ctx.quality.detail === 'low' ? 1.5 : 1;
@@ -1315,6 +1516,17 @@ NK.world = (function () {
     }
 
     const H = new Float32Array(V), low = new Float32Array(V);
+    // A half-pipe flattens the original cross-slope. Cut back the uphill
+    // terrain too, with a margin for the diagonals of the coarse ground mesh.
+    const trough = new Float32Array(N);
+    for (const z of ctx.sections.zones) {
+      if (z.kind !== 'halfpipe') continue;
+      for (let i = 0; i < N; i++) {
+        const along = U.loopDelta(z.s0, nodes[i].s, ctx.L);
+        const edge = Math.min(along, z.len - along);
+        trough[i] = Math.max(trough[i], 2.6 * sstep((edge + 7) / 16));
+      }
+    }
     const kern = (dd) => { const u = 1 - dd / R2; return (u * u) / ((dd + 1) * (dd + 1)); };
     for (let j = 0; j < nz; j++) {
       for (let i = 0; i < nx; i++) {
@@ -1333,6 +1545,7 @@ NK.world = (function () {
         // Beside its own road the ground never rises above the tucked level,
         // whatever a neighbouring stretch pulls toward.
         if (Math.abs(off1) < VERGE_OUT && h > base1) h = base1;
+        if (trough[q1]) h -= trough[q1] * (1 - sstep((Math.abs(off1) - ROAD_HALF) / 6));
         H[v] = h;
         low[v] = base1 - h;
       }
@@ -1390,6 +1603,26 @@ NK.world = (function () {
       return fx + fz <= 1 ? a + fx * (bb - a) + fz * (c - a) : d + (1 - fx) * (c - d) + (1 - fz) * (bb - d);
     }
 
+    // The ground mesh is coarser than the track. A high corner of a terrain
+    // cell can cut through a bank or the descending edge of a corkscrew even
+    // when the centreline is clear. Fit those cells to the full road width.
+    const cuts = new Float32Array(V), test = new THREE.Vector3();
+    for (let i=0; i<N; i++) {
+      const kind = ctx.pieces.cut[i];
+      if (kind===1 || kind===2) continue; // gaps and the separately graded loop
+      const zone = kind===3 && ctx.sections.at((i+.5)*seg);
+      for (let k=0; k<=4; k++) for (let j=0; j<=16; j++) {
+        const row = i+k/4, x = ROAD_HALF*(j/8-1);
+        if (zone) ctx.sections.sample(zone, U.loopDelta(zone.s0,row*seg,ctx.L),x,test);
+        else deckPoint(ctx.pavement,row,x,test);
+        const cut = groundRaw(test.x,test.z)+.25-test.y;
+        if (cut <= 0) continue;
+        const a = lowerBound(xs,test.x)-1 + (lowerBound(zs,test.z)-1)*nx;
+        for (const v of [a,a+1,a+nx,a+nx+1]) cuts[v] = Math.max(cuts[v],cut);
+      }
+    }
+    for (let v=0; v<V; v++) H[v] -= cuts[v];
+
     /* Colours: two ground tones in broad patches, rock on steep faces and
        cliffs, a wet bed under the liquid, hilltops a touch lighter. */
     const pal = ctx.pal;
@@ -1413,9 +1646,51 @@ NK.world = (function () {
       }
     }
 
+    // Terrain and decals use the exact same diagonals and canyon cutouts.
+    function addCell(idx, i, j, a, stride) {
+      const v = j * nx + i;
+      if (hole[v] || hole[v + 1] || hole[v + nx] || hole[v + nx + 1]) return;
+      const b = a + 1, c = a + stride, d = c + 1;
+      if (((i + j) & 1) === 0) idx.push(a, c, d, a, d, b);
+      else idx.push(a, c, b, b, c, d);
+    }
+
+    // Without real-time shadows, ground roadside props with soft contact
+    // patches. Project onto the actual slopes and draw them all in one call.
+    function contactShadows(placed) {
+      const batch = { pos: [], uv: [], idx: [] };
+      for (const p of placed) {
+        const pad = p.obj.userData.support === 'foundation' && NK.art.grid.pads[p.name];
+        if ((!pad && p.band !== 'near' && !p.obj.userData.animal) || WATER_PROPS[p.name] || FLOATERS[p.name] || p.obj.userData.floats) continue;
+        const r = pad ? p.rad*1.6 : U.clamp(p.rad * 1.14, 1.4, p.obj.userData.animal ? 13 : 8);
+        const co = pad && Math.cos(p.obj.rotation.y), si = pad && Math.sin(p.obj.rotation.y);
+        const i0 = Math.max(0, lowerBound(xs, p.x - r) - 1), i1 = Math.min(nx - 1, lowerBound(xs, p.x + r));
+        const j0 = Math.max(0, lowerBound(zs, p.z - r) - 1), j1 = Math.min(nz - 1, lowerBound(zs, p.z + r));
+        for (let j = j0; j <= j1; j++) {
+          for (let i = i0; i <= i1; i++) {
+            if (i < i1 && j < j1) addCell(batch.idx, i, j, batch.pos.length / 3, i1 - i0 + 1);
+            batch.pos.push(xs[i], H[j * nx + i], zs[j]);
+            const dx = xs[i] - p.x, dz = zs[j] - p.z;
+            if (pad) {
+              // Follow the long axis of the stand and shade the footings.
+              batch.uv.push(.5+(co*dx-si*dz)/(pad.w*1.58), .5+(si*dx+co*dz-pad.z)/(pad.d*1.86));
+            } else batch.uv.push(.5+dx/(2*r),.5+dz/(2*r));
+          }
+        }
+      }
+      if (!batch.idx.length) return;
+      const mat = new THREE.MeshBasicMaterial({
+        map: NK.art.tex.blob(), transparent: true, opacity: 0.51, depthWrite: false,
+        alphaTest: 0.01, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1
+      });
+      ctx.owned.mats.push(mat);
+      const shadows = new THREE.Mesh(patchGeometry(batch), mat);
+      shadows.name = 'sceneryShadows';
+      ctx.root.add(shadows);
+    }
+
     /* Tiles: T_TILE² vertices each, sharing their border rows. Cells
        alternate their diagonal (a checker), which groundAt mirrors. */
-    const mat = NK.art.mat.lambertV();
     const tiles = [];
     for (let tj = 0; tj < nz - 1; tj += T_TILE - 1) {
       for (let ti = 0; ti < nx - 1; ti += T_TILE - 1) {
@@ -1432,11 +1707,7 @@ NK.world = (function () {
         const idx = [];
         for (let j = tj; j < j1; j++) {
           for (let i = ti; i < i1; i++) {
-            const v0 = j * nx + i;
-            if (hole[v0] || hole[v0 + 1] || hole[v0 + nx] || hole[v0 + nx + 1]) continue;
-            const a = (j - tj) * w + (i - ti), bb = a + 1, c = a + w, d = c + 1;
-            if (((i + j) & 1) === 0) idx.push(a, c, d, a, d, bb);
-            else idx.push(a, c, bb, bb, c, d);
+            addCell(idx, i, j, (j - tj) * w + i - ti, w);
           }
         }
         const g = new THREE.BufferGeometry();
@@ -1445,15 +1716,37 @@ NK.world = (function () {
         g.setIndex(idx);
         g.computeVertexNormals();
         g.computeBoundingSphere();
-        const mesh = new THREE.Mesh(g, mat);
-        mesh.receiveShadow = ctx.quality.shadows;
-        mesh.name = 'terrain';
-        root.add(mesh);
-        tiles.push(mesh);
+        tiles.push(addGround(ctx, g, 'terrain'));
       }
     }
     ctx.groundRaw = groundRaw;
-    return { groundAt, groundRaw, verts: V, tiles, extent: { minX: xs[0], maxX: xs[nx - 1], minZ: zs[0], maxZ: zs[nz - 1] } };
+    return { groundAt, groundRaw, contactShadows, verts: V, tiles, extent: { minX: xs[0], maxX: xs[nx - 1], minZ: zs[0], maxZ: zs[nz - 1] } };
+  }
+
+  // The same metre scale and origin on both sides of every seam, including
+  // the road shoulder. Mirror the paint along with the track. The texture
+  // supplies the base colour, leaving the vertices to tint hills and banks.
+  function addGround(ctx, geo, name) {
+    const map = ctx.groundMap;
+    if (map) {
+      const p = geo.attributes.position, c = geo.attributes.color.array;
+      const uv = new Float32Array(p.count * 2);
+      const base = ctx.pal.gA;
+      const r = 1 / Math.max(base.r, 0.001), g = 1 / Math.max(base.g, 0.001), b = 1 / Math.max(base.b, 0.001);
+      for (let i = 0; i < p.count; i++) {
+        uv[2 * i] = p.getX(i) * ctx.sideSign / NK.art.GROUND_TILE;
+        uv[2 * i + 1] = p.getZ(i) / NK.art.GROUND_TILE;
+        c[3 * i] *= r;
+        c[3 * i + 1] *= g;
+        c[3 * i + 2] *= b;
+      }
+      geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+    }
+    const mesh = new THREE.Mesh(geo, NK.art.mat.lambertV(map ? { map } : null));
+    mesh.name = name;
+    mesh.receiveShadow = ctx.quality.shadows;
+    ctx.root.add(mesh);
+    return mesh;
   }
 
   /* ── Liquid: one plane at the theme's level (lakes show where ground dips) */
@@ -1540,6 +1833,34 @@ NK.world = (function () {
     mesh.receiveShadow = ctx.quality.shadows;
     mesh.name = 'road';
     root.add(mesh);
+
+    return { positions:P, offset:0, rows:N, step:ctx.seg, across:nc-1, left:-ROAD_HALF, right:ROAD_HALF };
+  }
+
+  function deckAt(ctx, s, x) {
+    const zone = ctx.sections.at(s);
+    if (zone && zone.kind !== 'tunnel') {
+      for (const deck of ctx.sectionDecks) {
+        if (deck.zone === zone && x >= deck.left && x <= deck.right) return deck;
+      }
+    }
+    return ctx.pavement;
+  }
+
+  // Follow the actual b-to-c diagonal, including the closing row of the lap.
+  // Extend the edge plane over the shoulder if a kart straddles a kerb.
+  function deckPoint(deck, row, x, out) {
+    const { positions:P, across, left, right } = deck;
+    const col = (x-left)*across/(right-left);
+    const i = U.clamp(Math.floor(row),0,deck.rows-1), j = U.clamp(Math.floor(col),0,across-1);
+    const t = row-i, u = col-j;
+    const a = 3*(deck.offset+i*(across+1)+j), b = a+3, c = a+3*(across+1), d = c+3;
+    const first = t+u <= 1;
+    const k = first ? a : d, w = first ? 1-t-u : t+u-1;
+    const wb = first ? u : 1-t, wc = first ? t : 1-u;
+    return out.set(P[k]*w + P[b]*wb + P[c]*wc,
+      P[k+1]*w + P[b+1]*wb + P[c+1]*wc,
+      P[k+2]*w + P[b+2]*wb + P[c+2]*wc);
   }
 
   /* ════════════════════════════════════════════════════════════════════════
@@ -1551,7 +1872,7 @@ NK.world = (function () {
     const UPV = [0, 1, 0];
     const chunkOf = (i) => Math.floor(nodes[i].s / EDGE_CHUNK);
     const nChunks = chunkOf(N - 1) + 1;
-    const solid = [], glow = [];
+    const solid = [], glow = [], verge = new Builder();
     for (let k = 0; k < nChunks; k++) { solid.push(new Builder()); glow.push(new Builder()); }
     const neon = ctx.voidWorld || kit.beam;           // space: trims and fences glow
     const groundY = (p) => ctx.groundAt(p[0], p[2]);
@@ -1595,18 +1916,21 @@ NK.world = (function () {
       }
     }
 
+    // One batch for all textured tops. Leave fences, skirts and walls solid.
+    if (!verge.empty) addGround(ctx, verge.geometry(), 'verge');
+
     /** Verge surface out to where the ground takes over (or falls away), with
      *  a skirt down to the drawn ground so its edge never floats. */
     function shoulder(B, i, j, sg, pr) {
       const oI = Math.min(VERGE_OUT + 2.2, pr.cliff[i]), oJ = Math.min(VERGE_OUT + 2.2, pr.cliff[j]);
       const dy = (o) => -0.015 - 0.46 * Math.pow(clamp01((o - ROAD_HALF) / (VERGE_OUT + 2.2 - ROAD_HALF)), 1.3);
       const mI = Math.min(ROAD_HALF + 1.8, oI - 0.01), mJ = Math.min(ROAD_HALF + 1.8, oJ - 0.01);
-      const stripe = ctx.theme.ground.type === 'sand' || ctx.theme.ground.type === 'snow' ? 1 : (i & 1 ? 0.94 : 1.02);
-      const k = shade(pal.shoulder, stripe * jit(i, sg, 0.02));
+      const top = ctx.groundMap ? verge : B;
+      const k = shade(pal.shoulder, jit(i, sg, 0.02));
       const colsI = [ROAD_HALF, mI, oI], colsJ = [ROAD_HALF, mJ, oJ];
       for (let c = 0; c < 2; c++) {
-        B.quad(P(i, sg * colsI[c], dy(colsI[c])), P(i, sg * colsI[c + 1], dy(colsI[c + 1])),
-               P(j, sg * colsJ[c], dy(colsJ[c])), P(j, sg * colsJ[c + 1], dy(colsJ[c + 1])), k, UPV);
+        top.quad(P(i, sg * colsI[c], dy(colsI[c])), P(i, sg * colsI[c + 1], dy(colsI[c + 1])),
+                 P(j, sg * colsJ[c], dy(colsJ[c])), P(j, sg * colsJ[c + 1], dy(colsJ[c + 1])), k, UPV);
       }
       const eI = P(i, sg * oI, dy(oI)), eJ = P(j, sg * oJ, dy(oJ));
       const gI = Math.min(eI[1] - 0.5, groundY(P(i, sg * (oI + 0.4), 0)) - 0.3);
@@ -1847,25 +2171,48 @@ NK.world = (function () {
     });
   }
 
-  /* ── Road-following decal patches (pads, start band, grid marks) ──────────
-   * Rows every `step` metres from s0 to s1, columns at x0..x1, banked like
-   * the road and lifted `lift` above it. UV: u across (0 = left), v along
-   * (0 = back, 1 = front), so a texture's "up" points down the road.
-   */
-  function patch(ctx, s0, s1, x0, x1, lift, step, into) {
-    const n = Math.max(1, Math.ceil((s1 - s0) / (step || 1)));
-    const base = into.pos.length / 3;
-    for (let r = 0; r <= n; r++) {
-      const s = s0 + (s1 - s0) * (r / n);
-      const fr = ctx.frame(s);
-      [x0, x1].forEach((x, c) => {
-        into.pos.push(fr.x + fr.cos * x, fr.y - x * fr.sinB + lift, fr.z + fr.sin * x);
-        into.uv.push(c, r / n);
-      });
-    }
-    for (let r = 0; r < n; r++) {
-      const a = base + r * 2, b = a + 1, c = a + 2, d = a + 3;
-      into.idx.push(a, b, c, b, d, c);
+  // Clip each painted rectangle to the road's rows, columns and diagonals.
+  // No triangle can cut across a change of bank. UVs still span one complete
+  // icon, even across a section boundary or the start/finish seam.
+  function patch(ctx, s0, s1, x0, x1, lift, into) {
+    const p = new THREE.Vector3();
+    for (let n = Math.floor(s0/ctx.seg); n*ctx.seg < s1; n++) {
+      const lo = Math.max(s0,n*ctx.seg), hi = Math.min(s1,(n+1)*ctx.seg);
+      if (hi-lo < 1e-7) continue;
+      const mid = (lo+hi)/2, deck = deckAt(ctx,mid,(x0+x1)/2);
+      const { step,left,right,across,zone } = deck;
+      const start = mid-U.mod(mid-(zone ? zone.s0 : 0),ctx.L);
+      const width = (right-left)/across;
+      for (let i = Math.max(0,Math.floor((lo-start)/step)); i < deck.rows && start+i*step < hi; i++) {
+        const row = start+i*step;
+        const a = Math.max(0,(lo-row)/step), b = Math.min(1,(hi-row)/step);
+        if (b-a < 1e-7) continue;
+        for (let j=0; j<across; j++) {
+          const col = left+j*width;
+          const l = Math.max(0,(x0-col)/width), r = Math.min(1,(x1-col)/width);
+          if (r-l < 1e-7) continue;
+          const corners = [[l,a],[r,a],[r,b],[l,b]];
+          for (const side of [-1,1]) {
+            const first = into.pos.length/3;
+            function emit(u,v) {
+              const x = col+u*width, s = row+v*step;
+              deckPoint(deck,i+v,x,p);
+              if (zone) p.addScaledVector(ctx.sections.pose(zone,s,x).up,lift);
+              else p.y += lift;
+              into.pos.push(p.x,p.y,p.z);
+              into.uv.push((x-x0)/(x1-x0),(s-s0)/(s1-s0));
+              const k = into.pos.length/3-1;
+              if (k-first >= 2) into.idx.push(first,k-1,k);
+            }
+            for (let k=0; k<4; k++) {
+              const [u,v]=corners[k], [u1,v1]=corners[(k+1)%4];
+              const d = u+v-1, e = u1+v1-1;
+              if (side*d >= 0) emit(u,v);
+              if (d*e < 0) emit(lerp(u,u1,d/(d-e)),lerp(v,v1,d/(d-e)));
+            }
+          }
+        }
+      }
     }
   }
 
@@ -1893,7 +2240,7 @@ NK.world = (function () {
 
     // Checker band across the line — a patch, so it banks with the road.
     const band = { pos: [], uv: [], idx: [] };
-    patch(ctx, -1.6, 1.6, -ROAD_HALF, ROAD_HALF, 0.02, 0.8, band);
+    patch(ctx, -1.6, 1.6, -ROAD_HALF, ROAD_HALF, 0.02, band);
     const bandGeo = patchGeometry(band);
     const bandMat = decalMat({ map: A.tex.checker(12, 2) });
     owned.geos.push(bandGeo); owned.mats.push(bandMat);
@@ -1902,18 +2249,17 @@ NK.world = (function () {
     root.add(bandMesh);
 
     // Painted grid slots: a bar ahead of each kart and short side ticks.
-    const B = new Builder(), white = col(ctx.theme.road.edge);
+    const grid = { pos: [], uv: [], idx: [] };
     for (let k = 0; k < C.RACERS; k++) {
       const row = Math.floor(k / 2), c = k % 2;
       const s = -(4 + row * 6 + c * 3) + 1.9, x = C.laneX(c === 0 ? 1 : 3);
-      const q = (ss, xx) => { const f = ctx.frame(ss); return [f.x + f.cos * xx, f.y - xx * f.sinB + 0.018, f.z + f.sin * xx]; };
-      const rect = (sa, sb, xa, xb) => B.quad(q(sa, xa), q(sa, xb), q(sb, xa), q(sb, xb), white, [0, 1, 0]);
+      const rect = (sa, sb, xa, xb) => patch(ctx, sa, sb, xa, xb, .018, grid);
       rect(s - 0.18, s, x - 1.25, x + 1.25);
       rect(s - 1.5, s, x - 1.25, x - 1.07);
       rect(s - 1.5, s, x + 1.07, x + 1.25);
     }
-    const slotsGeo = B.geometry();
-    const slotsMat = decalMat({ vertexColors: true });
+    const slotsGeo = patchGeometry(grid);
+    const slotsMat = decalMat({ color:ctx.theme.road.edge });
     owned.geos.push(slotsGeo); owned.mats.push(slotsMat);
     root.add(new THREE.Mesh(slotsGeo, slotsMat));
 
@@ -1946,7 +2292,7 @@ NK.world = (function () {
   /* ════════════════════════════════════════════════════════════════════════
    *  Features: boxes, coins, pads, boost pads, ramps, hazards
    * ════════════════════════════════════════════════════════════════════════ */
-  function buildFeatures(ctx) {
+  function buildFeatures(ctx, roadContact, roadPose) {
     const { track, L, railed, owned, root, theme } = ctx;
     const A = NK.art;
     installFrame(ctx);
@@ -1993,7 +2339,7 @@ NK.world = (function () {
                      rampS, jumpObstacle: !!h.jumpObstacle, kind: h.kind, row: row, lanes: h.lanes.slice(), period: h.period || 0,
                      phase: h.phase || 0, name: theme.hazards ? theme.hazards[h.kind] : null,
                      halfWidth: size.halfWidth, halfLength: size.halfLength };
-      if (h.kind === 'roller') {
+      if (['roller', 'snowball', 'swing', 'train'].includes(h.kind)) {
         const x0 = C.laneX(h.lanes[0]), x1 = C.laneX(h.lanes[h.lanes.length - 1]);
         hazards.push(Object.assign(base, { lane: -1, x: (x0 + x1) / 2, x0: x0, x1: x1, xMid: (x0 + x1) / 2,
           halfSpan: Math.abs(x1 - x0) / 2, sweepDir: ctx.mirror ? -1 : 1 }));
@@ -2027,7 +2373,7 @@ NK.world = (function () {
       const into = { pos: [], uv: [], idx: [] };
       rows.forEach((r) => r.lanes.forEach((l) => {
         const x = C.laneX(l);
-        patch(ctx, r.s - len / 2, r.s + len / 2, x - PAD_W / 2, x + PAD_W / 2, 0.03, 1.1, into);
+        patch(ctx, r.s - len / 2, r.s + len / 2, x - PAD_W / 2, x + PAD_W / 2, 0.03, into);
       }));
       const geo = patchGeometry(into);
       owned.geos.push(geo);
@@ -2049,7 +2395,7 @@ NK.world = (function () {
       } else warnOnce('ramp', 'NK.world: NK.art.items.ramp missing, using plain wedges');
       if (!obj) obj = fallbackRamp(r.lanes, r.kind);
       const centreX = r.lanes.reduce((sum, lane) => sum + C.laneX(lane), 0) / r.lanes.length;
-      orientOnRoad(ctx, obj, r.s, centreX, 0);
+      orientOnRoad(ctx, obj, r.s, centreX, .025);
       obj.name = 'ramp:' + r.kind;
       root.add(obj);
       handles.ramps[k] = obj;
@@ -2057,6 +2403,74 @@ NK.world = (function () {
 
     /* ── Hazards ──────────────────────────────────────────────────────────── */
     const hzRng = U.rng((track.seed ^ 0x4a7a) >>> 0);
+    // A spill is nearly as thin as paint. Bend its mesh once at build time,
+    // including its rim and highlights, without changing its logical lanes.
+    function drapeSpill(holder, h) {
+      holder.updateMatrixWorld(true);
+      const local = new THREE.Vector3(), p = new THREE.Vector3();
+      const up = new THREE.Vector3(0,1,0).applyQuaternion(holder.quaternion);
+      const inverse = holder.matrixWorld.clone().invert();
+      holder.traverse(mesh => {
+        if (!mesh.isMesh) return;
+        const geo = mesh.geometry, pos = geo.attributes.position;
+        const toHolder = inverse.clone().multiply(mesh.matrixWorld);
+        const toMesh = mesh.matrixWorld.clone().invert();
+        for (let i=0; i<pos.count; i++) {
+          local.fromBufferAttribute(pos,i).applyMatrix4(toHolder);
+          roadContact(h.s-local.z,h.x+local.x,h.x,p);
+          // Leave enough room for long faces spanning the crest of a bank.
+          p.addScaledVector(up,local.y+.062).applyMatrix4(toMesh);
+          pos.setXYZ(i,p.x,p.y,p.z);
+        }
+        geo.computeBoundingBox();
+        geo.computeBoundingSphere();
+      });
+    }
+
+    // A football or a log does not have a constant rolling radius. Cache the
+    // support height for each angle so the render loop never scans a model.
+    function rollingProfile(pivot) {
+      const n = 64, heights = new Float32Array(n);
+      const p = new THREE.Vector3();
+      pivot.updateWorldMatrix(true,true);
+      const inv = pivot.matrixWorld.clone().invert();
+      const sin = Array.from(heights,(_,j)=>-Math.sin(TAU*j/n));
+      const cos = Array.from(heights,(_,j)=>-Math.cos(TAU*j/n));
+      pivot.traverse(m => {
+        if (!m.isMesh || m.userData.outline || m.material.transparent) return;
+        const attr = m.geometry.attributes.position, mat = inv.clone().multiply(m.matrixWorld);
+        for (let i=0; i<attr.count; i++) {
+          p.fromBufferAttribute(attr,i).applyMatrix4(mat);
+          for (let j=0; j<n; j++) heights[j] = Math.max(heights[j],p.x*sin[j]+p.y*cos[j]);
+        }
+      });
+      return angle => {
+        const f = U.mod(angle/TAU,1)*n, j = Math.floor(f);
+        return lerp(heights[j%n],heights[(j+1)%n],f-j);
+      };
+    }
+
+    const contact = new THREE.Vector3(), contactUp = new THREE.Vector3();
+    function placeHazard(H, x, lift) {
+      const {def:h, holder, spinner, profile} = H;
+      roadPose(h.s,x,holder);
+      contactUp.set(0,1,0).applyQuaternion(holder.quaternion);
+      // Allow the base of a rigid model to span a change in grade. Measure
+      // its high corners relative to the fitted local plane.
+      let clearance = 0;
+      const w = h.halfWidth, l = h.halfLength;
+      for (let i=-1; i<=1; i++) for (let j=-1; j<=1; j++) {
+        if (!i && !j) continue;
+        roadContact(h.s+i*l,x+j*w,x,contact);
+        clearance = Math.max(clearance,contact.sub(holder.position).dot(contactUp));
+      }
+      if (spinner) spinner.position.y = profile(spinner.rotation.z);
+      if (h.kind === 'swing') lift = Math.max(lift,profile(H.obj.rotation.z));
+      // Vent housings extend a little beyond the warning column's footprint.
+      const bed = h.kind === 'geyser' || h.kind === 'burst' ? .045 : .023;
+      holder.position.addScaledVector(contactUp,lift+clearance+bed);
+    }
+
     const hz = hazards.map((h, k) => {
       let obj = null;
       const H = A.hazard || {};
@@ -2068,7 +2482,7 @@ NK.world = (function () {
       const holder = new THREE.Group();
       holder.name = 'hazard:' + h.kind;
       let spinner = null, radius = 1;
-      if (h.kind === 'roller' && ROLLS[h.name]) {
+      if (h.kind === 'snowball' || (h.kind === 'roller' && (ROLLS[h.name] || /_roller$/.test(h.name)))) {
         // Roll about the ball's own centre: rotating the ground-level origin
         // would swing the ball through the road (Race Tracks' lesson).
         const bb = new THREE.Box3().setFromObject(obj);
@@ -2079,21 +2493,41 @@ NK.world = (function () {
         spinner.add(obj);
         holder.add(spinner);
       } else holder.add(obj);
-      orientOnRoad(ctx, holder, h.s, h.x, 0);
+      const profile = spinner || h.kind === 'swing' ? rollingProfile(spinner || obj) : null;
+      const model = { def: h, holder, obj, spinner, radius, profile };
+      if (h.kind === 'puddle') {
+        roadPose(h.s,h.x,holder);
+        drapeSpill(holder,h);
+      } else placeHazard(model,h.x,0);
+      if (h.kind === 'train') {
+        if (ctx.mirror) obj.rotation.y = Math.PI;
+        // Crossing sleepers extend only across the lanes traversed.
+        for (const dz of [-0.83, 0.83]) {
+          const paint = { pos: [], uv: [], idx: [] };
+          patch(ctx, h.s+dz-.09, h.s+dz+.09, h.x0-1.6, h.x1+1.6, .06, paint);
+          const rail = new THREE.Mesh(patchGeometry(paint), A.mat.basic('#ffbf50'));
+          root.add(rail);
+        }
+      }
       root.add(holder);
       handles.hazards[k] = obj;
-      return { def: h, holder, obj, spinner, radius };
+      return model;
     });
 
-    function update(t, dt, hazardState, hs) {
+    function update(t, dt, hazardState, hs, drivers) {
       boxSet.update(t, dt);
-      coinSet.update(t, dt);
+      coinSet.update(t, dt, drivers);
       for (let k = 0; k < hz.length; k++) {
         const H = hz[k], d = H.def;
         hazardState(k, t, hs);
-        if (d.kind === 'roller') {
-          orientOnRoad(ctx, H.holder, d.s, hs.x, 0);
+        if (d.halfSpan !== undefined) {
           if (H.spinner) H.spinner.rotation.z = -(hs.x - d.xMid) / H.radius;
+          if (d.kind === 'swing') H.obj.rotation.z = Math.sin(hs.u * TAU) * d.sweepDir * 0.62;
+          placeHazard(H, hs.x, hs.lift);
+          if (d.kind === 'train') {
+            H.holder.visible = hs.active || hs.warn;
+            H.holder.scale.y = hs.active ? 1 : 0.16;
+          }
         }
         const ud = H.obj.userData;
         if (typeof ud.setState === 'function') ud.setState(hs.active, hs.warn, hs.u);
@@ -2134,7 +2568,17 @@ NK.world = (function () {
     const vis = new Uint8Array(n).fill(1), pop = new Float32Array(n).fill(1);
     installFrame(ctx);
     items.forEach((it, k) => {
+      const z = ctx.sections.at(it.s);
+      if (z && z.kind !== 'tunnel') {
+        const o = ctx.sections.pose(z, it.s, it.x);
+        o.pos.addScaledVector(o.up, it.lift).toArray(base, k * 3);
+        it.localUp = o.up.clone();
+        it.right = o.right.clone();
+        it.orientation = o.quat.clone();
+        return;
+      }
       const f = ctx.frame(it.s);
+      it.right = new THREE.Vector3(f.cos, -f.sinB, f.sin);
       base[k * 3] = f.x + f.cos * it.x;
       base[k * 3 + 1] = f.y - it.x * f.sinB + it.lift;
       base[k * 3 + 2] = f.z + f.sin * it.x;
@@ -2151,7 +2595,28 @@ NK.world = (function () {
     }
     const m = new THREE.Matrix4(), q = new THREE.Quaternion(), p = new THREE.Vector3(), sc = new THREE.Vector3();
     const up = new THREE.Vector3(0, 1, 0);
-    function update(t, dt) {
+    // A full kart lifts the coin over its driver. Keep its lane and pickup
+    // point fixed so even a bumper-to-bumper follower can take it mid-hop.
+    function coinHop(it, k, drivers) {
+      let lift = 0, sway = 0;
+      for (const r of drivers) {
+        if (r.coins !== C.COIN_MAX || r.finished || r.airT || r.fallT || r.rescueT) continue;
+        const dx = Math.abs(r.x - it.x);
+        if (dx >= 2.1 || Math.abs(U.loopDelta(r.s, it.s, ctx.L)) >= C.COIN_GAP) continue;
+        const d = Math.abs(ctx.look.arcGap(r.s, it.s));
+        const scale = r.mesh.scale.y;
+        const clear = r.mesh.userData.height * scale + 0.8 - it.lift;
+        const rise = sstep((C.COIN_GAP - d) / (C.COIN_GAP - C.KART_LEN * 0.5 * scale)) * sstep((2.1 - dx) / 0.55);
+        lift = Math.max(lift, clear * rise);
+        sway = Math.max(sway, rise);
+      }
+      if (!lift) return;
+      // Arc to one side of the lane so the falling coin doesn't cover the
+      // driver in the chase camera. The outer lanes swing away from centre.
+      const side = Math.sign(it.x) || (k % 2 ? -1 : 1);
+      p.addScaledVector(it.localUp || up, lift).addScaledVector(it.right, side * 1.25 * sway);
+    }
+    function update(t, dt, drivers) {
       if (!n) return;
       for (let k = 0; k < n; k++) {
         let s = 0;
@@ -2160,9 +2625,11 @@ NK.world = (function () {
           const u = pop[k];
           s = u < 1 ? 1 + 2.2 * Math.pow(u - 1, 3) + 1.2 * Math.pow(u - 1, 2) : 1;   // easeOutBack
         }
-        const ph = items[k].phase;
-        p.set(base[k * 3], base[k * 3 + 1] + Math.sin(t * o.bobRate + ph) * o.bob, base[k * 3 + 2]);
+        const it = items[k], ph = it.phase;
+        p.fromArray(base, k * 3).addScaledVector(it.localUp || up, Math.sin(t * o.bobRate + ph) * o.bob);
+        if (drivers && vis[k]) coinHop(it, k, drivers);
         q.setFromAxisAngle(up, t * o.spin + ph);
+        if (it.orientation) q.premultiply(it.orientation);
         sc.setScalar(s);
         m.compose(p, q, sc);
         for (let j = 0; j < meshes.length; j++) meshes[j].setMatrixAt(k, m);
@@ -2224,7 +2691,7 @@ NK.world = (function () {
    * the terrain as drawn. Static props are welded per material per spatial
    * chunk; up to MAX_ANIMATED keep their own transforms and animate.
    */
-  function placeScenery(ctx) {
+  function placeScenery(ctx, terrain) {
     const { track, theme, loop, nodes, N, L, seg, root, index, quality } = ctx;
     installFrame(ctx);
     const A = NK.art;
@@ -2232,6 +2699,10 @@ NK.world = (function () {
     const rng = U.rng((seed ^ 0x5bd1e995) >>> 0);
     const liquidLevel = ctx.liquid ? ctx.liquid.level : -Infinity;
     const placed = [];
+    // The Toy Room return road rises alongside the right of the start.
+    // Put both bleachers on the open side and the garage before the hill.
+    const standSide = theme.id === 'toybox' ? -1 : 1;
+    const garageS = theme.id === 'toybox' ? -58 : -18;
     const occ = new Map();            // 16 m buckets of placed footprints
     const OCC = 16;
     const occKey = (ix, iz) => ix * 73856093 ^ iz * 19349663;
@@ -2286,19 +2757,36 @@ NK.world = (function () {
      */
     function tryPlace(name, band, s, side, off, o) {
       o = o || {};
-      const obj = makeProp(name, band);
+      // Keep the view from the grid to the lower rows and garage doors clear.
+      // Check before building trees, boulders and other roadside scenery.
+      if (band === 'near' && off < 45) {
+        const ds = U.loopDelta(0, s, L);
+        if (side === standSide ? ds > -63 && ds < 30 : ds > garageS-45 && ds < garageS+21) return null;
+      }
+      let obj = makeProp(name, band);
+      const pad = band === 'set' && A.grid?.pads[name];
+      const island = pad && ctx.islandWorld;
+      const rocket = pad && ctx.voidWorld;
       if (o.scale) obj.scale.multiplyScalar(o.scale);
       obj.updateMatrixWorld(true);
       _box.setFromObject(obj);
       if (!isFinite(_box.min.x)) return null;
-      const rad = Math.max(0.5, Math.hypot(Math.max(-_box.min.x, _box.max.x), Math.max(-_box.min.z, _box.max.z)));
+      const radius = Math.hypot(Math.max(-_box.min.x, _box.max.x), Math.max(-_box.min.z, _box.max.z));
+      const rad = pad ? Math.max(radius, Math.hypot(pad.w/2 + 1, pad.z + pad.d/2 + .6)) : Math.max(.5, radius);
       const offset = Math.max(off, PROP_CLEAR + rad + 0.5);
       const f = ctx.frame(s);
       const sg = side * ctx.sideSign;
       const x = f.x + f.cos * offset * sg, z = f.z + f.sin * offset * sg;
       const reject = () => { NK.art.disposeTree(obj); return null; };
+      for (const z of ctx.sections.zones) {
+        const along = U.loopDelta(z.s0, s, L);
+        if (along >= -rad && along < z.len + rad && offset < rad + (z.kind === 'corkscrew' ? 26 : 19)) return reject();
+      }
       if (SP.nearest(index, x, z, PROP_CLEAR + rad) !== null) return reject();
       if (!o.force && !occFree(x, z, rad * 0.8)) return reject();
+      // Keep ordinary scenery and billboards on top of the banks, away
+      // from the scenery placed by hand in craters, dugouts and tar pits.
+      if (!o.force && ctx.canyons.some(c => (c.sc.textured || c.g.scene === 'tarpit') && c.local(x, z).d > -rad)) return reject();
 
       /* Ground: sample the drawn terrain over the footprint and stand the prop
          at its LOWEST point, so on a slope the uphill side beds in rather
@@ -2307,11 +2795,15 @@ NK.world = (function () {
       let y;
       const water = !!WATER_PROPS[name];
       const floats = !!(FLOATERS[name] || obj.userData.floats);
-      if (ctx.voidWorld || floats) {
+      if (pad) {
+        // Determine the exact base after the building has been turned to face the road.
+        y = f.y;
+      } else if (ctx.voidWorld || floats) {
         y = f.y + (FLOAT_HEIGHT[name] !== undefined ? FLOAT_HEIGHT[name] : (o.floatY || 0));
       } else {
         let lo = Infinity, hi = -Infinity;
-        const sr = rad * 0.72;
+        // Tails and long necks can extend well beyond the actual feet.
+        const sr = rad * (obj.userData.animal ? 0.36 : 0.72);
         for (let k = 0; k < 7; k++) {
           const a = (k / 6) * TAU;
           const gx = k === 6 ? x : x + Math.cos(a) * sr, gz = k === 6 ? z : z + Math.sin(a) * sr;
@@ -2334,14 +2826,51 @@ NK.world = (function () {
 
       /* Facing: things with a front turn to the road, the rest face anywhere. */
       const faces = o.face || FACE_ROAD[name] || obj.userData.faceRoad;
-      obj.position.set(x, y, z);
+      let yaw;
       if (faces) {
         // Local -Z toward the road, which lies at -sg × right from here.
-        obj.rotation.y = Math.atan2(sg * Math.cos(f.h), sg * Math.sin(f.h)) + rng.range(-0.12, 0.12);
+        yaw = Math.atan2(sg * Math.cos(f.h), sg * Math.sin(f.h)) + rng.range(-0.12, 0.12)
+          + sg * (o.turn || 0);
       } else {
-        obj.rotation.y = rng.range(0, TAU);
+        yaw = rng.range(0, TAU);
       }
-      if (!water && !floats && !LANDFORMS[name] && !ctx.voidWorld) {
+      if (pad) {
+        let support;
+        const stand = name === 'grandstand', sign = name === 'billboard';
+        if (island || rocket) {
+          support = island ? A.skyDeck(name) : A.grid.flightDeck(name,theme.id);
+          y += sign ? 3.8 : stand ? (s < 0 ? 6.6 : 8.2) : 5.6;
+          obj.userData.support = island ? 'island' : 'thrusters';
+        } else {
+          const co = Math.cos(yaw), si = Math.sin(yaw);
+          const ground = (u,v) => ctx.groundAt(x+co*u+si*v, z-si*u+co*v);
+          let low = Infinity, high = -Infinity;
+          for (let i = -5; i <= 5; i++) for (let j = -2; j <= 2; j++) {
+            const u = (pad.w/2-1)*i/5, v = pad.z+(pad.d/2-.8)*j/2;
+            const h = ground(u,v);
+            low = Math.min(low,h); high = Math.max(high,h);
+          }
+          if (!Number.isFinite(low) || low < liquidLevel+.12 || high-low > 7) return reject();
+          y = high + (sign ? .3 : theme.id === 'moonbase' ? 1.8 : stand ? 1.25 : .58);
+          support = A.grid.foundation(name,theme.id,(u,v) => y-ground(u,v));
+          obj.userData.support = 'foundation';
+        }
+        obj.add(support);
+        if (stand) A.grid.insignia(obj,theme.id);
+        obj = A.mergeByMaterial(obj);
+        if (rocket && !sign) {
+          const animateCrowd = obj.userData.anim, jet = support.userData.anim;
+          const phase = s * .13;
+          obj.userData.anim = t => {
+            if (animateCrowd) animateCrowd(t);
+            jet(t+phase);
+            obj.position.y = y + .24*Math.sin(1.12*t+phase);
+          };
+        }
+      }
+      obj.position.set(x, y, z);
+      obj.rotation.y = yaw;
+      if (!pad && !water && !floats && !LANDFORMS[name] && !ctx.voidWorld) {
         // A couple of degrees of lean keeps the roadside looking hand-placed.
         obj.rotation.x = rng.range(-0.03, 0.03);
         obj.rotation.z = rng.range(-0.03, 0.03);
@@ -2365,17 +2894,15 @@ NK.world = (function () {
       const s = m.at * L;
       // The track's side is already mirrored by tracks.get; undo sideSign.
       const side = (m.side || 1) * ctx.sideSign;
-      const rec = tryPlace(m.prop, 'landmark', s, side, m.off || 60, { force: true, floatY: 40 });
+      const rec = tryPlace(m.prop, 'landmark', s, side, m.off || 60, { force: true, floatY: 40, scale: m.scale, turn: m.turn });
       if (rec) rec.landmark = true;
     });
 
-    /* 2. Set pieces round the start: grandstands on the right of the start
-          straight, the pit building opposite, billboards either side. */
-    const standSide = 1;
+    /* 2. The grid, with the pit building opposite the grandstands. */
     tryPlace('grandstand', 'set', -28, standSide, PROP_CLEAR + 4, { face: true });
     tryPlace('grandstand', 'set', 14, standSide, PROP_CLEAR + 4, { face: true });
-    tryPlace('pit_building', 'set', -18, -standSide, PROP_CLEAR + 5, { face: true });
-    tryPlace('billboard', 'set', -70, -standSide, PROP_CLEAR + 2, { face: true });
+    tryPlace('pit_building', 'set', garageS, -standSide, PROP_CLEAR + 5, { face: true });
+    tryPlace('billboard', 'set', garageS-52, -standSide, PROP_CLEAR + 2, { face: true });
     tryPlace('billboard', 'set', 48, -standSide, PROP_CLEAR + 2, { face: true });
     [0.33, 0.66].forEach((f) => tryPlace('billboard', 'set', f * L, f < 0.5 ? standSide : -standSide, PROP_CLEAR + 2, { face: true }));
 
@@ -2400,18 +2927,22 @@ NK.world = (function () {
       for (let i = 0; i < N; i++) {
         [-1, 1].forEach((side) => {
           if (!rng.chance(0.5 * dens)) return;
-          const u = rng.next();
-          tryPlace(rng.pick(near), 'near', nodes[i].s + rng.range(0, seg), side, PROP_CLEAR + 1 + u * u * 44,
-                   { scale: rng.range(0.9, 1.15) });
+          const u = rng.next(), name = rng.pick(near);
+          tryPlace(name, 'near', nodes[i].s + rng.range(0, seg), side, PROP_CLEAR + 1 + u * u * 44,
+                   { scale: rng.range(0.9, 1.15) * (theme.props.scale?.[name] || 1) });
         });
       }
     }
+
+    if (!quality.shadows && terrain && terrain.contactShadows) terrain.contactShadows(placed);
 
     /* Animated props: landmarks first, then evenly round the lap. */
     const hasAnim = (o) => typeof o.userData.anim === 'function' || (o.userData.anim && typeof o.userData.anim.update === 'function');
     const cands = placed.filter((p) => hasAnim(p.obj)).sort((a, b) => (b.landmark ? 1 : 0) - (a.landmark ? 1 : 0) || a.s - b.s);
     const live = [];
-    const marksFirst = cands.filter((p) => p.landmark), rest = cands.filter((p) => !p.landmark);
+    // A moving stand and its thrusters must stay together even on prop-heavy courses.
+    const priority = p => p.landmark || p.band === 'set';
+    const marksFirst = cands.filter(priority), rest = cands.filter((p) => !priority(p));
     marksFirst.slice(0, MAX_ANIMATED).forEach((p) => live.push(p));
     const room = MAX_ANIMATED - live.length;
     if (room > 0 && rest.length) {
@@ -2446,12 +2977,34 @@ NK.world = (function () {
       meshes += merged.children.length;
     });
 
+    // Both split-screen cameras see one world. Combine the nearby players'
+    // positions so an animal never snaps between players when they overtake.
+    function watch(obj, drivers, dt) {
+      const gaze = obj.userData.animal;
+      const sin = Math.sin(obj.rotation.y), cos = Math.cos(obj.rotation.y);
+      let turn = 0, weight = 0;
+      for (const r of drivers) {
+        if (r.isHuman === false || !r.mesh || r.fallT > 0 || r.rescueT > 0) continue;
+        const dx = r.mesh.position.x - obj.position.x, dz = r.mesh.position.z - obj.position.z;
+        const d2 = dx*dx + dz*dz;
+        if (d2 > 105*105) continue;
+        const front = -sin*dx - cos*dz, across = cos*dx - sin*dz;
+        if (front < 1) continue;
+        const w = sstep((105 - Math.sqrt(d2))/58) * sstep(front/18);
+        turn += U.clamp(Math.atan2(-across,front),-.56,.56) * w;
+        weight += w;
+      }
+      gaze.turn = U.damp(gaze.turn,turn/Math.max(1,weight),4.1,dt);
+      gaze.near = U.damp(gaze.near,Math.min(weight,1),3.5,dt);
+    }
+
     return {
       count: placed.length,
       animated: live.length,
       meshes,
-      update(t, dt) {
+      update(t, dt, drivers) {
         for (let k = 0; k < live.length; k++) {
+          if (drivers && live[k].obj.userData.animal) watch(live[k].obj, drivers, dt);
           const an = live[k].obj.userData.anim;
           if (typeof an === 'function') an(t, dt);
           else if (an) an.update(t, dt);
@@ -2479,6 +3032,10 @@ NK.world = (function () {
   /** Each landscape's look: wall strata (top first), rim strip colour, bed depth under the liquid. */
   const GAP_SCENES = {
     creek:    { strata: ['#7d9a46', '#8a6a4a', '#a8825c', '#7b5a3c', '#9c7a52'], rim: '#6aa648', depth: 2 },
+    outfield: { strata: ['#326748', '#c79a65', '#b27a4b'], rim: '#5e9648', floor: 6, bed: '#61964a', textured: true },
+    dugout:   { strata: ['#2e6849', '#e6d4a1', '#28486f', '#c25036'], rim: '#489753', floor: 6, bed: '#995e43', textured: true },
+    pond:     { strata: ['#82c456', '#5c913e', '#ceb67e', '#997653'], rim: '#91cf58', depth: 3 },
+    crater:   { strata: ['#b2b6cd', '#8388a6', '#686785', '#444969'], rim: '#969bb7', floor: 14, bed: '#595e83', textured: true },
     inlet:    { strata: ['#e8cf9e', '#d9b27c', '#c4935a', '#e3bf86', '#b88450'], rim: '#ecd8a4', depth: 3 },
     choco:    { strata: ['#8fe3b8', '#f2c48d', '#fff1e0', '#e94f88', '#f2c48d', '#7a4423', '#ffd6e6'], rim: '#9ce6c0', depth: 3 },
     canyon:   { strata: ['#e6b371', '#c8643a', '#e08a4f', '#a54b2c', '#f0b070', '#b95a34'], rim: '#e8bb7c', depth: 3 },
@@ -2508,13 +3065,14 @@ NK.world = (function () {
       // The lip sits on a node, so the road ends exactly where the ramp does.
       const i0 = Math.round(U.mod(r.at * L + J.rampLength, L) / seg) % N;
       const takeoff = i0 * seg;
-      const span = Math.max(2, Math.floor((J.flightLength - J.apron) / seg));
+      const flight = r.flightLength || J.flightLength;
+      const span = Math.max(2, Math.floor((flight - J.apron) / seg));
       for (let q = 0; q < span; q++) cut[(i0 + q) % N] = 1;
       gaps.push({
         ramp: k, kind: r.kind, scene: r.gap, i0, span, takeoff,
         rampS: U.mod(takeoff - J.rampLength, L), cut1: U.mod(takeoff + span * seg, L),
-        land: U.mod(takeoff + J.flightLength, L), half: span * seg / 2, centre: U.mod(takeoff + span * seg / 2, L),
-        flight: J.flightLength, peak: J.peakHeight, rampHeight: J.rampHeight
+        land: U.mod(takeoff + flight, L), half: span * seg / 2, centre: U.mod(takeoff + span * seg / 2, L),
+        flight, peak: r.peakHeight || J.peakHeight, rampHeight: J.rampHeight
       });
     });
     (track.pieces || []).forEach((p) => {
@@ -2549,10 +3107,11 @@ NK.world = (function () {
     const _o = {}, _t = new THREE.Vector3(), _n = new THREE.Vector3(), _r = new THREE.Vector3();
     const _m = new THREE.Matrix4();
 
-    function loopHit(p) {
-      for (let k = 0; k < loops.length; k++) {
-        const d = U.mod(p - loops[k].s0, L);
-        if (d < loops[k].len) return { lp: loops[k], d };
+    const paths = loops.concat(ctx.sections.warped);
+    function loopHit(p, spans = loops) {
+      for (let k = 0; k < spans.length; k++) {
+        const d = U.mod(p - spans[k].s0, L);
+        if (d < spans[k].len) return { lp: spans[k], d };
       }
       return null;
     }
@@ -2567,16 +3126,16 @@ NK.world = (function () {
       outN.crossVectors(outR, outT).normalize();
     }
     function warpAt(p) {
-      if (!loops.length) return 1;
-      const hit = loopHit(p);
+      if (!paths.length) return 1;
+      const hit = loopHit(p, paths);
       return hit ? hit.lp.path.warp(hit.d) : 1;
     }
     /** Progress `metres` of real road (arc) ahead of / behind p — differs from p + metres only around loops. */
     function shiftS(p, metres) {
-      if (!loops.length) return p + metres;
+      if (!paths.length) return p + metres;
       let m = metres;
       for (let guard = 0; guard < 8 && Math.abs(m) > 1e-6; guard++) {
-        const hit = loopHit(p);
+        const hit = loopHit(p, paths);
         if (hit) {
           const path = hit.lp.path, sig2 = path.sigmaOf(hit.d) + m;
           if (sig2 >= 0 && sig2 <= path.arc) return p - hit.d + path.uOf(sig2);
@@ -2585,7 +3144,7 @@ NK.world = (function () {
           continue;
         }
         let best = null;
-        loops.forEach((lp) => {
+        paths.forEach((lp) => {
           const dist = m > 0 ? U.mod(lp.s0 - p, L) : -U.mod(p - (lp.s0 + lp.len), L);
           if (Math.abs(dist) <= Math.abs(m) && (best === null || Math.abs(dist) < Math.abs(best))) best = dist;
         });
@@ -2597,11 +3156,19 @@ NK.world = (function () {
     }
     /** Signed real-road distance from a to b (loop arcs measured as driven). */
     function arcGap(a, b) {
-      if (loops.length) {
-        const ha = loopHit(a), hb = loopHit(b);
-        if (ha && hb && ha.lp === hb.lp) return hb.lp.path.sigmaOf(hb.d) - ha.lp.path.sigmaOf(ha.d);
+      const delta = U.loopDelta(U.mod(a, L), U.mod(b, L), L);
+      if (!paths.length) return delta;
+      // Integrate just the overlap, including when a kart is approaching a
+      // roll or the guidance target is already beyond the exit.
+      const from = delta < 0 ? b : a, span = Math.abs(delta);
+      let distance = span;
+      for (const lp of paths) {
+        const offset = U.mod(from - lp.s0, L);
+        const start = offset < lp.len ? offset : offset - L;
+        const u0 = Math.max(0, start), u1 = Math.min(lp.len, start + span);
+        if (u1 > u0) distance += lp.path.sigmaOf(u1) - lp.path.sigmaOf(u0) - (u1 - u0);
       }
-      return U.loopDelta(U.mod(a, L), U.mod(b, L), L);
+      return delta < 0 ? -distance : distance;
     }
     /**
      * 0..1: how far into a loop's circle p is (1 on the circle, easing to 0
@@ -2758,6 +3325,21 @@ NK.world = (function () {
             g.fillStyle = gr; g.fillRect(x - rad, y + oy - rad, rad * 2, rad * 2);
           }
         }
+      } else if (style === 'solar') {
+        g.fillStyle = 'rgba(255,86,65,0.16)'; g.fillRect(0, 0, w, h);
+        for (let i = 0; i < 45; i++) {
+          const x = r.range(0, w), y = r.range(0, h), len = r.range(30, 145);
+          const width = r.range(0.8, 5);
+          for (let oy = -h; oy <= h; oy += h) {
+            const grad = g.createLinearGradient(x, y + oy, x, y + oy + len);
+            grad.addColorStop(0, 'rgba(255,72,126,0)');
+            grad.addColorStop(0.65, 'rgba(255,105,24,.54)');
+            grad.addColorStop(0.9, 'rgba(255,239,131,.84)');
+            grad.addColorStop(1, 'rgba(255,223,76,0)');
+            g.fillStyle = grad;
+            g.fillRect(x, y + oy, width, len);
+          }
+        }
       } else if (style === 'hologram') {
         g.fillStyle = 'rgba(30,200,255,0.22)'; g.fillRect(0, 0, w, h);
         for (let y = 0; y < h; y += 8) { g.fillStyle = 'rgba(120,240,255,0.55)'; g.fillRect(0, y, w, 2); }
@@ -2773,7 +3355,7 @@ NK.world = (function () {
         }
       }
     }, { repeat: true }));
-    const look = { bubbles: [tex, -1.2, 0.95], steam: [tex, -0.7, 0.6], hologram: [tex, -0.5, 0.9], confetti: [tex, 0.9, 1] };
+    const look = { bubbles: [tex, -1.2, 0.95], steam: [tex, -0.7, 0.6], hologram: [tex, -0.5, 0.9], solar: [tex, 1, 0.78], confetti: [tex, 0.9, 1] };
     return look[style] || look.confetti;
   }
 
@@ -2867,7 +3449,8 @@ NK.world = (function () {
     });
     const tops = poly.map((p, k) => {
       const g = raw(W[k][0], W[k][2]);
-      return Math.abs(p[1]) < VERGE_OUT ? g + TUCK - 0.02 : g;
+      // Leave space for the raised rim strip just below the landing apron.
+      return Math.abs(p[1]) < VERGE_OUT ? g + TUCK - 0.10 : g;
     });
     const at = (k, y) => [W[k][0], y, W[k][2]];
     for (let k = 0; k < n; k++) {
@@ -2896,9 +3479,41 @@ NK.world = (function () {
     }
     // Bed: strips between the two walls at each station.
     const bed = sc.bed ? col(sc.bed) : shade(strata[strata.length - 1], 0.6);
+    const tar = cyn.g.scene === 'tarpit';
+    const floor = sc.textured || tar ? new Builder() : B;
     for (let i = 0; i + 1 < ls.length; i++) {
       const p = (pt) => { const w = cyn.world(pt[0], pt[1]); return [w[0], cyn.floorY, w[1]]; };
-      B.quad(p(front[i]), p(front[i + 1]), p(back[i]), p(back[i + 1]), bed, [0, 1, 0]);
+      floor.quad(p(front[i]), p(front[i + 1]), p(back[i]), p(back[i + 1]), bed, [0, 1, 0]);
+    }
+    if (tar) {
+      const geo = floor.geometry(), pos = geo.attributes.position;
+      const uv = new Float32Array(pos.count*2);
+      for(let i=0;i<pos.count;i++){
+        uv[2*i]=ctx.sideSign*pos.getX(i)/24;
+        uv[2*i+1]=pos.getZ(i)/24;
+      }
+      geo.setAttribute('uv',new THREE.BufferAttribute(uv,2));
+      const T=NK.art.tex;
+      const map=T.cached('valley-tar',()=>T.canvas(256,256,(g,w,h)=>{
+        const r=U.rng(8104);
+        g.fillStyle='#261d30'; g.fillRect(0,0,w,h);
+        for(let i=0;i<38;i++){
+          const x=r.range(0,w), y=r.range(0,h), a=r.range(0,TAU), radius=r.range(4,26);
+          for(let dx=-w;dx<=w;dx+=w)for(let dy=-h;dy<=h;dy+=h){
+            g.beginPath(); g.ellipse(x+dx,y+dy,radius,radius*.86,a,0,TAU);
+            g.fillStyle='#16131f8c'; g.fill();
+            g.beginPath(); g.ellipse(x+dx,y+dy,radius,radius*.86,a,.4,2.7);
+            g.lineWidth=1.7; g.strokeStyle='#66547796'; g.stroke();
+          }
+        }
+      },{repeat:true}));
+      const surface=new THREE.Mesh(geo,NK.art.mat.lambert(0xffffff,{map}));
+      surface.name='tarPool';
+      ctx.root.add(surface);
+    } else if (sc.textured) {
+      const floorGeo = floor.geometry();
+      ctx.owned.geos.push(floorGeo);
+      addGround(ctx, floorGeo, 'gapFloor');
     }
     const geo = B.geometry();
     ctx.owned.geos.push(geo);
@@ -2937,6 +3552,10 @@ NK.world = (function () {
    * ahead, a big feature further down the canyon.
    */
   const GAP_DRESS = {
+    outfield: [['outfield_fence', 0, 0, 'floor', 'karts'], ['foul_pole', 0, -18, 'floor'], ['foul_pole', 0, 18, 'floor']],
+    dugout: [['dugout', 2, 0, 'floor', 'karts'], ['dugout', 2, 21, 'floor', 'karts']],
+    pond: [['putt_lily', 4, 7, 'water'], ['putt_lily', -6, -3, 'water'], ['putt_lily', 1, -16, 'water']],
+    crater: [['lunar_crater', 0, 0, 'floor'], ['lunar_rover', 4, 14, 'floor'], ['lunar_crater', -6, -20, 'floor']],
     creek: [
       ['lily_pads', 0, -22, 'water'], ['lily_pads', -4, 27, 'water'], ['lily_pads', 5, -50, 'water'],
       ['duck_family', 3, 17, 'water', 'side'], ['stepping_stones', -1, 40, 'water', 'across'],
@@ -2986,7 +3605,7 @@ NK.world = (function () {
       ['angler_light', 6, 13, 'road-24', 'side'], ['angler_light', -14, -34, 'road-20', 'side']
     ],
     dinoriver: [
-      ['sauropod_wading', 10, 32, 'water', 'side'], ['sauropod_wading', -8, -48, 'water', 'side'],
+      ['sauropod_wading', 14, 33, 'water', 'side'], ['sauropod_wading', -6, -36, 'water', 'side'],
       ['canyon_falls', 'far', -30, 'water', 'karts', 22], ['river_rocks', 8, -10, 'water'], ['river_rocks', -14, 22, 'water'],
       ['river_ferns', 'near-4', -16, 'rim'], ['river_ferns', 'far+4', 17, 'rim'], ['river_ferns', 'far+4', -22, 'rim'],
       ['pterodactyl', 0, -22, 'road+8'], ['pterodactyl', 14, 36, 'road+14']
@@ -3018,6 +3637,7 @@ NK.world = (function () {
   };
 
   function dressGap(ctx, g, kit) {
+    if (g.scene === 'void' && ctx.track.cup === 'cosmic') return;
     const list = GAP_DRESS[g.scene];
     if (!list) return;
     const cyn = ctx.canyons.find((c) => c.g === g) || null;
@@ -3029,7 +3649,7 @@ NK.world = (function () {
     const group = new THREE.Group();
     list.forEach((e) => {
       const name = e[0];
-      let a, l = e[2] || 0;
+      let a, l = (e[2] || 0) * (ctx.theme.id === 'dino' ? ctx.sideSign : 1);
       if (cyn && (l < -cyn.ext[0] + 8 || l > cyn.ext[1] - 8)) return;
       if (e[1] === 'apex') {
         // The ring stands where the flight peaks, square to the road.
@@ -3076,6 +3696,23 @@ NK.world = (function () {
       else if (face === 'across') faceDir(obj, R[0], R[1]);
       else if (face === 'back') faceDir(obj, -R[0], -R[1]);
       else obj.rotation.y = hash01(l * 3.1 + a) * TAU;
+      if (name === 'pterodactyl') {
+        // Follow the tangent of an ellipse well above the highest possible
+        // flight. Each bird banks and flaps independently of the kart.
+        const flap = obj.userData.anim, sign = Math.sign(l);
+        const apex = Math.max(ctx.frame(g.takeoff).y + g.rampHeight, ctx.frame(g.land).y) + g.peak;
+        const span = Math.abs(l), depth = span * .57;
+        obj.scale.setScalar(2.05);
+        obj.userData.anim = (t,dt) => {
+          const theta = .46*t + (a ? 2.52 : .27);
+          const sn=Math.sin(theta), cs=Math.cos(theta), side=span*sign*cs, along=a+depth*sn;
+          obj.position.set(f.x+R[0]*side+F[0]*along,apex+(a ? 14 : 9)+1.6*sn,f.z+R[1]*side+F[1]*along);
+          faceDir(obj, F[0]*depth*cs-R[0]*span*sign*sn, F[1]*depth*cs-R[1]*span*sign*sn);
+          obj.rotation.z = sign*(.21+.11*cs*cs);
+          flap(t,dt);
+        };
+        obj.userData.anim(0,0);
+      }
       if (obj.userData.anim) { ctx.root.add(obj); kit.live.push(obj); }
       else group.add(obj);
     });
@@ -3185,15 +3822,18 @@ NK.world = (function () {
       // The feeding island floats well clear of the flight: its rocky tip
       // hangs about 25 m down, so it sits ~40 m above the karts' path.
       yTop = yF + 40; yBot = (ctx.liquid ? ctx.liquid.level : yF - 70) - 6; half = 17; aFace = 0;
-      const isle = kit.setProp('floating_island');
-      if (isle) {
+      const solar = fl.style === 'solar';
+      const isle = kit.setProp(solar ? 'nova_reactor' : 'floating_island');
+      if (isle && !solar) {
         // This island feeds the big curtain: drop any little fall of its own,
         // which would otherwise hang across the road beyond the gap.
         const water = [];
         isle.traverse((o) => { if (o.isMesh && o.material && o.material.map) water.push(o); });
         water.forEach((o) => { if (o.parent) o.parent.remove(o); });
         if (water.length) delete isle.userData.anim;
-        isle.scale.setScalar(1.25);
+      }
+      if (isle) {
+        isle.scale.setScalar(solar ? 1 : 1.25);
         const p = at(5, 0, yTop + 1.5);
         isle.position.set(p[0], p[1], p[2]);
         faceDir(isle, -F[0], -F[2]);
@@ -3256,7 +3896,7 @@ NK.world = (function () {
       for (let c = 0; c <= cols; c++) {
         const x = -half + 2 * half * c / cols, p = at(aFace + bulge, x, y);
         posA.push(p[0], p[1], p[2]);
-        uvA.push(x / 5, y / 7);
+        uvA.push(x / (fl.style === 'solar' ? 16 : 5), y / (fl.style === 'solar' ? 25 : 7));
       }
     }
     for (let r = 0; r < rowsN; r++) for (let c = 0; c < cols; c++) {
@@ -3328,6 +3968,13 @@ NK.world = (function () {
         depth[i] = 6 + 18 * Math.pow(Math.sin(Math.PI * u), 0.7) * (0.8 + 0.4 * hash01(run.i0 * 3 + 1)) + 3 * Math.sin(i * 0.37 + ph[3]);
       }
     });
+    // The final cross-section is also drawn. Give the end cap a real width
+    // and depth instead of pinching the cliff to a point in the paving.
+    for (const run of runs) {
+      const i = (run.i0+run.n)%N;
+      width[0][i] = width[1][i] = ROAD_HALF+1.2;
+      depth[i] = 7;
+    }
     // Smooth widths so edges never zigzag from node to node.
     width.forEach((wArr) => {
       const src = wArr.slice();
@@ -3371,7 +4018,7 @@ NK.world = (function () {
       let prev = null;
       for (let q = 0; q <= run.n; q++) {
         const i = (run.i0 + q) % N;
-        const ring = ringOf(i).map((p) => ({ w: P(i, p[0], 0), y: p[1], band: p[2], off: p[0] }));
+        const ring = ringOf(i).map((p) => ({ w: P(i, p[0], 0), y: Math.min(p[1],top(i,p[0])), band: p[2], off: p[0] }));
         ring.forEach((p) => { p.w[1] = p.y; });
         if (prev) {
           const pi = (run.i0 + q - 1) % N;
@@ -3421,6 +4068,7 @@ NK.world = (function () {
     });
     [[B, 'islandRock'], [Gr, 'islandGrass']].forEach(([bb, name]) => {
       if (bb.empty) return;
+      if (bb === Gr) { addGround(ctx, bb.geometry(), name); return; }
       const geo = bb.geometry(); owned.geos.push(geo);
       const m = new THREE.Mesh(geo, NK.art.mat.lambertV()); m.name = name; root.add(m);
     });

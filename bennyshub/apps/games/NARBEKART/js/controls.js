@@ -55,6 +55,7 @@ NK.controls = (function () {
       scanLane: 2,
       scanDir: 1,
       scanT: 0,
+      minLane: 0, maxLane: LANES - 1,
       stepTarget: -1,           // step-two: last lane asked for …
       stepUntil: 0,             // … and when that slide should have finished
       pauseHold: 0,
@@ -146,7 +147,7 @@ NK.controls = (function () {
 
   function stepLane(p, d) {
     const from = stepBase(p);
-    const to = U.clamp(Math.round(from) + d, 0, LANES - 1);
+    const to = U.clamp(Math.round(from) + d, p.minLane, p.maxLane);
     p.stepTarget = to;
     p.stepUntil = now() + (laneTime() * 1.25 + 0.25) * 1000;
     game('targetLane', p.idx, to);
@@ -210,13 +211,28 @@ NK.controls = (function () {
 
   /* ── Press-to-Step lane scanner ──────────────────────────────────────── */
 
+  // Keep the same five positions in the HUD, but never spend a switch
+  // interval on a lane that belongs to the opposite side of a fork.
+  function updateRange(p) {
+    const route = game('laneRange', p.idx);
+    const min = route ? route.minLane : 0, max = route ? route.maxLane : LANES - 1;
+    if (min === p.minLane && max === p.maxLane) return;
+    p.minLane = min; p.maxLane = max;
+    p.cueT = 0;
+    if (p.stepTarget >= 0) p.stepTarget = U.clamp(p.stepTarget, min, max);
+    if (p.scanLane < min || p.scanLane > max) {
+      p.scanLane = U.clamp(p.scanLane, min, max);
+      p.scanT = 0;
+    }
+  }
+
   function advanceScanner(p, dt) {
     const pace = SCAN_PACE[steerSpeed] || SCAN_PACE.normal;
     p.scanT += dt;
     while (p.scanT >= pace) {
       p.scanT -= pace;
       let n = p.scanLane + p.scanDir;
-      if (n < 0 || n > LANES - 1) { p.scanDir = -p.scanDir; n = p.scanLane + p.scanDir; }
+      if (n < p.minLane || n > p.maxLane) { p.scanDir = -p.scanDir; n = p.scanLane + p.scanDir; }
       p.scanLane = n;
       // A soft chime when the highlight reaches the guidance lane, so "press
       // on green" also works with eyes closed.
@@ -268,7 +284,8 @@ NK.controls = (function () {
     p.helpLevel = level;
     const live = !!(cue && cue.active) && level >= 1;
     p.cueDir = live ? (cue.dir < 0 ? -1 : cue.dir > 0 ? 1 : 0) : 0;
-    p.guideLane = live && isFinite(cue.targetLane) ? U.clamp(cue.targetLane | 0, 0, LANES - 1) : -1;
+    p.guideLane = live && isFinite(cue.targetLane) && cue.targetLane >= p.minLane && cue.targetLane <= p.maxLane ? cue.targetLane | 0 : -1;
+    if (p.guideLane < 0) p.cueDir = 0;
   }
 
   function computeMatch(p) {
@@ -291,9 +308,12 @@ NK.controls = (function () {
     o.match = p.match;
     o.scanLane = p.scheme === 'step-scan' ? p.scanLane : -1;
     o.targetLane = p.guideLane;
+    o.minLane = p.minLane; o.maxLane = p.maxLane;
     o.pauseHold = Math.round(p.pauseHold * 100) / 100;
     if (!force && o.scheme === l.scheme && o.armed === l.armed && o.match === l.match &&
-        o.scanLane === l.scanLane && o.targetLane === l.targetLane && o.pauseHold === l.pauseHold) return;
+        o.scanLane === l.scanLane && o.targetLane === l.targetLane && o.pauseHold === l.pauseHold &&
+        o.minLane === l.minLane && o.maxLane === l.maxLane) return;
+    l.minLane = o.minLane; l.maxLane = o.maxLane;
     l.scheme = o.scheme; l.armed = o.armed; l.match = o.match;
     l.scanLane = o.scanLane; l.targetLane = o.targetLane; l.pauseHold = o.pauseHold;
     const hud = window.NK && NK.hud;
@@ -396,6 +416,7 @@ NK.controls = (function () {
       p.held.Space = p.held.Enter = false;
       p.armed = -1;
       p.scanLane = 2; p.scanDir = 1; p.scanT = 0;
+      p.minLane = 0; p.maxLane = LANES - 1;
       p.stepTarget = -1; p.stepUntil = 0;
       p.guideLane = -1; p.cueDir = 0; p.cueT = 0; p.match = false;
       clearPauseHold(p);
@@ -445,6 +466,7 @@ NK.controls = (function () {
     for (let i = 0; i < players; i++) {
       const p = P[i];
       reconcile(p);
+      updateRange(p);
       if (p.scheme === 'step-scan') advanceScanner(p, dt);
       updatePauseHold(p);
       if (suspended) return;           // that hold just opened the pause menu

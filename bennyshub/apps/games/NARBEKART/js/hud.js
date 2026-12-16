@@ -73,6 +73,8 @@ NK.hud = (function () {
     final:  { ms: 2000, pri: 5 },
     finish: { ms: 2600, pri: 6 },
     lap:    { ms: 1500, pri: 3 },
+    course: { ms: 1500, pri: 3 },
+    feature:{ ms: 1050, pri: 0 },
     item:   { ms: 1150, pri: 2 },
     good:   { ms: 1050, pri: 2 },
     bad:    { ms: 1050, pri: 2 },
@@ -452,6 +454,7 @@ NK.hud = (function () {
     const store = pendingCtl[v] || (pendingCtl[v] = {});
     store.scheme = c.scheme; store.armed = c.armed; store.match = c.match;
     store.scanLane = c.scanLane; store.targetLane = c.targetLane; store.pauseHold = c.pauseHold;
+    store.minLane = c.minLane; store.maxLane = c.maxLane;
     const V = views[v];
     if (!V) return;
     V.ctlSeen = true;
@@ -461,6 +464,7 @@ NK.hud = (function () {
     k.match = !!c.match;
     k.scanLane = isFinite(c.scanLane) ? c.scanLane : -1;
     k.targetLane = isFinite(c.targetLane) ? c.targetLane : -1;
+    k.minLane = c.minLane ?? 0; k.maxLane = c.maxLane ?? LANES - 1;
     k.pauseHold = U.clamp(+c.pauseHold || 0, 0, 1);
     paintControl(V);
   }
@@ -494,6 +498,7 @@ NK.hud = (function () {
     set(V.lanes, 'match', scan && k.match);
     for (let i = 0; i < V.pips.length; i++) {
       const p = V.pips[i];
+      set(p, 'unavailable', i < k.minLane || i > k.maxLane);
       set(p, 'kart', i === V.data.lane);
       set(p, 'guide', i === k.targetLane);
       set(p, 'hot', scan && i === k.scanLane);
@@ -511,6 +516,7 @@ NK.hud = (function () {
     const k = POP[kind] ? kind : 'info';
     const spec = POP[k];
     const t = performance.now();
+    if (k === 'feature' && t < V.popUntil) return; // Never queue stale route labels.
     // A lap sign must not wipe the GO! it arrived with: queue the lesser one.
     if (t < V.popUntil && spec.pri < V.popPri) { V.popQueued = { text, kind: k }; return; }
     clearTimeout(V.popTimer);
@@ -541,7 +547,7 @@ NK.hud = (function () {
       V.el.appendChild(V.splash);
     }
     // Water, bubbles and steam wash the lens; a hologram or confetti curtain tints it.
-    V.splash.className = 'nkSplash' + (style === 'hologram' ? ' k-holo' : style === 'confetti' ? ' k-confetti' : '');
+    V.splash.className = 'nkSplash' + (style === 'hologram' ? ' k-holo' : style === 'confetti' ? ' k-confetti' : style === 'solar' ? ' k-solar' : '');
     void V.splash.offsetWidth;          // restart the fade
     V.splash.classList.add('on');
   }

@@ -1,51 +1,48 @@
 # NARBE Racer
 
-A local, switch-accessible racing game for Benny's Hub. Open it from the hub's Games library, or serve the **bennyshub** folder over HTTP and visit **apps/games/NARBEKART/index.html**. No game-specific build step, downloads, or internet connection are required.
+[Play NARBE Racer](https://narbehouse.github.io/bennyshub/apps/games/NARBEKART/) in your browser or choose it in the Games library in [Benny's Hub](https://narbehouse.github.io/bennyshub/). For offline play, download the Hub library and wait for **Ready offline**.
 
 ## Play
 
-- Menus: release Space to move focus; release Enter to choose. Auto Scan lets Enter alone choose. Mouse and touch also work.
-- Racing: the vehicle accelerates and follows the road automatically. Hold Space to move left and Enter to move right. An outlined gold ring beneath your vehicle identifies it.
-- With Auto Scan enabled, Enter steers in the direction shown on the side panel; releasing changes the armed direction. **Press to Step** in Settings provides steering without a sustained hold.
-- Two players: P1 uses Space; P2 uses Enter. Each view shows a coloured ring beneath its controlled vehicle. Side-by-side and top-and-bottom layouts are available.
-- Touchscreens: tap across your race view to choose a lane; dragging is optional. Swipe long menus to scroll. Two-player phone views stack in portrait and sit side by side in landscape, while preserving the saved desktop layout.
-- Drive through Power Boxes to collect items. Once revealed, each item fires automatically after a random 3–6 seconds; **USE IN** beside the item shows the countdown. Pausing freezes it. Glowing pads give a free boost.
-- Every track has a big full-width jump over its own landscape: a brook, a sea inlet, a chocolate river canyon, a red rock canyon, a glacier crevasse, a bog ravine, a lava moat, a gap in space, a jungle gorge, and the sky between floating islands. Every vehicle launches automatically, whatever its lane. Glide ramps open a glider; landing gives a trick boost. Drifts charge automatically too.
-- The Wonder Cup adds loop-de-loops (the camera rolls round with you), steeply banked berms, a waterfall to drive through and floating islands linked by castle bridges.
+- **Menus** open with nothing selected. Release Space to move to the next choice, hold Space to scan backwards and release Enter to choose. Locked entries are skipped. With **Auto Scan** on, Enter alone works. If scanning is parked, press Enter to resume.
+- **Steering** is the only driving control you need. Your vehicle accelerates and follows the road by itself. Hold Space to slide left or Enter to slide right. A ring beneath your vehicle identifies it.
+- **One switch** uses Auto Scan. Hold Enter to steer the way the side panel shows. Releasing arms the other direction. Choose **Press to Step** in Settings to steer without a sustained hold.
+- **Two players** share a split screen. Player 1 uses Space and Player 2 uses Enter. Each player chooses their own driver and vehicle. Their picks scan automatically and only their switch selects.
+- **Touch** anywhere across your race view to choose a lane. Swipe to scroll long menus. Two-player phone views stack in portrait and sit side by side in landscape. The saved desktop layout stays unchanged.
+- Drive through a **Power Box** to collect an item. Coins improve the odds of a stronger item, especially when you're behind, and are spent when you get it. Items fire automatically after 3–6 seconds. **USE IN** shows the countdown and pausing freezes it.
+- You can carry **10 coins**. When your counter says **MAX**, coins hop over your kart. Racers behind you can collect them right away.
+- Cross glowing pads or steer through gold-edged **boost rings** for speed. The kart drifts, jumps and performs tricks automatically. At a fork your lane picks your road. The scanner skips the dashed lanes on the other road until the routes rejoin. The kart follows the road through loops, corkscrews and half-pipes. Low gravity makes jumps longer.
 - Hold Enter to pause (either player's switch in two-player), press Escape, or use the Pause button. Settings are available from both title and pause.
 
 ## Direction Help
 
-Settings → **Direction Help** cycles **Visual → Off → On**. Visual is the default. Cues are compact, steady and explain their purpose: a clear lane around danger, an item box or a boost. Ordinary bends and coin chasing do not produce instructions. On adds occasional hazard calls; two-player games use tones without spoken directions. Off hides guidance. A single compact one-switch steering badge remains visible because it describes what your switch will do.
+Settings → **Direction Help** cycles **Visual → Off → On**. Visual is the default. Arrows point towards a clear lane, an item box or a reachable boost. On adds occasional hazard calls. Two-player games use tones without spoken directions. Off hides guidance. The one-switch badge stays visible so you know which way a press will steer.
 
-## Included
+## Choose a race
 
-Sixteen tracks across the Sunshine, Moonlight, Wonder and Dream cups, twelve racers, four vehicles, fifteen items, No-Fail and Open rules, Grand Prix, Single Race and Time Trial. Coins sit in trails that hop between lanes; the coins a player holds at a Power Box improve the item they get (more so the further behind they are) and are spent on it. Cup finishes save trophies and unlocks immediately; each cup opens the next. Fast Open trophies in the Sunshine and Moonlight cups unlock Mirror. Time trials save a best time and translucent replay ghost per track and class. Settings and previous choices persist locally.
+Choose the player count, rules, race type, speed, driver and vehicle. Then choose a cup or track. There are 12 drivers, four vehicles, 15 items and 24 tracks.
 
-## Development checks
+- **Grand Prix** awards points across four races. Named cups award trophies to the top three overall. Choose **Random** for four different tracks from your unlocked cups. This keeps points and standings, with no trophies or unlocks.
+- **Single Race** lets you choose an unlocked course or **Random Track**.
+- **Time Trial** is a solo race against your best run. Choose a specific track and look for your translucent ghost.
 
-From the project root:
+Each player can also choose **Random** on the vehicle screen, independently of the course choice. You can review a draw before starting. With speech enabled, the game reads the vehicle, track or four-race order aloud. **Hear Again** repeats the result. Restart keeps the same draw.
 
-~~~powershell
-powershell -NoProfile -File bennyshub/apps/games/NARBEKART/tools/run-tests.ps1
-powershell -NoProfile -File bennyshub/apps/games/NARBEKART/tools/run-tests.ps1 -Suite all
-~~~
+## Cups and progress
 
-The runner uses the hub's installed Electron, creates isolated test profiles and keeps test windows hidden. Logs, screenshots and results go into **tmp/nk-tests**. It redirects Electron output and tolerates a closed logging pipe, avoiding the EPIPE popups caused by detached GUI launches.
+| Cup | Tracks in race order |
+|---|---|
+| ☀️ Sunshine | Meadow Circuit · Sandy Shores · Candy Canyon · Dusty Dunes |
+| 🌙 Moonlight | Frosty Peaks · Spooky Woods · Lava Castle · Starlight Road |
+| 🎢 Wonder | Jungle Falls · Floating Isles · Coral Reef · Dino Valley |
+| 💫 Dream | Toy Room · Funfair · Neon City · Clockwork Factory |
+| 🏆 Champions | Gridiron Stadium · Home Run Park · Skate Park · Mini Golf Mayhem |
+| 🚀 Cosmic | Moon Base · Asteroid Field · Saturn's Rings · Supernova Finale |
 
-The automated checks exercise track geometry, every item, physics, complete three-lap races, cup progression, persistence, switch input, pause safety, per-player rings, phone and tablet menu layouts, and touch scrolling. The mobile menu scenario checks portrait and landscape phones, readable touch targets, automatic switch-focus scrolling, and accidental activation during swipes. Mobile checks use Chromium viewport and touch-event simulations; physical iOS and Android devices have not been tested. These do not replace a start-to-finish playtest with the intended player's switch setup or a performance check on the target Surface/tablet.
+In **Dino Valley**, watch for a grazing stegosaurus across the tar pit and a pair of long-necks at the river jump. The big dinosaurs turn to watch you race by. They're safely off the road.
 
-### Node-only checks (no browser, no GPU)
+Sunshine starts open. In **No-Fail**, guardrails protect the whole road and finishing a named cup opens the next one. In **Open**, finish in the top three overall. The two modes keep separate unlocks and Random uses only the cups open in your current mode. Trophies in Sunshine and Moonlight at Fast in Open unlock **Mirror**.
 
-These run the shipping game code in plain Node and are safe on any machine:
+The game saves trophies, unlocks, settings and picks locally. **Choose the Rules** shows the furthest cup you have unlocked in each mode. Reopening the game restores missing unlocks from saved trophies and No-Fail completion marks. You can start the next cup directly from the podium.
 
-~~~powershell
-node bennyshub/apps/games/NARBEKART/tools/validate_tracks.js      # every layout rule, mirrored too
-node bennyshub/apps/games/NARBEKART/tools/jump_layout_test.cjs    # jumps, landscape gaps, loops, falls, islands, berms
-node bennyshub/apps/games/NARBEKART/tools/setpiece_test.cjs       # full races on the real worlds: gaps, loops, camera
-node bennyshub/apps/games/NARBEKART/tools/race_test.cjs
-node bennyshub/apps/games/NARBEKART/tools/items_ai_test.cjs
-node bennyshub/apps/games/NARBEKART/tools/audio_check.js
-~~~
-
-**tools/node_render.cjs** draws the real scene on the CPU and writes PNGs: `node tools/node_render.cjs track jungle --at 0.2` renders a chase view at a lap fraction; `node tools/node_render.cjs props temple_big,sky_whale` renders a prop sheet. It approximates lighting per triangle and skips shader effects, so treat it as a layout and composition check, not a pixel-exact preview.
+The first load clears old Time Trial times and ghosts for the 16 redesigned tracks. New records stay saved per track and speed class.

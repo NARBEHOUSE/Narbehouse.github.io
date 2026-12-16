@@ -57,7 +57,12 @@ NK.items = (function () {
 
   function invincible(r) { return r.starT > 0 || r.megaT > 0 || r.jetT > 0; }
   function list(R) { return R.itemObjects || (R.itemObjects = []); }
-  function separation(R, a, b) { return Math.hypot(U.loopDelta(a.s, b.s, R.L), a.x - b.x); }
+  function separateRoads(R, a, b) {
+    if (!R.world.routeAt) return false;
+    const ra = R.world.routeAt(a.s, a.x), rb = R.world.routeAt(b.s, b.x);
+    return ra && rb && ra !== rb;
+  }
+  function separation(R, a, b) { return separateRoads(R, a, b) ? Infinity : Math.hypot(U.loopDelta(a.s, b.s, R.L), a.x - b.x); }
   function burst(R, s, x, color, count) {
     if (!R.fx || !R.fx.burst) return;
     const p = R.world.pointAt(s, x, new THREE.Vector3()); p.y += 1;
@@ -175,16 +180,23 @@ NK.items = (function () {
     if (o.type === 'bee') height += 0.65 + Math.sin(o.age * 12) * 0.12;
     if (o.type === 'zapper') height += 5 + Math.sin(o.age * 6) * 0.3;
     if (o.type === 'bomb' && o.age < 0.55) height += 4.5 * Math.sin(Math.PI * o.age / 0.55);
-    // Round a loop, items ride the loop's surface like the karts do.
-    const lp = R.world.loopPose ? R.world.loopPose(o.progress, o.x) : null;
-    if (lp) {
-      mesh.position.copy(lp.pos).addScaledVector(lp.up, height);
-      mesh.quaternion.copy(lp.quat);
+    // Fit placed items and their shadows to the drawn pavement. Keep the
+    // thrown bomb on its original flight arc until it touches down.
+    const onRoad = o.type === 'peel' || o.type === 'ball' || o.type === 'horn' ||
+      (o.type === 'bomb' && o.age >= 0.55);
+    if (onRoad && R.world.roadPose) {
+      R.world.roadPose(o.s, o.x, mesh, height);
     } else {
-      R.world.pointAt(o.s, o.x, mesh.position);
-      const frame = R.world.frameAt(o.s);
-      mesh.rotation.set(0, frame.yaw === undefined ? -frame.heading : frame.yaw, -(frame.bank || 0));
-      mesh.position.y += height;
+      const lp = R.world.loopPose ? R.world.loopPose(o.progress, o.x) : null;
+      if (lp) {
+        mesh.position.copy(lp.pos).addScaledVector(lp.up, height);
+        mesh.quaternion.copy(lp.quat);
+      } else {
+        R.world.pointAt(o.s, o.x, mesh.position);
+        const frame = R.world.frameAt(o.s);
+        mesh.rotation.set(0, frame.yaw === undefined ? -frame.heading : frame.yaw, -(frame.bank || 0));
+        mesh.position.y += height;
+      }
     }
     const d = mesh.userData;
     if (o.type === 'ball' && d.roll) d.roll.rotation.x -= o.v * dt / (d.radius || 0.8);
@@ -197,6 +209,7 @@ NK.items = (function () {
   // Relative swept tests prevent a fast projectile from skipping a kart at
   // low frame rates. Wrapped distance also handles the start/finish seam.
   function overlaps(R, o, r, oldS, oldX, moved, dt) {
+    if (separateRoads(R, o, r)) return false;
     const rMoved = Math.max(0, r.v || 0) * dt;
     const start = U.loopDelta(oldS, U.mod(r.s - rMoved, R.L), R.L);
     const finish = start + rMoved - moved;
@@ -221,7 +234,9 @@ NK.items = (function () {
         else if (o.type === 'bee') o.v = Math.max(o.v, target.v + 15);
         const rate = o.type === 'zapper' ? 15 : 6;
         o.x += U.clamp(target.x - o.x, -rate * dt, rate * dt);
-        if (o.type === 'zapper' && nearby < Math.max(4, o.v * dt) && Math.abs(o.x - target.x) < 3) {
+        const route = R.world.routeAt && R.world.routeAt(oldS, oldX);
+        if (route) o.x = U.clamp(o.x, route.minX, route.maxX);
+        if (o.type === 'zapper' && nearby < Math.max(4, o.v * dt) && Math.abs(o.x - target.x) < 3 && !separateRoads(R, o, target)) {
           o.s = target.s; o.x = target.x; blast(R, o, 6, 'zapper');
         }
       }

@@ -594,10 +594,47 @@ NK.propsWonder = (function () {
   /** A friendly eye: white, pupil and glint, looking along dz (+1 or -1 in Z). */
   function eye(k, x, y, z, s, dz, o) {
     o = o || {};
-    k.add(ico(1, 1), o.white || WHITE, { s: [s * 0.78, s, s * 0.42], p: [x, y, z] }, o.parent);
+    k.add(ico(1, 1), o.white || WHITE, { s: [s * 0.78, s, s * 0.42], p: [x, y, z], noInk: o.noInk }, o.parent);
     const lx = (o.look || 0) * s * 0.22;
     k.add(ico(1, 1), o.pupil || INK, { s: [s * 0.46, s * 0.56, s * 0.3], p: [x + lx, y - s * 0.1, z + dz * s * 0.22], noInk: true }, o.parent);
     k.add(ico(1, 0), WHITE, { s: [s * 0.15, s * 0.15, s * 0.1], p: [x + lx + s * 0.13, y + s * 0.08, z + dz * s * 0.47], noInk: true }, o.parent);
+  }
+
+  // Design faces in the XY plane, then project each feature onto its
+  // round shell. Depth is measured outwards along the local surface normal.
+  function curveFace(node, cy, cz, radius, build) {
+    const first = node.children.length;
+    build();
+    for (let i = first; i < node.children.length; i++) {
+      const geo = node.children[i].geometry, p = geo.attributes.position;
+      for (let j = 0; j < p.count; j++) {
+        const x = p.getX(j), y = p.getY(j), factor = 1 + p.getZ(j) / radius;
+        const z = Math.sqrt(Math.max(0, radius * radius - x * x - y * y));
+        p.setXYZ(j, x * factor, cy + y * factor, cz + z * factor);
+      }
+      geo.computeVertexNormals();
+    }
+  }
+
+  function stormFace(k, node, thunder) {
+    const grey = 0x292944;
+    curveFace(node, thunder ? 0 : 1, thunder ? 0 : 0.38, thunder ? 0.9 : 0.86, () => {
+      for (const s of [-1, 1]) {
+        k.add(ico(1, 1), thunder ? 0xffef8b : WHITE, { s: [0.205, 0.228, 0.07], p: [s * 0.27, 0.112, 0.013] }, node);
+        k.add(ico(1, 1), INK, { s: [0.102, 0.135, 0.043], p: [s * 0.227, 0.074, 0.079], noInk: true }, node);
+        k.add(ico(1, 0), WHITE, { s: [0.036, 0.043, 0.022], p: [s * 0.227 + 0.034, 0.116, 0.121], noInk: true }, node);
+        k.add(new THREE.BoxGeometry(0.32, 0.078, 0.055), grey,
+          { r: [0, 0, s * 0.37], p: [s * 0.278, 0.337, 0.07], noInk: true }, node);
+        if (!thunder) k.add(ico(1, 1), 0xff9fb8, { s: [0.115, 0.068, 0.032], p: [s * 0.49, -0.19, 0.012], noInk: true }, node);
+      }
+      if (thunder) {
+        k.add(new THREE.CircleGeometry(0.23, 12, Math.PI, Math.PI), INK,
+          { s: [1, 0.7, 1], p: [0, -0.171, 0.052], noInk: true }, node);
+        k.add(ico(1, 0), 0xff7e86, { s: [0.113, 0.047, 0.027], p: [0, -0.281, 0.065], noInk: true }, node);
+      } else {
+        k.add(arcGeo(0.195, 0.036, 2.2, true), grey, { p: [0, -0.395, 0.032], noInk: true }, node);
+      }
+    });
   }
 
   /** A lumpy leaf/cloud ball, flattened by `sq`, lighter on top. */
@@ -1172,19 +1209,23 @@ NK.propsWonder = (function () {
       k.add(ico(1, 1), INK, { s: [0.18, 0.21, 0.08], p: [s * 0.52, 1.32, fz + 0.08], noInk: true });
       k.add(ico(1, 0), WHITE, { s: [0.07, 0.07, 0.04], p: [s * 0.52 + 0.08, 1.4, fz + 0.15], noInk: true });
       k.add(arcGeo(0.34, 0.075, 2.0, true), deep, { p: [s * 0.56, 1.58, fz + 0.02] });
-      k.add(ico(1, 1), 0xf0565a, { s: [0.2, 0.13, 0.06], p: [s * 0.98, 0.98, fz - 0.03], noInk: true });
+      k.add(ico(1, 0), 0xf0565a, { s: [0.2, 0.13, 0.06], p: [s * 0.98, 0.98, fz - 0.03], noInk: true });
     });
     k.add(new THREE.ConeGeometry(0.24, 0.5, 3), shade(wood, -0.1), { s: [1.2, 1, 0.6], p: [0, 1.08, fz + 0.03] });
     // A wide toothy grin with a little tongue.
     k.add(roundBox(1.36, 0.48, 0.2, 0.4, 8, 6), deep, { p: [0, 0.7, fz - 0.02] });
     for (let i = 0; i < 4; i++) k.add(new THREE.BoxGeometry(0.22, 0.13, 0.1), 0xfff4dc, { p: [(i - 1.5) * 0.27, 0.86, fz + 0.07], noInk: true });
     k.add(ico(1, 1), 0xff6f7d, { s: [0.26, 0.11, 0.08], p: [0.12, 0.57, fz + 0.06], noInk: true });
-    // A crest of upright leaves at the back of the head, a yellow flower in front.
+    // A fanned headdress with a flower visible above the forehead.
     for (let i = 0; i < 5; i++) {
-      const a = (i - 2) * 0.38;
-      k.add(new THREE.OctahedronGeometry(1, 0), i % 2 ? 0x3fae4a : 0x2c9a40, { s: [0.2, 0.42, 0.07], r: [-0.15, 0, a], p: [Math.sin(a) * 0.5, 2.18 + Math.cos(a) * 0.16, -0.45] });
+      const a = (i - 2) * 0.47;
+      k.add(new THREE.OctahedronGeometry(1, 0), i % 2 ? 0x62c846 : 0x20984c,
+        { s: [0.225, 0.48, 0.09], r: [-0.14, 0, -a], p: [Math.sin(a) * 0.87, 1.97 + Math.cos(a) * 0.35, 0.16] });
+      const b = i * TAU / 5;
+      k.add(ico(1, 0), 0xff5361, { s: [0.116, 0.17, 0.06], r: [0, 0, -b],
+        p: [0.65 + Math.sin(b) * 0.16, 2.08 + Math.cos(b) * 0.16, 0.87], noInk: true });
     }
-    k.add(ico(0.18, 0), 0xffd23f, { p: [0.55, 2.1, 0.55] });
+    k.add(ico(0.13, 0), 0xffdf42, { p: [0.65, 2.08, 0.96], noInk: true });
     const out = sizeHazard(k, [2.8, 2.45, 2.6]);
     shadow(out, 3.4, 3.0);
     return out;
@@ -1195,20 +1236,29 @@ NK.propsWonder = (function () {
     const k = new Kit(r, true), R = 1.0, seed = r.next() * 99;
     const node = new THREE.Group();
     node.position.y = R;
-    const husk = [0x8a5a33, 0x6e4526, 0xa06a3c];
-    k.add(lump(ico(R * 0.985, 2), 0.025, seed), (cx, cy, cz) => husk[(hash3(Math.round(cx * 4), Math.round(cy * 4), Math.round(cz * 4), seed) > 0.3) ? 2 : (hash3(cx, cy, cz, seed) > 0.2 ? 1 : 0)], { jit: 0.06 }, node);
-    // The three dark "eyes" of a coconut sit on the back; the real face is in front.
+    // Longitudinal fibres wrap the husk and meet at the three pores on the back.
+    const husk = [0x996238, 0x83512e, 0x9e6637, 0xaf7440, 0x945633];
+    const shell = new THREE.SphereGeometry(R * 0.985, 20, 8).rotateX(HALF_PI);
+    k.add(lump(shell, 0.014, seed), (x, y, z) => {
+      const band = Math.floor((Math.atan2(y, x) / TAU + 1) * 20);
+      return z > 0.65 ? husk[0] : husk[band % husk.length];
+    }, { jit: 0.035 }, node);
     for (let i = 0; i < 3; i++) {
       const a = i / 3 * TAU;
       k.add(ico(0.1, 0), 0x3b2412, { s: [1, 1, 0.4], p: [Math.cos(a) * 0.18, Math.sin(a) * 0.18, -0.97], noInk: true }, node);
     }
-    [-1, 1].forEach((s) => {
-      eye(k, s * 0.34, 0.22, 0.86, 0.3, 1, { parent: node, look: 0.7 });
-      k.add(new THREE.BoxGeometry(0.34, 0.08, 0.1), 0x3b2412, { r: [0, 0, s * (s > 0 ? 0.35 : -0.1)], p: [s * 0.36, 0.56, 0.84] }, node);
-      k.add(ico(1, 1), 0xff8f8f, { s: [0.14, 0.08, 0.05], p: [s * 0.55, -0.1, 0.83], noInk: true }, node);
+    curveFace(node, 0, 0, R * 0.985, () => {
+      for (const s of [-1, 1]) {
+        k.add(ico(1, 1), INK, { s: [0.251, 0.293, 0.061], p: [s * 0.321, 0.153, 0.005], noInk: true }, node);
+        eye(k, s * 0.321, 0.153, 0.035, 0.258, 1, { parent: node, noInk: true, look: -s * 0.38 });
+        k.add(new THREE.BoxGeometry(0.296, 0.082, 0.05), 0x3b2412,
+          { r: [0, 0, s > 0 ? 0.31 : -0.12], p: [s * 0.341, s > 0 ? 0.51 : 0.475, 0.035], noInk: true }, node);
+        k.add(ico(1, 1), 0xff8f8f, { s: [0.14, 0.068, 0.032], p: [s * 0.526, -0.18, 0.018], noInk: true }, node);
+      }
+      k.add(new THREE.CircleGeometry(0.296, 14, Math.PI, Math.PI), 0x381c20,
+        { s: [1, 0.74, 1], r: [0, 0, 0.1], p: [0, -0.217, 0.054], noInk: true }, node);
+      k.add(ico(1, 1), 0xff647f, { s: [0.128, 0.118, 0.043], p: [0.07, -0.401, 0.066], noInk: true }, node);
     });
-    k.add(arcGeo(0.3, 0.06, 2.2), 0x3b2412, { p: [0.05, -0.18, 0.95] }, node);
-    k.add(ico(1, 1), 0xff5f7a, { s: [0.13, 0.15, 0.07], p: [0.12, -0.42, 0.9] }, node);
     centreBall(node, R);
     A.ink(node, 0.055);
     const roll = keep(node);
@@ -1514,6 +1564,130 @@ NK.propsWonder = (function () {
     return seed;
   }
 
+  // The start buildings face -Z and project different distances behind
+  // their origins. These half-extents include a lip around the roof or sign.
+  // The grass surface meets the feet of the building exactly at y = 0.
+  const SKY_DECKS = {
+    grandstand:   { x: 11.5, z: 5.68, centre: 2.68, depth: 7.3 },
+    pit_building: { x: 14.3, z: 5.8, centre: 4.5, depth: 7.7 },
+    billboard:    { x: 5.75, z: 1.46, centre: 0.3, depth: 4.6 }
+  };
+
+  A.skyDeck = function skyDeck(kind) {
+    const { x, z, centre, depth } = SKY_DECKS[kind];
+    const small = kind === 'billboard', sc = small ? 0.62 : 1;
+    const r = U.rng(U.hash('skyDeck/' + kind)), k = new Kit(r);
+    const rim = [], bevel = sc * 0.84;
+    const nx = small ? 5 : 10, nz = small ? 1 : 4;
+    for (const s of [-1, 1]) {
+      for (let i = 0; i <= nx; i++) rim.push([s * (x - bevel) * (1 - 2 * i / nx), s * z]);
+      for (let i = 0; i <= nz; i++) rim.push([-s * x, s * (z - bevel) * (1 - 2 * i / nz)]);
+    }
+    // A flat cap with a rolling fringe of turf, ochre soil and lavender
+    // bedrock. Vary the seams below the cap without distorting the footprint.
+    const rows = [
+      [0, 0.985, 0.966, 0, GRASS[0]],
+      [0.19, 1, 1, 0.03, 0xb8ef70],
+      [0.69, 0.993, 0.99, 0.18, 0x67c849],
+      [0.91, 0.957, 0.94, 0.15, 0x378861],
+      [1.55, 0.93, 0.92, 0.25, 0xe7ab67],
+      [2.23, 0.87, 0.83, 0.32, EARTH[1]],
+      [3.35, 0.70, 0.64, 0.55, 0x9184ac],
+      [4.8, 0.4, 0.35, 0.58, 0x685e89]
+    ];
+    const pos = [0, 0, centre], index = [], n = rim.length;
+    for (let i = 0; i < rows.length; i++) {
+      const [drop, sx, sz, wobble] = rows[i];
+      rim.forEach(([u, v], j) => {
+        const factor = i < 3 ? 1 : r.range(0.968, 1.026);
+        pos.push(u * sx * factor, -(drop + r.range(-wobble, wobble)) * sc, centre + v * sz * factor);
+        const a = 1 + i * n + j, b = 1 + i * n + (j + 1) % n;
+        if (!i) index.push(0, b, a);
+        else index.push(a - n, b - n, a, b - n, b, a);
+      });
+    }
+    const bottom = pos.length / 3;
+    pos.push(x * 0.08, -depth, centre);
+    for (let i = 0; i < n; i++) index.push(bottom, bottom - n + i, bottom - n + (i + 1) % n);
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    g.setIndex(index);
+    k.add(g, (u, y, v, face) => {
+      const row = Math.floor((face + n) / (2 * n));
+      return row < rows.length ? rows[row][4] : 0x514976;
+    }, { jit: 0.065 });
+
+    // Interlocking rock spurs extend the island down into the clouds.
+    const spurs = small ? 3 : 7;
+    for (const s of [-1, 1]) for (let i = 0; i < spurs; i++) {
+      const u = (2 * i + 1) / spurs - 1;
+      const low = depth * (0.87 - 0.28 * Math.abs(u) + r.range(-0.12, 0.09));
+      const high = 1.18 * sc, radius = x / spurs * 1.16;
+      const rock = new THREE.CylinderGeometry(radius, 0, low - high, 5, 2);
+      const p = rock.attributes.position, drift = r.range(-0.32, 0.32);
+      for (let j = 0; j < p.count; j++) {
+        const t = (low - high) / 2 - p.getY(j);
+        const h = t / (low - high), swell = 1 + 0.55 * h;
+        p.setXYZ(j, x * u * (0.86 - 0.055 * h) + p.getX(j) * swell + drift * h, -high - t,
+          centre + s * z * (0.68 - h * 0.18) + p.getZ(j) * swell * (small ? 0.17 : 0.62));
+      }
+      k.add(rock, (u, y) => y > -2.15 * sc ? EARTH[1] : y > -3.4 * sc ? 0xa18cab : 0x756d9d, { jit: 0.095 });
+    }
+
+    // Faceted pendants are embedded at the wide end. Each crystal has a
+    // pale reflective edge and a coloured point, all in the same material.
+    const gem = (u, v, size, tint, tilt) => {
+      const geo = new THREE.OctahedronGeometry(1, 0);
+      k.add(geo, (a, y, b, face) => face % 4 === 0 ? 0xeeffff : face % 3 ? tint : shade(tint, -0.13),
+        { s: [0.53 * size, 1.48 * size, 0.53 * size], r: [0, 0.4, tilt],
+          p: [u, -1.67 * sc - size * 0.8, centre + v] });
+    };
+    const cluster = (u, v, dx, dz, scale) => {
+      gem(u, v, scale * 1.32, 0x69deff, 0.03);
+      gem(u - dx * 0.72 * scale, v - dz * 0.72 * scale, scale * 0.81, 0xd7a1ff, -0.21 * dx);
+      gem(u + dx * 0.7 * scale, v + dz * 0.7 * scale, scale * 0.65, 0x93ffda, 0.17 * dx);
+    };
+    // Flowering creepers spill over the turf between the crystal clusters.
+    const ivy = (u, v, side, tint) => {
+      const at = (dx, y, out) => [u + (side ? side * out : dx) * sc, y * sc,
+        centre + v + (side ? dx : -out * (small ? 0.38 : 1)) * sc];
+      const yaw = -side * HALF_PI;
+      for (let i = 0; i < 5; i++) {
+        const sign = i % 2 ? -1 : 1;
+        k.add(new THREE.OctahedronGeometry(1, 0), i % 2 ? 0x359352 : 0x99da44,
+          { s: [0.24 * sc, 0.45 * sc, 0.1 * sc], p: at(sign * 0.18, -0.51 - 0.29 * i, 0),
+            r: [0, yaw, sign * 0.72], order: 'YXZ' });
+      }
+      for (let i = 0; i < 5; i++) {
+        const a = i * TAU / 5;
+        k.add(new THREE.OctahedronGeometry(1, 0), tint, { s: [0.17 * sc, 0.23 * sc, 0.08 * sc],
+          p: at(Math.sin(a) * 0.22, -0.82 + Math.cos(a) * 0.22, 0.105), r: [0, yaw, -a], order: 'YXZ' });
+      }
+      k.add(ico(0.15 * sc, 0), 0xffdf47, { p: at(0, -0.82, 0.18), s: small ? [1, 1, 0.4] : 1 });
+    };
+    cluster(0, -z * (small ? 0.64 : 0.86), 1, 0, sc * 1.22);
+    for (const s of [-1, 1]) {
+      ivy(s * x * 0.4, -z + (small ? 0.125 : 0.33) * sc, 0, s > 0 ? 0xff89bb : WHITE);
+      if (!small) {
+        ivy(s * (x - 0.35), -z * 0.47, s, WHITE);
+        cluster(s * x * 0.88, z * 0.12, 0, 1, 1.05);
+        cluster(s * x * 0.69, -z * 0.85, 1, 0, 0.82);
+      }
+      // A billowing cloud catches each shoulder. Smaller puffs round the
+      // corner so a driver approaching from either side sees the silhouette.
+      for (const [dx, dy, dz, size] of [[0, 0, 0, 1.35], [1.25, 0.4, 0.64, 1.07],
+        [-1.46, -0.24, -0.5, 0.86], [1.65, -0.42, 1.95, 0.79]]) {
+        const R = size * sc;
+        k.add(size > 1 ? new THREE.SphereGeometry(1, 8, 5) : ico(1, 0), (a, y) => y > (-3.12 + dy) * sc ? CLOUD[0] : 0xb8d8fd,
+          { p: [s * (x - (2.95 - dx) * sc), (-3.12 + dy) * sc, centre - z + (1.4 + dz) * sc],
+            s: [R * 1.25, R * 0.77, R] });
+      }
+    }
+    const out = finishTop(k);
+    out.name = 'skyDeck';
+    return out;
+  };
+
   /** A tiny white cottage with a pastel roof, built round its own node. */
   function cottage(k, x, z, yaw, sc) {
     const node = new THREE.Group();
@@ -1693,55 +1867,91 @@ NK.propsWonder = (function () {
 
   /* ── Isles landmarks ────────────────────────────────────────────────── */
 
-  prop('sky_whale', (r) => {
-    const k = new Kit(r), L = 34, Rm = 6.6;
-    const back = pick([0x6f8fe8, 0x7a86e6, 0x6b9be0], r, 0.03), belly = 0xf6efe0, stripe = 0xf3d6d2;
-    // Body profile along the length (t = 0 at the snout, -Z).
-    const rad = (t) => (t < 0.32 ? Rm * Math.pow(Math.sin(HALF_PI * t / 0.32), 0.5) : Rm * (1 - 0.82 * Math.pow((t - 0.32) / 0.68, 1.5)));
-    const z0 = -20, prof = [], tEnd = 0.9, SY = 0.9;
-    // Lathe about +Y with y = z, then turned so +Y becomes +Z: the snout (t = 0) is at z0.
-    for (let i = 0; i <= 18; i++) { const t = i / 18 * tEnd; prof.push(new THREE.Vector2(i === 0 ? 0.001 : rad(t), z0 + t * L)); }
-    prof.push(new THREE.Vector2(0.001, z0 + tEnd * L));
-    const body = new THREE.LatheGeometry(prof, 24).rotateX(HALF_PI);
-    body.scale(1, SY, 1);
-    // Where on the surface is the point at length fraction t, angle a round the axis?
-    const surf = (t, a, out) => { const rr = rad(t) * (out || 1); return [Math.cos(a) * rr, Math.sin(a) * rr * SY, z0 + t * L]; };
-    k.add(body, (cx, cy, cz) => {
-      const t = U.clamp((cz - z0) / L, 0, 1), rr = rad(t) * SY;
-      if (cy < -0.3 * rr) return (cz < z0 + L * 0.4 && Math.floor(cx / 0.9) % 2) ? stripe : belly;
-      return back;
-    }, { jit: 0.03 });
-    // Spots along the back, lying flat on the skin.
-    for (let i = 0; i < 7; i++) {
-      const t = 0.3 + i * 0.075, a = HALF_PI + (i % 2 ? 0.55 : -0.55) + r.range(-0.15, 0.15);
-      k.add(ico(1, 1), shade(back, 0.12), { s: [1.1, 0.25, 1.4], r: [0, 0, a - HALF_PI], p: surf(t, a, 0.985) });
-    }
-    // Smile wrapping round under the snout, eyes with glints, rosy cheeks.
-    const sm = [];
-    for (let i = 0; i <= 14; i++) {
-      const u = i / 14 * 2 - 1, au = Math.abs(u), t = 0.03 + au * 0.17;
-      const a = -HALF_PI + Math.pow(au, 0.8) * (HALF_PI - 0.4) + Math.pow(au, 4) * 0.28;
-      const p = surf(t, u < 0 ? Math.PI - a : a, 1.01);
-      sm.push(p);
-    }
-    k.add(tubeGeo(sm, 0.32, 40, 5), 0x2d3561, {});
-    [-1, 1].forEach((s) => {
-      const t = 0.26, a = 0.2, e = surf(t, s > 0 ? a : Math.PI - a, 0.99);
-      k.add(ico(1, 1), WHITE, { s: [0.6, 1.25, 1.15], p: e });
-      k.add(ico(1, 1), INK, { s: [0.4, 0.8, 0.72], p: [e[0] + s * 0.42, e[1] - 0.12, e[2] - 0.15] });
-      k.add(ico(1, 0), WHITE, { s: [0.15, 0.26, 0.26], p: [e[0] + s * 0.78, e[1] + 0.25, e[2] - 0.35] });
-      k.add(ico(1, 1), 0xff9fb8, { s: [0.3, 0.7, 1.15], p: surf(0.3, s > 0 ? -0.3 : Math.PI + 0.3, 0.99) });
+  // A flipper or fluke swept out from the joint. Each station describes the
+  // span, lift, sweep, half-chord and thickness of a rounded cross section.
+  function whaleFin(k, joint, side, stations, blue) {
+    const n = 8, pos = [], idx = [];
+    stations.forEach(([x, y, z, chord, thickness], i) => {
+      for (let j = 0; j < n; j++) {
+        const a = TAU * j / n;
+        pos.push(side * x, y + thickness * Math.sin(a), z + chord * Math.cos(a));
+        if (!i) continue;
+        const a0 = (i - 1) * n + j, b = (i - 1) * n + (j + 1) % n;
+        idx.push(a0, a0 + n, b, b, a0 + n, b + n);
+      }
     });
-    // A little spout of water from the blowhole.
+    const tip = pos.length / 3 - n;
+    for (let i = 1; i < n - 1; i++) idx.push(0, i, i + 1, tip, tip + i + 1, tip + i);
+    if (side < 0) idx.reverse();
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    g.setIndex(idx);
+    const edge = stations[stations.length - 2][0];
+    k.add(g, (x, y, z, face) => {
+      if (Math.abs(x) > edge) return 0xa9eaff;
+      const j = side < 0 ? idx.length / 3 - 1 - face : face;
+      return j % (n * 2) < n ? blue : 0xc9e5fa;
+    }, { jit: 0.025 }, joint);
+  }
+
+  prop('sky_whale', (r) => {
+    const k = new Kit(r), L = 34, Rm = 6.6, SY = 0.9, z0 = -20;
+    const back = pick([0x6f8fe8, 0x7a86e6, 0x6b9be0], r, 0.03), belly = 0xfff6e8;
+    // Pack more rings around the blunt snout. The smile uses the inverse of
+    // this profile to stay flush with the face even from the road below.
+    const rad = t => t < 0.32
+      ? Rm * Math.pow(1 - (1 - t / 0.32) ** 2, 0.4)
+      : Rm * (1 - 0.82 * Math.pow((t - 0.32) / 0.68, 1.5));
+    const surf = (t, a) => [Math.cos(a) * rad(t), Math.sin(a) * rad(t) * SY, z0 + t * L];
+    const prof = [0, 0.005, 0.015, 0.03, 0.055, 0.09, 0.13, 0.18, 0.24, 0.32,
+      0.4, 0.47, 0.54, 0.61, 0.68, 0.74, 0.8, 0.85, 0.9].map(t => new THREE.Vector2(rad(t) || 0.001, z0 + t * L));
+    prof.push(new THREE.Vector2(0.001, z0 + 0.9 * L));
+    const body = new THREE.LatheGeometry(prof, 24).rotateX(HALF_PI).scale(1, SY, 1);
+    k.add(body, (x, y, z) => {
+      const t = (z - z0) / L;
+      // Start the pale throat just behind the smile and stay on mesh seams.
+      const edge = t < 0.03 ? -Math.PI / 3 : t < 0.055 ? -Math.PI / 4 : -Math.PI / 6;
+      if (t < 0.015 || Math.atan2(y / SY, Math.abs(x)) > edge) return back;
+      return t < 0.5 && Math.floor(Math.abs(x) / 1.1 + 0.5) % 2 ? 0xf1ddd7 : belly;
+    }, { jit: 0.025 });
+    // Pale constellations follow the curve of each flank, below the orchard.
+    const spot = shade(back, 0.15);
+    for (const s of [-1, 1]) {
+      const sideAngle = a => s > 0 ? a : Math.PI - a;
+      for (const [t, a, size] of [[0.27, 0.52, 0.7], [0.32, 0.34, 0.42], [0.38, 0.56, 0.9],
+        [0.5, 0.39, 0.55], [0.62, 0.48, 0.68], [0.69, 0.31, 0.37]]) {
+        k.add(ico(1, 0), spot, { s: [0.19, size, size * 1.3], r: [0, 0, s * a], p: surf(t, sideAngle(a)) });
+      }
+      const e = surf(0.061, sideAngle(0.26)), yaw = s * 0.74;
+      const eyePart = (color, size, depth, y, forward) => {
+        const offset = Math.cos(yaw) * depth - Math.sin(0.74) * forward;
+        k.add(ico(1, size[1] > 0.5 ? 1 : 0), color, { s: size, r: [0, yaw, 0],
+          p: [e[0] + s * offset, e[1] + y, e[2] - Math.sin(0.74) * depth - Math.cos(yaw) * forward] });
+      };
+      eyePart(WHITE, [0.55, 1.42, 1.32], 0.04, 0, 0);
+      eyePart(INK, [0.32, 0.99, 0.91], 0.53, -0.11, 0.2);
+      eyePart(WHITE, [0.18, 0.32, 0.32], 0.8, 0.25, 0.46);
+      eyePart(0xa6eafa, [0.11, 0.14, 0.14], 0.79, -0.46, -0.05);
+      k.add(ico(1, 1), 0xff9fb8, { s: [0.29, 0.59, 1.14], r: [0, s * 0.26, 0], p: surf(0.13, sideAngle(-0.22)) });
+    }
+    const smile = [];
+    for (let i = -12; i <= 12; i++) {
+      const u = i / 12, x = 4.18 * u, y = -2.05 + 1.54 * u * u;
+      const q = Math.hypot(x, y / SY) / Rm;
+      const t = 0.32 * (1 - Math.sqrt(1 - Math.pow(q, 2.5)));
+      smile.push([x, y, z0 + L * t - 0.11]);
+    }
+    k.add(tubeGeo(smile, 0.23, 24, 5), 0x2d3561);
+    // A pair of sprays fan out from the blowhole with falling teardrops.
     const by = rad(0.3) * SY, bz = z0 + 0.3 * L;
-    k.add(new THREE.CylinderGeometry(0.35, 0.7, 3.2, 8), (cx, cy) => (cy > by + 1.6 ? 0xd6f6ff : 0x9fdcff), { p: [0, by + 1.3, bz] });
-    puff(k, 0, by + 3.2, bz, 0.9, 0.8, [WHITE, 0xbfeaff], 8);
-    // Five arcs of droplets fall away from the top of the spout like a fountain.
-    for (let i = 0; i < 5; i++) {
-      const a = i / 5 * TAU + 0.3;
-      for (let j = 1; j <= 4; j++) {
-        const u = j / 4, d = 0.6 + u * 2.6, h = by + 3.1 + 1.0 * u - 3.0 * u * u;
-        k.add(ico(0.42 - u * 0.12, 0), j % 2 ? 0xbfeaff : WHITE, { p: [Math.cos(a) * d, h, bz + Math.sin(a) * d] });
+    k.add(ico(1, 1), 0x465dae, { s: [1.02, 0.23, 0.72], p: [0, by, bz] });
+    for (const s of [-1, 1]) {
+      k.add(tubeGeo([[0, by - 0.15, bz], [0.15 * s, by + 2.5, bz], [s, by + 4, bz],
+        [2 * s, by + 4.25, bz + 0.3], [3 * s, by + 3.75, bz + 0.5]], 0.35, 10, 5), 0x9ee6ff);
+      for (let j = 0; j < 7; j++) {
+        const u = j / 6;
+        k.add(ico(1, 0), j % 2 ? 0x93ddff : WHITE, { s: [0.34, 0.56, 0.34],
+          p: [s * (1.5 + 2.7 * u), by + 5.4 - 3.6 * u * u, bz + (j % 2 ? -1 : 1) * 0.8] });
       }
     }
     // A grassy patch with a little tree riding on the whale's back.
@@ -1749,25 +1959,40 @@ NK.propsWonder = (function () {
     k.add(lump(new THREE.SphereGeometry(1, 12, 6), 0.05, 7), pick(GRASS, r, 0.03), { s: [3.5, 1.5, 4.4], p: [0, gy - 0.55, z0 + gt * L], jit: 0.05 });
     skyTree(k, 0.4, gy + 0.75, z0 + gt * L + 0.5, 1.0, r.chance(0.5));
     for (let i = 0; i < 4; i++) daisy(k, Math.cos(i * 1.7) * 2.2, gy + 0.55, z0 + gt * L + Math.sin(i * 1.7) * 2.8, 1.8, r.pick(PASTEL));
-    // Flippers pivot at the flank and paddle together.
-    [-1, 1].forEach((s) => {
-      const t = 0.38, rr = rad(t), node = new THREE.Group();
-      node.position.set(s * rr * 0.82, -rr * 0.45, z0 + t * L);
-      k.add(ico(1, 1), (cx, cy) => (cy > 0 ? back : belly), { s: [4.4, 0.55, 1.9], r: [0, s * 0.35, s * -0.35], p: [s * 3.6, -1.2, 0.6], jit: 0.03 }, node);
-      const fl = keep(node);
-      k.root.add(fl);
-      anim(k, fl, 'sway', 'z', 0.9, s * 0.22, 0);
-    });
-    // Tail stock and flukes beat up and down from a pivot near the back.
-    const tn = new THREE.Group(), tz = z0 + 0.84 * L;
-    tn.position.set(0, 0, tz);
-    k.add(rod([0, 0, -0.6], [0, 0.4, 6.0], rad(0.84) * 0.86, 0.9, 10), back, { s: [1, SY, 1], jit: 0.03 }, tn);
-    [-1, 1].forEach((s) => k.add(ico(1, 1), (cx, cy) => (cy > 0.35 ? back : shade(back, 0.08)), { s: [3.6, 0.45, 1.9], r: [0, s * -0.55, 0], p: [s * 2.8, 0.4, 7.0], jit: 0.03 }, tn));
+    // The paddles lead the tail by a quarter beat. Their swept leading
+    // edges stay planted in the shoulders at the extremes of the stroke.
+    const tempo = 1.22;
+    for (const s of [-1, 1]) {
+      const node = new THREE.Group(), rr = rad(0.38);
+      node.position.set(s * rr * 0.81, -rr * 0.37, z0 + 0.38 * L);
+      whaleFin(k, node, s, [[-0.5, 0, 0, 1.2, 0.8], [1, -0.3, 0.1, 1.78, 0.73],
+        [3.25, -1.35, 0.9, 1.68, 0.61], [5.15, -1.96, 2.08, 1.32, 0.49],
+        [6.5, -2.25, 3.46, 0.84, 0.32], [7.38, -2.2, 4.58, 0.12, 0.1]], back);
+      const paddle = keep(node);
+      k.root.add(paddle);
+      anim(k, paddle, 'sway', 'z', tempo, s * 0.28, HALF_PI);
+      anim(k, paddle, 'sway', 'x', tempo, 0.15, 0);
+    }
+    const tn = new THREE.Group();
+    tn.position.z = z0 + 0.84 * L;
+    k.add(rod([0, 0, -0.6], [0, 0.2, 6.1], rad(0.84) * 1.03, 1.1, 12), back, { s: [1, SY, 1], jit: 0.03 }, tn);
+    for (const s of [-1, 1]) whaleFin(k, tn, s, [[-0.18, 0, 5.4, 1.36, 0.8],
+      [1.25, 0.19, 5.98, 1.92, 0.72], [2.7, 0.35, 6.5, 2.05, 0.58], [4, 0.46, 7.1, 1.64, 0.45],
+      [5.23, 0.82, 7.93, 1.16, 0.34], [6.4, 1.55, 9.4, 0.1, 0.08]], back);
     const tail = keep(tn);
     k.root.add(tail);
-    anim(k, tail, 'sway', 'x', 0.8, 0.16, 0);
+    anim(k, tail, 'sway', 'x', tempo, 0.25, 0);
     k.root.userData.faceRoad = true;
-    return finishFloat(k);
+    const whale = finishFloat(k);
+    // Keep road-facing placement on the parent. The entire animal, tree and
+    // fountain move together in a child frame without another draw call.
+    const swim = new THREE.Group();
+    swim.add(...whale.children);
+    whale.add(swim);
+    anim(k, swim, 'bob', 'y', tempo, 0.78, 0.35);
+    anim(k, swim, 'sway', 'x', tempo, 0.046, -HALF_PI);
+    anim(k, swim, 'sway', 'z', tempo / 2, 0.05, 0);
+    return whale;
   });
 
   prop('sky_castle', (r) => {
@@ -1853,16 +2078,7 @@ NK.propsWonder = (function () {
     const lumps = [[-0.9, 0.72, -0.05, 0.75], [0.9, 0.72, -0.05, 0.75], [0, 0.8, -0.45, 0.78], [0, 1.0, 0.38, 0.86],
       [-0.5, 1.62, -0.12, 0.66], [0.52, 1.66, -0.18, 0.62], [0, 2.02, -0.25, 0.48]];
     lumps.forEach(([x, y, z, R]) => puff(k, x, y, z, R, 0.95, grey, 10));
-    const fz = 1.18;
-    [-1, 1].forEach((s) => {
-      k.add(ico(1, 1), WHITE, { s: [0.24, 0.24, 0.12], p: [s * 0.32, 1.14, fz] });
-      k.add(ico(1, 1), INK, { s: [0.12, 0.13, 0.07], p: [s * 0.29, 1.1, fz + 0.08], noInk: true });
-      k.add(ico(1, 0), WHITE, { s: [0.04, 0.04, 0.03], p: [s * 0.29 + 0.05, 1.15, fz + 0.14], noInk: true });
-      // Grumpy brows tilt down toward the middle; puffed rosy cheeks keep it cute.
-      k.add(new THREE.BoxGeometry(0.36, 0.1, 0.12), 0x40465c, { r: [0, 0, s * 0.38], p: [s * 0.33, 1.36, fz - 0.01] });
-      k.add(ico(1, 1), 0xff9fb8, { s: [0.13, 0.08, 0.05], p: [s * 0.58, 0.86, fz - 0.08], noInk: true });
-    });
-    k.add(arcGeo(0.17, 0.045, 2.3, true), 0x40465c, { p: [0, 0.7, fz] });
+    stormFace(k, k.root, false);
     k.add(boltGeo(0.7, 0.14), 0xffd23f, { r: [0, 0, -0.2], p: [0.3, 2.45, -0.2] });
     for (let i = 0; i < 3; i++) k.add(ico(1, 1), 0x7fd0ff, { s: [0.09, 0.14, 0.09], p: [-1.28 + i * 0.12, 0.42 - i * 0.12, 0.5 - i * 0.2], noInk: true });
     const out = sizeHazard(k, [2.8, 2.45, 2.6]);
@@ -1877,7 +2093,7 @@ NK.propsWonder = (function () {
     node.position.y = R;
     const cols = [0x6b7194, 0x565c82], top = 0x8d93b8;
     // A smooth storm-cloud core carries the face; puffy lobes ring the rest.
-    k.add(ico(0.8, 2), (cx, cy) => (cy > 0.4 ? top : cols[1]), { jit: 0.04, noInk: true }, node);
+    k.add(ico(0.9, 2), (cx, cy) => (cy > 0.4 ? top : cols[1]), { jit: 0.04, noInk: true }, node);
     const n = 18, lr = 0.44;
     for (let i = 0; i < n; i++) {
       const y = 1 - (i + 0.5) / n * 2, rr = Math.sqrt(1 - y * y), a = i * 2.39996;
@@ -1896,18 +2112,12 @@ NK.propsWonder = (function () {
       if (t1.lengthSq() < 1e-3) t1.set(1, 0, 0);
       t1.normalize().applyAxisAngle(v, i * 1.1);
       t2.crossVectors(v, t1);
-      const g = boltGeo(0.42, 0.06);
+      const g = boltGeo(0.43, 0.1);
       g.applyMatrix4(new THREE.Matrix4().makeBasis(t1, t2, v));
-      g.translate(v.x * 0.93, v.y * 0.93, v.z * 0.93);
+      g.translate(v.x * 0.966, v.y * 0.966, v.z * 0.966);
       k.add(g, 0xffd23f, {}, node);
     });
-    [-1, 1].forEach((s) => {
-      k.add(ico(1, 1), 0xfff3a0, { s: [0.2, 0.24, 0.1], p: [s * 0.27, 0.16, 0.84] }, node);
-      k.add(ico(1, 1), INK, { s: [0.1, 0.13, 0.05], p: [s * 0.24, 0.13, 0.92], noInk: true }, node);
-      k.add(ico(1, 0), WHITE, { s: [0.035, 0.035, 0.02], p: [s * 0.24 + 0.04, 0.18, 0.96], noInk: true }, node);
-      k.add(new THREE.BoxGeometry(0.26, 0.06, 0.06), 0x2a2d44, { r: [0, 0, s * 0.3], p: [s * 0.27, 0.45, 0.8] }, node);
-    });
-    k.add(arcGeo(0.2, 0.05, 2.4), 0x2a2d44, { p: [0, -0.14, 0.88] }, node);
+    stormFace(k, node, true);
     centreBall(node, R);
     // One clean silhouette line round the ball, plus ink on the bolts and face.
     A.ink(node, 0.04);

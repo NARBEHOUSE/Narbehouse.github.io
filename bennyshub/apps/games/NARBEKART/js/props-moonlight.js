@@ -382,8 +382,16 @@ NK.propsMoonlight = (function () {
   });
 
   // STARLIGHT: enamel-coloured planets and playful space hardware.
+  function hoverPod(k, x, size) {
+    cylinder(k, size, .78*size, .41, 0x343471, x, -.18, 0);
+    cylinder(k, .84*size, .85*size, .18, 0xff83eb, x, -.43, 0);
+    cylinder(k, .7*size, .84*size, .3, 0x47508b, x, -.66, 0);
+    cylinder(k, .65*size, .32*size, .72, 0xb0ffff, x, -1.16, 0);
+    cylinder(k, .32*size, 0, .63, 0x55b4ff, x, -1.83, 0);
+  }
   prop('star_buoy', (r) => {
     const k = new Kit(r); cylinder(k, 0.65, 1.1, 0.4, 0x757ed5, 0, 0.2, 0);
+    hoverPod(k,0,1.08);
     rod(k, [0, 0.4, 0], [0, 3.5, 0], 0.1, 0xaac9ec);
     k.add(starGeometry(1.25, 0.4), 0xffd876, [0, 3.3, 0]);
     face(k, 3.4, -0.23, 0.8); return finish(k);
@@ -399,10 +407,15 @@ NK.propsMoonlight = (function () {
   prop('ring_gate', (r) => {
     const k = new Kit(r); ring(k, 4, 0.6, 0x8f87e4, 0, 4.6, 0);
     ring(k, 4, 0.17, 0xffd786, 0, 4.6, -0.62);
-    [-1, 1].forEach((s) => box(k, 1.4, 1.2, 1.7, 0x5762a3, s * 2.8, 0.6, 0)); return finish(k);
+    [-1, 1].forEach((s) => {
+      box(k, 1.4, 1.65, 1.7, 0x5762a3, s * 2.8, .825, 0);
+      hoverPod(k,s*2.8,.93);
+    });
+    return finish(k);
   });
   prop('light_pylon', (r) => {
     const k = new Kit(r); cylinder(k, 0.7, 1.3, 1, 0x6d70ad, 0, 0.5, 0, 6);
+    hoverPod(k,0,1.22);
     cylinder(k, 0.35, 0.55, 6.5, 0x8799db, 0, 3.7, 0, 6);
     for (let i = 0; i < 3; i++) ring(k, 0.8 - i * 0.12, 0.17, i % 2 ? 0xa9f4f2 : 0xffd87c, 0, 4.3 + i, 0, [HALF, 0, 0]);
     ball(k, 0.65, 0xc1fbff, 0, 7, 0); return finish(k);

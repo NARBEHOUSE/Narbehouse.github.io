@@ -387,6 +387,21 @@ kbd {
 .nkCard.tight .nkHint { margin-top: .6rem; }
 .nkCard.tight .nkLogoMain { font-size: 4.2rem; }
 
+/* Keep the four courses of a cup together in scan order on wide screens.
+   Only the non-interactive section headings shrink below target height. */
+.nkCard.courses .nkItem.header { min-height: 0; }
+.nkCard.courses .nkItem .lb { overflow-wrap: anywhere; }
+.nkCard.courses .nkItem.wide.focused { transform: none; }
+@media (min-width: 1100px) and (min-height: 501px) {
+  .nkCard.tracks { width: min(80rem, 94vw); }
+  .nkCard.tracks .nkMenu.grid2 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .nkCard.tracks .nkItem:not(.wide) { font-size: 1.1rem; padding-inline: .75rem; gap: .45rem; }
+  .nkCard.tracks .nkItem:not(.wide) .ic { width: 1.8rem; font-size: 1.6rem; }
+}
+@media (max-width: 620px) {
+  .nkCard.courses .nkMenu.grid2 { grid-template-columns: minmax(0, 1fr); }
+}
+
 /* ── Stat bars (racer and kart screens) ──────────────────────────────────── */
 .nkStats {
   display: grid; grid-template-columns: 1fr 1fr; gap: .38rem 1.3rem;
@@ -424,6 +439,9 @@ kbd {
 .nkBoard .pod3 .pl { background: #f2a45f; }
 .nkBoard .em { flex: none; font: 1.25rem/1 var(--emoji); }
 .nkBoard .nm { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nkDraw .row { padding: .42rem .65rem; font-size: 1.22rem; }
+.nkDraw .pl { background: var(--gold); }
+.nkDraw .nm { white-space: normal; overflow-wrap: anywhere; }
 .nkBoard .tm { font-variant-numeric: tabular-nums; }
 .nkBoard .pts { color: var(--green); margin-right: .5rem; font-variant-numeric: tabular-nums; }
 .nkBoard .tot { min-width: 2.2rem; text-align: right; font: italic 900 1.12rem var(--head); }
@@ -787,6 +805,7 @@ kbd {
 .nkLanes.scan { gap: calc(var(--u)*12px); padding: calc(var(--u)*12px) calc(var(--u)*16px) calc(var(--u)*18px); }
 .nkLanes.scan .pip { width: calc(var(--u)*74px); height: calc(var(--u)*36px); border-radius: calc(var(--u)*14px); }
 .nkLanes.scan .pip.kart { transform: none; }
+.nkLanes .pip.unavailable { background: transparent; border-style: dashed; border-color: rgba(255,255,255,.42); box-shadow: none; }
 /* The scanner's highlight: where a press goes right now. */
 .pip.hot {
   background: #fff;
@@ -873,6 +892,9 @@ kbd {
     repeating-linear-gradient(180deg, rgba(120,240,255,.28) 0 3px, rgba(120,240,255,0) 3px 9px),
     linear-gradient(180deg, rgba(60,200,255,.30), rgba(200,90,255,.22));
 }
+.nkSplash.k-solar {
+  background: radial-gradient(ellipse, transparent 35%, rgba(255,169,42,.19) 72%, rgba(255,71,82,.36));
+}
 .nkSplash.k-confetti {
   background:
     radial-gradient(circle at 14% 22%, #ff4f6d 0 1.1%, transparent 1.3%), radial-gradient(circle at 36% 64%, #ffc21a 0 1.2%, transparent 1.4%),
@@ -898,6 +920,24 @@ kbd {
 .nkPop.k-info { font-size: calc(var(--u)*76px); top: 52%; }
 .layout-stack .nkPop { top: 54%; }
 .layout-stack .nkPop.k-item, .layout-stack .nkPop.k-good, .layout-stack .nkPop.k-bad, .layout-stack .nkPop.k-info { top: 58%; }
+
+/* Long course names fit both split views. The first-lap caption borrows
+   the guidance space only while its arrow is absent. */
+.nkView .nkPop.k-course {
+  width: max-content; max-width: 86%; white-space: pre-line; text-align: center;
+  font-size: calc(var(--u)*78px); line-height: 1.18; color: var(--gold);
+}
+.nkView.hud-compact .nkPop.k-course { font-size: 28px; }
+.nkView .nkPop.k-feature {
+  top: 20%; padding: .2em .55em; border-radius: .7em; text-align: center;
+  font-size: calc(var(--u)*36px); color: #fff; background: var(--ink);
+  -webkit-text-stroke: 0; text-shadow: none; animation: none;
+}
+.nkView.hud-compact .nkPop.k-feature {
+  top: calc(94px + var(--view-safe-top)); max-width: calc(100% - 236px);
+  font-size: 14px; line-height: 1.12; padding: .2em; white-space: normal;
+}
+.nkCue.on ~ .nkPop.k-feature { display: none; }
 
 /* A finished player's view: the race is over for them, so the steering aids go. */
 .nkView.finished .nkCue, .nkView.finished .nkBottom, .nkView.finished .nkSide,

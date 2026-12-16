@@ -1,9 +1,9 @@
 /**
- * NARBE Racer — the sixteen world themes.
+ * NARBE Racer — the twenty-four world themes.
  *
  * A theme is everything about a circuit that is not its shape: sky, fog,
  * lighting, road paint, walls, ground, liquid, scenery and hazards. Each one
- * is a single circuit's showcase look, so the eight are deliberately far apart
+ * is a single circuit's showcase look, so they are deliberately far apart
  * in hue and mood — a player should know which track they are on from one
  * glance at the screen.
  *
@@ -35,7 +35,7 @@
  *   - wall.style names the wall kit world.js draws for 'wall' edges:
  *     hedge | rock | wafer | snow | iron | castle | energy. An unknown style
  *     falls back to a plain barrier in wall.color.
- *   - road.style: asphalt | rainbow | ice | candy | stone | sand. road.base is
+ *   - road.style: asphalt | turf | rainbow | ice | candy | stone | sand. road.base is
  *     the surface colour, edge the solid edge lines, lane the dashed lane
  *     dividers, center the bold centre dashes (lane 2 — kept gold on every
  *     track so "gold dashes = middle lane" is learnt once).
@@ -197,7 +197,7 @@ NK.themes = (function () {
         density: 0.95
       },
       landmarks: ['igloo', 'ice_arch'],
-      hazards: { block: 'snowman_big', roller: 'snowball', geyser: null, puddle: 'ice_patch' },
+      hazards: { block: 'snowman_big', roller: 'snowball', geyser: null, puddle: 'ice_patch', snowball: 'snowball' },
       music: 'frost',
       ambient: 'snow'
     },
@@ -228,7 +228,7 @@ NK.themes = (function () {
         density: 1.0
       },
       landmarks: ['haunted_house', 'bell_tower'],
-      hazards: { block: 'pumpkin_big', roller: 'ghost', geyser: null, puddle: 'goo_puddle' },
+      hazards: { block: 'pumpkin_big', roller: 'ghost', geyser: null, puddle: 'goo_puddle', swing: 'ghost' },
       music: 'spooky',
       ambient: 'leaves'
     },
@@ -259,7 +259,7 @@ NK.themes = (function () {
         density: 0.9
       },
       landmarks: ['castle_gate', 'volcano'],
-      hazards: { block: 'stone_block', roller: 'rolling_boulder', geyser: 'lava_geyser', puddle: 'ash_puddle' },
+      hazards: { block: 'stone_block', roller: 'rolling_boulder', geyser: 'lava_geyser', puddle: 'ash_puddle', burst: 'lava_geyser' },
       music: 'lava',
       ambient: 'embers'
     },
@@ -403,15 +403,16 @@ NK.themes = (function () {
       road: { style: 'sand', base: '#9c6b45', edge: '#fff3dc', lane: '#c79a74', center: '#ffd23f' },
       rail: { a: '#ff8a1a', b: '#fff6e6' },
       wall: { style: 'rock', color: '#8a7a5a' },
-      ground: { type: 'grass', colors: ['#6fbf4a', '#58a83c'], hills: 12 },
+      ground: { type: 'grass', colors: ['#72b451', '#48944c'], hills: 12 },
       liquid: { kind: 'water', color: '#35a7b8', emissive: '#063c44', level: -9 },
       props: {
         near: ['cycad', 'cycad', 'tree_fern', 'tree_fern', 'tree_fern', 'horsetail', 'horsetail', 'egg_nest',
                'mossy_boulder', 'baby_dino', 'fossil_rock'],
         far: ['volcano_smoking', 'conifer_tall', 'conifer_tall', 'conifer_tall', 'mesa_green', 'mesa_green', 'pterodactyl_flock'],
-        density: 0.85
+        scale: { tree_fern: 2.05, cycad: 1.65, egg_nest: 1.8, baby_dino: 2, horsetail: 1.3 },
+        density: 1.18
       },
-      landmarks: ['long_neck', 'triceratops_big'],
+      landmarks: ['long_neck', 'triceratops_big', 'valley_rex', 'stegosaurus'],
       hazards: { block: 'egg_block', roller: 'rolling_log', geyser: 'hot_spring', puddle: 'tar_puddle' },
       music: 'dino',
       ambient: 'leaves'
@@ -445,7 +446,7 @@ NK.themes = (function () {
         density: 0.9
       },
       landmarks: ['teddy_giant', 'toy_rocket_big'],
-      hazards: { block: 'toy_block', roller: 'bouncy_ball', geyser: 'jack_in_box', puddle: 'juice_spill' },
+      hazards: { block: 'toy_block', roller: 'bouncy_ball', geyser: 'jack_in_box', puddle: 'juice_spill', swing: 'bouncy_ball' },
       music: 'toybox',
       ambient: null
     },
@@ -504,7 +505,7 @@ NK.themes = (function () {
         density: 0.9
       },
       landmarks: ['neon_tower', 'giant_cat_sign'],
-      hazards: { block: 'road_barrier', roller: 'rolling_tire', geyser: 'steam_manhole', puddle: 'oil_slick' },
+      hazards: { block: 'road_barrier', roller: 'rolling_tire', geyser: 'steam_manhole', puddle: 'oil_slick', train: 'neon_train' },
       music: 'neon',
       ambient: null
     },
@@ -533,9 +534,207 @@ NK.themes = (function () {
         density: 0.9
       },
       landmarks: ['clock_tower', 'gear_tower'],
-      hazards: { block: 'crate_block', roller: 'oil_drum', geyser: 'steam_pipe', puddle: 'oil_puddle' },
+      hazards: { block: 'crate_block', roller: 'oil_drum', geyser: 'steam_pipe', puddle: 'oil_puddle', swing: 'oil_drum' },
       music: 'factory',
       ambient: 'embers'
+    },
+
+    /* ── Champions Cup ───────────────────────────────────────────────── */
+
+    // Dusk kick-off. Blue-green turf under the floodlights, with home
+    // scarlet and visiting navy in the stands.
+    gridiron: {
+      id: 'gridiron', name: 'Gridiron Stadium', night: true,
+      sky: ['#111b50', '#495db1', '#f1ac93'],
+      fog: { color: '#988eb8', near: 205, far: 810 },
+      light: {
+        hemiSky: '#d4ddff', hemiGround: '#678378', hemiInt: 2.1,
+        sunColor: '#fff0eb', sunInt: 2.6, ambInt: 0.86, sunDir: [-0.4, 0.95, 0.54]
+      },
+      road: { style: 'turf', base: '#14705f', edge: '#ffffff', lane: '#b9ddd5', center: '#ffd23f' },
+      rail: { a: '#fa4054', b: '#ffffff' },
+      wall: { style: 'plain', color: '#27386e' },
+      ground: { type: 'grass', colors: ['#388955', '#2f7a4c'], hills: 1 },
+      liquid: null,
+      props: {
+        near: ['sideline_flag', 'sideline_flag', 'tackle_dummy', 'team_bench', 'yard_marker', 'stadium_lights'],
+        far: ['stadium_stand', 'stadium_stand', 'stadium_lights', 'stadium_lights', 'stadium_board'],
+        density: 0.85
+      },
+      landmarks: ['stadium_stand', 'stadium_board'],
+      hazards: { block: 'gridiron_block', roller: 'gridiron_roller', geyser: 'gridiron_geyser', puddle: 'gridiron_puddle', swing: 'gridiron_swing' },
+      music: 'gridiron', ambient: 'petals'
+    },
+
+    // Bluebird afternoon, red clay base path and mown checkerboard outfield.
+    homerun: {
+      id: 'homerun', name: 'Home Run Park', night: false,
+      sky: ['#247cce', '#6bc4eb', '#fff3c9'],
+      fog: { color: '#ecdfcd', near: 180, far: 760 },
+      light: {
+        hemiSky: '#dfedff', hemiGround: '#869050', hemiInt: 1.98,
+        sunColor: '#ffedd3', sunInt: 3.1, ambInt: 0.62, sunDir: [0.48, 1, -0.4]
+      },
+      road: { style: 'sand', base: '#ac5e47', edge: '#fffbeb', lane: '#e2a686', center: '#ffdc40' },
+      rail: { a: '#126753', b: '#fdf9ef' },
+      wall: { style: 'plain', color: '#206353' },
+      ground: { type: 'grass', colors: ['#65ad55', '#529d47'], hills: 1.5 },
+      liquid: null,
+      props: {
+        near: ['bat_rack', 'sideline_flag', 'foul_pole', 'ball_plinth', 'team_bench', 'dugout'],
+        far: ['outfield_bleachers', 'outfield_bleachers', 'stadium_lights', 'outfield_fence', 'ballpark_scoreboard'],
+        density: 0.82
+      },
+      landmarks: ['ballpark_scoreboard', 'outfield_bleachers'],
+      hazards: { block: 'homerun_block', roller: 'homerun_roller', geyser: 'homerun_geyser', puddle: 'homerun_puddle' },
+      music: 'homerun', ambient: 'leaves'
+    },
+
+    // Sunset concrete park, turquoise coping and melon-pink decks.
+    skate: {
+      id: 'skate', name: 'Skate Park', night: false,
+      sky: ['#5450b8', '#e486ab', '#ffe2a2'],
+      fog: { color: '#e9b4ad', near: 184, far: 710 },
+      light: {
+        hemiSky: '#eadbff', hemiGround: '#876d95', hemiInt: 2.08,
+        sunColor: '#ffe3c0', sunInt: 2.85, ambInt: 0.68, sunDir: [-0.63, 0.76, -0.5]
+      },
+      road: { style: 'asphalt', base: '#504962', edge: '#44f5de', lane: '#aa94c4', center: '#ffce30' },
+      rail: { a: '#f04076', b: '#21e6cf' },
+      wall: { style: 'plain', color: '#815194' },
+      ground: { type: 'pavement', colors: ['#a697a7', '#8e8196'], hills: 2.5 },
+      liquid: null,
+      props: {
+        near: ['grind_rail', 'grind_rail', 'skate_deck', 'skate_kicker', 'skate_ledge', 'paint_cans'],
+        far: ['skate_bowl', 'skate_bowl', 'skate_mural', 'skate_tower'],
+        density: 0.86
+      },
+      landmarks: ['skate_bowl', 'skate_tower'],
+      hazards: { block: 'skate_block', roller: 'skate_roller', geyser: 'skate_geyser', puddle: 'skate_puddle' },
+      music: 'skate', ambient: null
+    },
+
+    // A miniature kingdom. Purple paving keeps the road separate from
+    // putting greens, gold sand traps and the turquoise water hazards.
+    minigolf: {
+      id: 'minigolf', name: 'Mini Golf Mayhem', night: false,
+      sky: ['#3199d8', '#6ad4ea', '#fff9cf'],
+      fog: { color: '#ccf0e6', near: 185, far: 735 },
+      light: {
+        hemiSky: '#deefff', hemiGround: '#81a55e', hemiInt: 2.06,
+        sunColor: '#fff3db', sunInt: 3.12, ambInt: 0.6, sunDir: [0.6, 1, 0.4]
+      },
+      road: { style: 'stone', base: '#706295', edge: '#fff5e6', lane: '#bcacd5', center: '#ffcf3d' },
+      rail: { a: '#ea4754', b: '#ffe9c9' },
+      wall: { style: 'hedge', color: '#32814b' },
+      ground: { type: 'grass', colors: ['#6ac158', '#4eae52'], hills: 5 },
+      liquid: { kind: 'water', color: '#1cb9cf', emissive: '#064454', level: -6 },
+      props: {
+        near: ['putt_flag', 'putt_flag', 'putt_topiary', 'putt_topiary', 'putt_tee', 'putt_mushrooms'],
+        far: ['putt_windmill', 'putt_loop', 'putt_loop', 'putt_castle', 'tree_cluster'],
+        density: 0.92
+      },
+      landmarks: ['putt_windmill', 'putt_castle'],
+      hazards: { block: 'minigolf_block', roller: 'minigolf_roller', geyser: 'minigolf_geyser', puddle: 'minigolf_puddle', swing: 'minigolf_swing' },
+      music: 'minigolf', ambient: 'petals'
+    },
+
+    /* ── Cosmic Cup ──────────────────────────────────────────────────── */
+
+    // Pale regolith, deep shadows, white habitats and orange rescue bands.
+    moonbase: {
+      id: 'moonbase', name: 'Moon Base', night: true,
+      sky: ['#020416', '#0a1432', '#34476c'],
+      fog: { color: '#526186', near: 240, far: 920 },
+      light: {
+        hemiSky: '#bacbff', hemiGround: '#866f96', hemiInt: 1.84,
+        sunColor: '#fff6e3', sunInt: 3.0, ambInt: 0.86, sunDir: [-0.7, 0.8, -0.4]
+      },
+      road: { style: 'asphalt', base: '#424f66', edge: '#89efff', lane: '#92acc8', center: '#ffce3b' },
+      rail: { a: '#ff822f', b: '#e5f2ff' },
+      wall: { style: 'iron', color: '#657b9c' },
+      ground: { type: 'rock', colors: ['#9a9fb4', '#777e97'], hills: 9 },
+      liquid: null,
+      props: {
+        near: ['lunar_rock', 'lunar_rock', 'lunar_crater', 'lunar_beacon', 'lunar_array', 'lunar_rover'],
+        far: ['base_dome', 'base_dome', 'lunar_dish', 'lunar_ridge', 'lunar_ridge'],
+        density: 0.84
+      },
+      landmarks: ['base_dome', 'lunar_dish'],
+      hazards: { block: 'moonbase_block', roller: 'moonbase_roller', geyser: 'moonbase_geyser', puddle: 'moonbase_puddle', burst: 'moonbase_burst' },
+      music: 'moonbase', ambient: 'stars'
+    },
+
+    // A copper mining lane suspended among ice-blue veins of ore.
+    asteroid: {
+      id: 'asteroid', name: 'Asteroid Field', night: true,
+      sky: ['#090d1c', '#153245', '#226174'],
+      fog: { color: '#275064', near: 240, far: 930 },
+      light: {
+        hemiSky: '#adeaff', hemiGround: '#68404d', hemiInt: 1.98,
+        sunColor: '#ffd5ac', sunInt: 2.95, ambInt: 0.98, sunDir: [0.65, 0.84, 0.4]
+      },
+      road: { style: 'stone', base: '#604657', edge: '#ff9957', lane: '#b38ea1', center: '#ffda3a' },
+      rail: { a: '#ff9141', b: '#292538' },
+      wall: { style: 'iron', color: '#985845' },
+      ground: { type: 'none', colors: ['#153245', '#090d1c'], hills: 0 },
+      liquid: { kind: 'void', color: '#081527', emissive: '#000000', level: -40 },
+      props: {
+        near: ['ore_chunk', 'ore_chunk', 'ore_drift', 'ore_drift', 'ore_shards', 'ore_beacon'],
+        far: ['ore_titan', 'ore_field', 'ore_field', 'ore_tug'],
+        density: 0.92
+      },
+      landmarks: ['ore_titan', 'ore_tug'],
+      hazards: { block: 'asteroid_block', roller: 'asteroid_roller', geyser: 'asteroid_geyser', puddle: 'asteroid_puddle', swing: 'asteroid_swing' },
+      music: 'asteroid', ambient: 'stars'
+    },
+
+    // Saturn's peach-gold ring plane, suspended ice and sapphire glass.
+    saturn: {
+      id: 'saturn', name: "Saturn's Rings", night: true,
+      sky: ['#0c102c', '#44386b', '#eca66c'],
+      fog: { color: '#ae7790', near: 260, far: 1020 },
+      light: {
+        hemiSky: '#fce5ff', hemiGround: '#665796', hemiInt: 1.95,
+        sunColor: '#ffe0a3', sunInt: 2.7, ambInt: 0.9, sunDir: [-0.5, 0.9, 0.5]
+      },
+      road: { style: 'ice', base: '#445a93', edge: '#ffeac0', lane: '#9ebce3', center: '#ffcf36' },
+      rail: { a: '#ffc35d', b: '#e3f4ff' },
+      wall: { style: 'energy', color: '#ffa447' },
+      ground: { type: 'none', colors: ['#44386b', '#0c102c'], hills: 0 },
+      liquid: { kind: 'void', color: '#180f32', emissive: '#000000', level: -40 },
+      props: {
+        near: ['ring_floe', 'ring_floe', 'ring_ice', 'ring_shuttle', 'ring_buoy'],
+        far: ['ring_crystal', 'ring_dust', 'ring_dust', 'ring_skiff'],
+        density: 0.79
+      },
+      landmarks: ['ring_skiff', 'ring_crystal'],
+      hazards: { block: 'saturn_block', roller: 'saturn_roller', geyser: 'saturn_geyser', puddle: 'saturn_puddle' },
+      music: 'saturn', ambient: 'stars'
+    },
+
+    // Cerise nebula, dark obsidian road and an electric blue safety edge.
+    supernova: {
+      id: 'supernova', name: 'Supernova Finale', night: true,
+      sky: ['#11052d', '#5e165e', '#dc4759'],
+      fog: { color: '#8c315c', near: 245, far: 970 },
+      light: {
+        hemiSky: '#eec5ff', hemiGround: '#4d357c', hemiInt: 2,
+        sunColor: '#ffd1a0', sunInt: 2.82, ambInt: 1.02, sunDir: [0.6, 0.85, -0.5]
+      },
+      road: { style: 'asphalt', base: '#363156', edge: '#53f2ff', lane: '#9d85cd', center: '#ffdc42' },
+      rail: { a: '#ff4e58', b: '#71f0ff' },
+      wall: { style: 'energy', color: '#33cfff' },
+      ground: { type: 'none', colors: ['#5e165e', '#11052d'], hills: 0 },
+      liquid: { kind: 'void', color: '#210928', emissive: '#000000', level: -40 },
+      props: {
+        near: ['nova_shard', 'nova_shard', 'nova_spark', 'nova_prism', 'nova_relay'],
+        far: ['nova_spire', 'nova_reactor', 'nova_flare', 'nova_flare'],
+        density: 0.85
+      },
+      landmarks: ['nova_spire', 'nova_reactor'],
+      hazards: { block: 'supernova_block', roller: 'supernova_roller', geyser: 'supernova_geyser', puddle: 'supernova_puddle', burst: 'supernova_burst' },
+      music: 'supernova', ambient: 'stars'
     }
   };
 })();

@@ -93,11 +93,80 @@ NK.race = (function () {
       [[1.55, 2.08, '#fffdf5'], [1.60, 2.03, '#171827'], [1.69, 1.94, color]].forEach((band, i) => {
         const mat = new THREE.MeshBasicMaterial({ color: band[2], depthWrite: false, side: THREE.DoubleSide, toneMapped: false });
         const mesh = new THREE.Mesh(new THREE.RingGeometry(band[0], band[1], 64), mat);
-        mesh.rotation.x = -Math.PI / 2;
-        mesh.position.y = i * 0.006;
+        mesh.geometry.attributes.position.setUsage(THREE.DynamicDrawUsage);
+        mesh.geometry.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 6);
         mesh.renderOrder = 2 + i;
         ring.add(mesh); ownedMaterials.push(mat);
       });
+      // Keep the outline and the player colour on the same curved surface.
+      // Only the inner and outer edges need sampling. Reuse that profile for
+      // the other four edges, retaining normal depth tests against the karts.
+      const angles = Array.from({length:64},(_,i) => [Math.cos(TAU*i/64),Math.sin(TAU*i/64)]);
+      const inside = new THREE.Vector3(), outside = new THREE.Vector3(), p = new THREE.Vector3();
+      const up = new THREE.Vector3(), lateral = new THREE.Vector3(), along = new THREE.Vector3();
+      const edges = [];
+      for (const mesh of ring.children) {
+        const g = mesh.geometry, radii = [g.parameters.innerRadius, g.parameters.outerRadius];
+        radii.forEach((radius,j) => edges.push({pos:g.attributes.position, start:j*65, f:(radius-1.55)/.53}));
+      }
+      const rampNormal = new THREE.Vector3();
+      function follow(r) {
+        const {s,x,_scale:scale} = r;
+        const center = W.pointAt(s,x,ring.position);
+        W.upAt(s,up,x);
+        // Distances in the lane grid stretch on steep half-pipes and shear
+        // during rolls. Convert local metres back into lane and lap offsets.
+        W.pointAt(s,x+.25,lateral).sub(W.pointAt(s,x-.25,p)).multiplyScalar(2);
+        W.pointAt(W.shiftS(s,.25),x,along).sub(W.pointAt(W.shiftS(s,-.25),x,p)).multiplyScalar(2);
+        const cross = along.dot(lateral)/Math.max(.01,lateral.lengthSq());
+        const dx = scale/Math.max(.6,lateral.length());
+        const ds = scale/Math.max(.5,along.addScaledVector(lateral,-cross).length());
+        // The flat loop deck meets a banked approach at some joins. Clear
+        // the higher lip for the whole radius, then ease back to road height.
+        let lift = .115;
+        for (const loop of W.pieces.loops) {
+          const d = Math.min(Math.abs(U.loopDelta(loop.s0,s,W.L)),
+            Math.abs(U.loopDelta(loop.s0+loop.len,s,W.L)));
+          lift += .055*U.smoothstep(U.clamp((8-d)/4,0,1));
+        }
+        let ramp = null, fade = 0, height = 0;
+        for (let k=0; k<F.ramps.length; k++) {
+          const a = F.ramps[k], d = U.loopDelta(a.s,s,W.L);
+          if (d < -4 || d > a.len+7) continue;
+          const obj = handles.ramps[k];
+          const distance = Math.abs(x-a.lanes.reduce((v,l)=>v+C.laneX(l),0)/a.lanes.length);
+          fade = U.smoothstep(U.clamp((a.len+7-d)/3,0,1)) *
+            U.smoothstep(U.clamp((a.lanes.length*C.LANE_W/2+2-distance)/2,0,1));
+          if (!fade) continue;
+          ramp = obj;
+          height = a.rampHeight;
+          rampNormal.set(0,1,a.rampHeight/a.len).applyQuaternion(obj.quaternion);
+          break;
+        }
+        function sample(radius, side, forward, out) {
+          const offset = radius*forward*ds;
+          const lane = x + radius*side*dx - cross*offset;
+          W.roadContact(W.shiftS(s,offset),lane,x,out);
+          if (ramp) {
+            const h = (rampNormal.dot(ramp.position)-rampNormal.dot(out))/rampNormal.y;
+            // The raised yellow kicker and side strips sit above the blue face.
+            out.y += fade*(U.clamp(h,0,height+.2)+.18*U.smoothstep(U.clamp((h+.35)/.35,0,1)));
+          }
+          out.sub(center).addScaledVector(up,lift);
+        }
+        for (let i=0; i<64; i++) {
+          const [side,forward] = angles[i];
+          sample(1.55,side,forward,inside);
+          sample(2.08,side,forward,outside);
+          for (const edge of edges) {
+            p.lerpVectors(inside,outside,edge.f);
+            edge.pos.setXYZ(edge.start+i,p.x,p.y,p.z);
+            if (!i) edge.pos.setXYZ(edge.start+64,p.x,p.y,p.z);
+          }
+        }
+        for (const mesh of ring.children) mesh.geometry.attributes.position.needsUpdate = true;
+      }
+      ring.userData.follow = follow;
       raceRoot.add(ring);
       return { marker: null, ring };
     }
@@ -170,7 +239,7 @@ NK.race = (function () {
       if (!r || r.finished || !Number.isFinite(lane)) return;
       r.steer = 0;
       r._humanSteer = 0;
-      r.targetLane = r.stepTarget = U.clamp(Math.round(lane), 0, C.LANE_COUNT - 1);
+      r.targetLane = r.stepTarget = U.clamp(Math.round(lane), r.route?.minLane ?? 0, r.route?.maxLane ?? C.LANE_COUNT - 1);
     }
     function pressed(i) {
       const r = R.humans[i];
@@ -299,8 +368,19 @@ NK.race = (function () {
       if (!r.finished && R.mode.canFall && (r.x < limits.fallL || r.x > limits.fallR)) {
         beginFall(r); return;
       }
-      const minX = r.finished ? Math.max(limits.minX, C.laneX(0)) : limits.minX;
-      const maxX = r.finished ? Math.min(limits.maxX, C.laneX(C.LANE_COUNT - 1)) : limits.maxX;
+      // Latch the lane group at the fork. Steering, hits and contact pushes
+      // can change lanes within this road until the two surfaces rejoin.
+      const route = W.routeAt && W.routeAt(r.s, r.x);
+      if (!route) r.route = null;
+      else if (!r.route) r.route = route;
+      let minX = r.finished ? Math.max(limits.minX, C.laneX(0)) : limits.minX;
+      let maxX = r.finished ? Math.min(limits.maxX, C.laneX(C.LANE_COUNT - 1)) : limits.maxX;
+      if (r.route) {
+        minX = Math.max(minX, r.route.minX);
+        maxX = Math.min(maxX, r.route.maxX);
+        r.targetLane = U.clamp(r.targetLane, r.route.minLane, r.route.maxLane);
+        if (Number.isFinite(r.stepTarget)) r.stepTarget = U.clamp(r.stepTarget, r.route.minLane, r.route.maxLane);
+      }
       const side = r.x < minX ? -1 : r.x > maxX ? 1 : 0;
       if (side) {
         r.x = U.clamp(r.x, minX, maxX);
@@ -399,7 +479,7 @@ NK.race = (function () {
           r.vy = (surfaceY(r.s, r.x) + r.y - previousHeight) / dt;
           landed = r.progress >= r._jump.end;
         } else {
-          r.vy -= (r.gliding ? 9 : 26) * dt;
+          r.vy -= (r.gliding ? 9 : 26) * (W.track && W.track.gravity || 1) * dt;
           r.y += r.vy * dt + oldGround - surfaceY(r.s, r.x);
           landed = r.y <= 0 && r.vy <= 0;
         }
@@ -467,27 +547,40 @@ NK.race = (function () {
       if (!P) return;
       for (let k = 0; k < P.falls.length; k++) {
         if (crossing(P.falls[k].s, old, now) !== null) {
-          fx.splash(racerPoint(r, 1.2), 26);
+          if (P.falls[k].style === 'solar') fx.burst(racerPoint(r, 1.2), 0xffb338, 18);
+          else fx.splash(racerPoint(r, 1.2), 26);
           emit('splash', r, P.falls[k]);
         }
       }
       for (let k = 0; k < P.loops.length; k++) {
         if (crossing(P.loops[k].s0, old, now) !== null) emit('loop', r, P.loops[k]);
       }
+      for (const zone of P.sections || []) {
+        if (crossing(zone.s0, old, now) !== null) emit(zone.kind, r, r.route ? r.route.side : zone);
+      }
+      for (const ring of P.rings || []) {
+        const at = crossing(ring.s, old, now);
+        if (at === null || !onLanes(xAt(r, at), ring.lanes, C.LANE_W / 2)) continue;
+        if (Math.abs(jumpHeight(r, at, xAt(r, at)) - W.gapLift(at)) > 3) continue;
+        boost(r, 1.35, 'ring');
+        emit('ring', r, ring);
+      }
     }
     function features(r) {
       r._puddle = false;
       if (r.fallT > 0 || r.rescueT > 0 || r.progress < r._prevProgress) return;
       const old = r._prevProgress, now = r.progress;
-      pieceCrossings(r, old, now);
       if (r.finished) {
-        // The cool-down lap still flies the gaps.
+        // Still fly the gaps, but don't grant rings or call out another
+        // section during the cool-down while a second player is racing.
         if (r.airT === 0) F.ramps.forEach((row) => { const at = crossing(row.s, old, now); if (at !== null && row.gap) jump(r, row, at); });
         return;
       }
+      pieceCrossings(r, old, now);
       if (r.airT === 0 && r.y < 2.6) {
         F.coins.forEach((coin, i) => {
-          if (coinReady[i] > R.time) return;
+          // Only a real pickup can hide the coin or start its shared cooldown.
+          if (r.coins >= C.COIN_MAX || coinReady[i] > R.time) return;
           const at = crossing(coin.s, old, now);
           if (at === null || Math.abs(xAt(r, at) - C.laneX(coin.lane)) > 1.55) return;
           coinReady[i] = R.time + 10;
@@ -541,7 +634,7 @@ NK.race = (function () {
         const at = U.clamp(centre, old, now);
         const height = r._jump ? jumpHeight(r, at, xAt(r, at)) : r.y;
         if (hazard.kind === 'puddle') { if (height < 0.35) r._puddle = true; }
-        else if (height < (hazard.kind === 'geyser' ? 6 : hazard.kind === 'block' ? 2.5 : 2.1)) hitRacer(r, { kind: 'hazard', by: null, hazard: i });
+        else if (height < (state.lift || 0) + (hazard.kind === 'geyser' || hazard.kind === 'burst' ? 6 : hazard.kind === 'block' ? 2.5 : 2.1)) hitRacer(r, { kind: 'hazard', by: null, hazard: i });
       });
     }
     function respawnFeatures() {
@@ -559,6 +652,7 @@ NK.race = (function () {
       const racers = R.racers;
       for (let i = 0; i < racers.length; i++) for (let j = i + 1; j < racers.length; j++) {
         const a = racers[i], b = racers[j];
+        if (a.route && b.route && a.route !== b.route) continue;
         if (a.finished || b.finished || a.fallT > 0 || b.fallT > 0 || a.rescueT > 0 || b.rescueT > 0 || Math.abs(a.y - b.y) > 1.8) continue;
         // Measured along the road as driven, so two karts round a loop
         // touch only when they really are side by side.
@@ -657,12 +751,6 @@ NK.race = (function () {
         mesh.rotation.set(pitch + (r.airT > 0 ? -r.vy * 0.012 : 0), yaw + turn, -bank + roll, 'YXZ');
         r._scale = U.damp(r._scale, r.megaT > 0 ? 1.5 : r.shrinkT > 0 ? 0.6 : 1, 9, dt);
         mesh.scale.setScalar(r._scale);
-        if (r.playerRing) {
-          W.pointAt(r.s, r.x, r.playerRing.position);
-          r.playerRing.position.y += 0.09;
-          r.playerRing.rotation.set(pitch, yaw, -bank, 'YXZ');
-          r.playerRing.scale.setScalar(r._scale);
-        }
         // Gentle transparency-free flicker communicates protection without
         // touching the roster's shared materials.
         mesh.visible = r.invulnT <= 0 || r.fallT > 0 || r.rescueT > 0 || Math.floor(visualTime * 9) % 3 !== 0;
@@ -671,6 +759,7 @@ NK.race = (function () {
           ud.body.position.y = r.vehicleId === 'hover' ? Math.sin(visualTime * 5 + r.idx) * 0.07 : Math.sin(visualTime * 19 + r.idx) * Math.min(0.035, r.v * 0.002);
         }
         if (ud.driver) {
+          ud.animateDriver?.(visualTime + r.idx * 0.43, Math.min(1, r.v / 32));
           ud.driver.rotation.z = U.clamp(r.latVel * 0.028, -0.2, 0.2);
           ud.driver.position.y = v.driverY + (r.finished ? Math.abs(Math.sin(visualTime * 5)) * 0.14 : 0);
         }
@@ -693,10 +782,10 @@ NK.race = (function () {
           eLocal.set(r.airT > 0 ? -r.vy * 0.012 : 0, turn, roll, 'YXZ');
           mesh.quaternion.copy(lp.quat).multiply(qLocal.setFromEuler(eLocal));
           backward.copy(lp.forward).multiplyScalar(-1);
-          if (r.playerRing) { r.playerRing.position.copy(lp.pos).addScaledVector(lp.up, 0.09); r.playerRing.quaternion.copy(lp.quat); }
           r.shadow.position.copy(lp.pos).addScaledVector(lp.up, 0.055);
           r.shadow.quaternion.copy(lp.quat);
         }
+        if (r.playerRing && r.fallT <= 0 && r.rescueT <= 0) r.playerRing.userData.follow(r);
         v.blob.material.opacity = 0.85 / (1 + Math.max(0, r.y) * 0.12);
         const itemArt = NK.art.items || {};
         kartEffect(r, 'aura', r.starT > 0, itemArt.starAura);

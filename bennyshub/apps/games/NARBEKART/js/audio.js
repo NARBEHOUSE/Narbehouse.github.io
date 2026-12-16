@@ -11,7 +11,7 @@
  *
  * ── Public API (NK.audio) ──────────────────────────────────────────────────
  *   init()                    start rendering in idle slices, menu sounds first (idempotent)
- *   ready() → bool            every one-shot and engine loop is rendered and handed to <audio>
+ *   ready() → bool            every one-shot and engine loop is rendered
  *   resume()                  call from a user gesture: retries anything autoplay blocked
  *   tick(dt)                  every frame: speech ducking, fades, gapless loop swaps
  *   setSfx(on) · sfxOn()      sound effects on / off (NK.game persists nk-settings)
@@ -43,7 +43,8 @@
  *
  *   Music ('menu' 'meadow' 'shores' 'candy' 'dunes' 'frost' 'spooky' 'lava'
  *          'starlight' 'jungle' 'isles' 'reef' 'dino' 'toybox' 'carnival'
- *          'neon' 'factory' 'podium' 'results'):
+ *          'neon' 'factory' 'gridiron' 'homerun' 'skate' 'minigolf'
+ *          'moonbase' 'asteroid' 'saturn' 'supernova' 'podium' 'results'):
  *     music(songId)           rendered the first time it is asked for, then cached;
  *                             changing song crossfades
  *     musicTempo(mult)        e.g. 1.12 on the final lap (pitch preserved)
@@ -2811,6 +2812,77 @@
 
   const PAN_AMT = 0.55;       // pre-panned variants sit well to one side, never hard-panned
   const SONG_TAIL = 3.0;      // seconds of a song's opening repeated after its end
+
+  // Champions and Cosmic scores. Four bars of call, four of response,
+  // a harmony reprise, then a drum turnaround. Rendered by the same local
+  // synth and mixer as the other cups, only when the song is requested.
+  function cupScore(id, title, bpm, key, lead, reply, kit, chords, call, answer, rhythm, kick) {
+    const cosmic = kit === 'electro';
+    const sequence = chords.split('|').map(c => c.trim());
+    const theme = call + ' | ' + answer;
+    const fast = bpm > 150;
+    const bars = fast ? 24 : 20;
+    SONGS[id] = {
+      id, title, bpm, key, bars, chords: sequence.concat(sequence, sequence.slice(16 - bars)).join(' | '),
+      parts: [
+        { v: lead, n: theme, g: 0.49, rev: 0.22, dly: cosmic ? 0.24 : 0.08 },
+        { v: reply, legato: reply === 'theremin', n: theme, from: 9, g: 0.5, rev: 0.26, dly: 0.17 },
+        { v: lead, n: answer, from: 13, harm: -2, pan: -0.21, g: 0.23, rev: 0.2 },
+        { v: cosmic ? 'bellSoft' : 'whistle', n: fast ? theme : answer, from: 17, g: 0.39, rev: 0.35, dly: 0.24 },
+        { v: cosmic ? 'pad' : 'epStab', chord: cosmic ? 'x...............' : '..x...x...x...x.',
+          lo: 'E3', hi: 'E5', g: 0.15, voices: 3, rev: 0.26, pump: 1 },
+        { v: cosmic ? 'chip' : 'pizz', arp: '0 1 2 3 2 1 3 2', rhythm, lo: 'G4', hi: 'G6',
+          g: 0.15, bars: [5, 16], pan: 0.28, rev: 0.25, dly: 0.11 },
+        { v: cosmic ? 'bass' : 'bassPluck', bass: cosmic ? '1.181.181.181.18' : '1..81.5.1..81.5.', lo: 'D2', g: 0.48 }
+      ],
+      drums: { kit, over: cosmic ? { s: KITS.electro.c } : {}, pat: {
+        A: { k: kick, s: '....x.......x...', h: 'x.x.x.x.x.x.x.x.' },
+        B: { k: 'x...x...x...x...', s: '....x.......x...', h: rhythm },
+        F: { k: 'x.......x.x.....', s: '....x.....x.x.xx', h: 'x.x.x.x.........' }
+      }, order: fast ? 'AAAAAAAF BBBBBBBF AAAABBBF' : 'AAAAAAAF BBBBBBBF AAAF', crash: [1, 9, 17] },
+      mix: { rev: [cosmic ? 0.89 : 0.8, 0.33, 0.55], dly: [0.75, 0.26, 2700, 0.42], pump: [0.32, 0.14], lv: -13 }
+    };
+  }
+  cupScore('gridiron', 'Fourth Down Fanfare', 148, ['D','major'], 'brass', 'whistle', 'acoustic',
+    'D|G|Bm|A|D|Em|G|A7',
+    'D5:2 D5:2 A4:4 F#5:4 A5:4 | B5:6 D6:2 B5:4 G5:4 | F#5:2 F#5:2 B4:4 D5:4 F#5:4 | E5:6 A5:2 A5:4 r:4',
+    'A4:2 D5:2 F#5:4 D5:4 A5:4 | G5:4 E5:4 B4:4 E5:4 | D5:6 G5:2 B5:4 D6:4 | C#6:3 A5:1 G5:4 E5:4 C#5:4',
+    'xxx...x.xxx...x.', 'x..xx...x..xx...');
+  cupScore('homerun', 'Over the Bleachers', 132, ['G','major'], 'organ', 'brass', 'pop',
+    'G|Am|D7|G|C|G|Am|D7',
+    'B4:3 D5:1 G5:4 D5:4 B4:4 | C5:3 E5:1 A5:4 E5:6 C5:2 | D5:2 F#5:2 A5:2 C6:2 A5:4 F#5:4 | G5:10 D5:2 B4:4',
+    'C5:6 G5:2 E5:4 C5:4 | D5:3 G5:1 B5:4 G5:8 | A5:4 E5:2 C5:2 E5:6 A5:2 | F#5:2 E5:2 D5:4 A4:4 r:4',
+    'x..xx..xx..xx..x', 'x.....x.x.x.....');
+  cupScore('skate', 'Poolside Session', 158, ['E','minor'], 'rockLead', 'lead', 'rock',
+    'Em|G|D|A|C|G|Am|B7',
+    'E5:3 E5:1 G5:2 A5:2 B5:6 G5:2 | D5:4 G5:4 B5:6 D6:2 | A5:3 A5:1 F#5:2 D5:2 F#5:4 A5:4 | C#6:4 B5:4 A5:4 E5:4',
+    'G5:2 E5:2 C5:2 E5:2 G5:4 E5:4 | B4:4 D5:4 G5:4 B5:4 | C6:6 A5:2 E5:4 C5:4 | D#5:2 F#5:2 B5:4 r:2 B4:2 D#5:4',
+    'xx..x.x.xx..x.x.', 'x.x...x.x..x..x.');
+  cupScore('minigolf', 'Windmill Hop', 126, ['C','major'], 'marimba', 'flute', 'acoustic',
+    'C|Em|F|G|Am|Dm|G7|C',
+    'C5:3 G4:1 E5:2 G5:2 A5:4 G5:4 | E5:6 G5:2 B5:4 r:4 | A5:3 F5:1 C5:4 F5:4 A5:4 | G5:6 D5:2 B4:4 D5:4',
+    'A4:2 C5:2 E5:2 A5:2 C6:4 A5:4 | F5:4 E5:4 D5:8 | B4:4 D5:4 F5:4 G5:4 | E5:3 D5:1 C5:8 r:4',
+    'x.x..xx.x.x..xx.', 'x.......x.....x.');
+  cupScore('moonbase', 'Sea of Tranquility', 112, ['A','minor'], 'bellSoft', 'theremin', 'electro',
+    'Am|Fmaj7|C|G|Dm|Am|F|E7',
+    'A4:6 E5:2 C6:8 | A5:6 G5:2 E5:8 | G4:4 C5:6 E5:2 G5:4 | D5:8 B4:4 r:4',
+    'A5:6 F5:2 D5:8 | C5:4 E5:4 A5:8 | C6:4 A5:4 F5:4 C5:4 | E5:6 D5:2 B4:4 G#4:4',
+    'x...xxx.x...xxx.', 'x.......x.x.....');
+  cupScore('asteroid', 'Rockfall Relay', 156, ['D','minor'], 'chip', 'sawLead', 'electro',
+    'Dm|Bb|Gm|A|Dm|C|Bb|A7',
+    'D5:2 F5:2 A5:2 D6:2 A5:4 F5:4 | Bb4:3 D5:1 F5:2 Bb5:2 A5:4 F5:4 | G5:3 D5:1 G5:4 Bb5:4 G5:4 | E5:6 C#5:2 A4:4 C#5:4',
+    'A5:2 D6:2 F5:2 A5:2 D5:4 F5:4 | G5:6 E5:2 C5:4 E5:4 | F5:4 D5:4 Bb4:4 D5:4 | E5:2 G5:2 A5:2 E5:2 C#5:4 r:4',
+    'x.xx..x.x.xx..x.', 'x..x..x.x...x...');
+  cupScore('saturn', 'Bands of Gold', 124, ['E','major'], 'vibes', 'ep', 'electro',
+    'Emaj7|C#m|Amaj7|B|G#m|A|F#m|B7',
+    'E5:6 G#5:2 B5:4 G#5:4 | E5:8 C#5:4 G#4:4 | A4:6 C#5:2 E5:4 G#5:4 | F#5:8 D#5:4 B4:4',
+    'B4:4 D#5:6 F#5:2 G#5:4 | A5:6 E5:2 C#5:8 | A4:4 C#5:4 E5:4 F#5:4 | B5:6 A5:2 F#5:4 D#5:4',
+    'x.x.xx..x.x.xx..', 'x...x.....x.x...');
+  cupScore('supernova', 'Last Light', 164, ['B','minor'], 'sawLead', 'brass', 'electro',
+    'Bm|A|G|F#7|G|D|Em|F#7',
+    'B4:2 F#5:2 B5:4 D6:4 B5:4 | A5:3 E5:1 A5:4 C#6:4 A5:4 | G5:2 D5:2 G5:4 B5:4 G5:4 | F#5:8 A#5:4 C#6:4',
+    'D6:4 B5:4 G5:4 D5:4 | F#5:4 A5:2 D6:2 A5:4 F#5:4 | E5:2 G5:2 B5:2 E6:2 D6:4 B5:4 | C#6:3 A#5:1 F#5:4 C#5:4 F#4:4',
+    'xxx.x...xxx.x...', 'x...x...x...xx..');
   const STAR_TAIL = 2.0;
 
   /** Items → which reveal chime they get, and which sound using them makes. */
@@ -2994,7 +3066,10 @@
     }, (a, j) => {
       perf.sfxMs += j.cpu;
       sounds.set(key, a);
-      preloadOneShot(PREFIX + key, a.url);
+      // SafeAudio creates three media players per pool. Preload the critical
+      // menu, countdown and guidance cues. Other WAVs are already rendered,
+      // but only need players when a race actually uses them.
+      if (a.crit) primeOneShot(key, a);
     });
   }
 
@@ -3051,6 +3126,11 @@
 
   /* ── One-shots through SafeAudio (3-deep pools), with a tiny fallback ─── */
   const fallbackPools = new Map();
+  function primeOneShot(key, sound) {
+    if (sound.primed) return;
+    preloadOneShot(PREFIX + key, sound.url);
+    sound.primed = true;
+  }
   function preloadOneShot(name, url) {
     const S = window.SafeAudio;
     if (S && typeof S.preload === 'function') { S.preload(name, url); return; }
@@ -3108,6 +3188,7 @@
       if (!s) return false;
     }
     const v = clamp(s.vol * trimOf(name) * (o && o.vol !== undefined ? +o.vol : 1) * (s.crit ? 1 : duckS), 0, 1);
+    primeOneShot(key, s);
     playOneShot(PREFIX + key, v);
     return true;
   }

@@ -22,9 +22,9 @@
  *     A Classic Race Car racer is 6 draw calls: chassis, driver, four wheels.
  *     Parts the camera never sees (floor pans, legs inside a cockpit) skip
  *     the outline to keep the triangle count down.
- *   - Moving parts stay separate nodes: the body (bob / squash), the driver
- *     (lean / bounce / celebrate), each wheel (spin about local X) and the
- *     front-wheel pivots (steering yaw).
+ *   - The body, driver, wheels and steering pivots move separately. A small
+ *     stretch of the driver's vertex buffer holds blinking eyes and flexible
+ *     details, so ears and scarves can move without adding any draw calls.
  *
  * Body space for every builder: origin at the road contact centre, -Z is
  * forward, +Y up, metres. A racer is ~2.8 m nose to tail (NK.C.KART_LEN).
@@ -384,6 +384,55 @@ NK.roster = (function () {
     return A.paint(g, INK);
   }
 
+  // art.mergeByMaterial welds triangle lists in traversal order. Put moving
+  // details last so one short buffer upload covers both the detail and its
+  // outline. Retain only the pivots and rest coordinates, never scratch meshes.
+  function driverMotion(mesh, parts, id) {
+    const pos = mesh.geometry.attributes.position;
+    pos.setUsage(THREE.DynamicDrawUsage);
+    const size = parts.reduce((sum, p) => sum + p.size, 0);
+    const offset = pos.array.length - size;
+    const rest = pos.array.slice(offset);
+    const phase = U.hash(id) % 1000 * 0.006;
+    const period = 3.3 + phase * 0.24;
+    const m = new THREE.Matrix4();
+    // The sway is bounded by 0.2 radians. Allow for tips leaning just
+    // beyond their resting silhouette at the edge of the camera frustum.
+    mesh.geometry.boundingSphere.radius += 0.16;
+    return (time, speed = 0) => {
+      const u = Math.abs((time + phase) % period - period * 0.5);
+      const blink = U.clamp((0.094 - u) / 0.078, 0, 1);
+      const wind = U.clamp(speed, 0, 1);
+      let start = 0, changed = false;
+      for (const p of parts) {
+        const end = start + p.size;
+        const amount = p.axis
+          ? p.angle * (0.32 * Math.sin(3.5 * time + phase + p.delay) + wind * 0.68 * Math.sin(9 * time + phase + p.delay))
+          : blink;
+        if (p.last !== amount) {
+          p.last = amount;
+          changed = true;
+          if (p.axis) m.makeRotationAxis(p.axis, amount);
+          else m.makeScale(1, 1 - 0.92 * amount, 1);
+          m.premultiply(p.pivot).multiply(p.inverse);
+          const e = m.elements;
+          for (let i = start; i < end; i += 3) {
+            const x = rest[i], y = rest[i + 1], z = rest[i + 2];
+            pos.array[offset + i] = e[0] * x + e[4] * y + e[8] * z + e[12];
+            pos.array[offset + i + 1] = e[1] * x + e[5] * y + e[9] * z + e[13];
+            pos.array[offset + i + 2] = e[2] * x + e[6] * y + e[10] * z + e[14];
+          }
+        }
+        start = end;
+      }
+      if (changed) {
+        pos.updateRange.offset = offset;
+        pos.updateRange.count = size;
+        pos.needsUpdate = true;
+      }
+    };
+  }
+
   /**
    * A kit collects painted parts (and their baked shells) under a scratch
    * root, then welds them into one mesh on the shared toon vertex-colour
@@ -392,8 +441,13 @@ NK.roster = (function () {
    */
   function makeKit(ink) {
     const root = new THREE.Group();
+    const moving = [];
     const kit = {
       root,
+      // A pivot with no axis is an eyelid squeeze along its local Y.
+      motion(group, axis, angle, delay = 0) {
+        moving.push({ group, axis, angle, delay });
+      },
       /** A transform to build inside (at / rot relative to parent, default root). */
       group(at, rot, parent) {
         const g = new THREE.Group();
@@ -433,12 +487,22 @@ NK.roster = (function () {
         g.updateWorldMatrix(true, false);
         return g.localToWorld(vec(p));
       },
-      weld(name) {
+      weld(name, driverId) {
+        const parts = moving.map(({ group, axis, angle, delay }) => {
+          root.attach(group);
+          const pivot = group.matrix.clone();
+          let size = 0;
+          group.traverse(child => {
+            if (child.isMesh) size += (child.geometry.index || child.geometry.attributes.position).count * 3;
+          });
+          return { size, pivot, inverse: pivot.clone().invert(), axis, angle, delay, last: 0 };
+        });
         const merged = A.mergeByMaterial(root);
         const mesh = merged.children[0];
         if (merged.children.length !== 1) console.warn('NK.roster: ' + name + ' welded into ' + merged.children.length + ' meshes');
         merged.remove(mesh);
         mesh.name = name || '';
+        if (parts.length) mesh.userData.animateDriver = driverMotion(mesh, parts, driverId);
         return mesh;
       }
     };
@@ -786,9 +850,12 @@ NK.roster = (function () {
       const n = sph(1, s * yaw, pitch);
       const q = surfaceQ(n);
       const p = n.clone().multiplyScalar(surf);
-      K.add(ell(ew, eh, ed, 10, 6), EYE, { at: p, q, parent: h, ink: 0 });
-      const gl = V(-ew * 0.3, eh * 0.38, ed * 0.75).applyQuaternion(q).add(p);
-      K.add(ell(ew * 0.36, ew * 0.36, ed * 0.5, 6, 4), WHITE, { at: gl, q, parent: h, ink: 0 });
+      const eye = K.group(p, null, h);
+      eye.quaternion.copy(q);
+      K.motion(eye);
+      K.add(ell(ew, eh, ed, 10, 6), EYE, { parent: eye, ink: 0 });
+      K.add(ell(ew * 0.38, ew * 0.38, ed * 0.48, 6, 4), WHITE,
+        { at: [-ew * 0.28, eh * 0.36, ed * 0.81], parent: eye, ink: 0 });
       if (o.brow) {
         // A short, bold, angled brow: reads as "focused racer", not "baby".
         const bp = sph(surf * 1.01, s * (yaw + 0.02), pitch + (o.browPitch || 0.3));
@@ -836,7 +903,16 @@ NK.roster = (function () {
   function goggles(K, h, R, strap, o) {
     o = o || {};
     const pf = o.pf === undefined ? 0.5 : o.pf;
-    band(K, h, R, pf, o.pb === undefined ? 0.08 : o.pb, strap, R * 0.075);
+    const pb = o.pb === undefined ? 0.08 : o.pb;
+    band(K, h, R, pf, pb, strap, R * 0.075);
+    // A small rear strap clasp reads from chase view. Helmets already
+    // have a contrasting centre stripe and Rex has a row of dorsal plates.
+    if (pb < 0.2 && pf < 0.8) {
+      const clasp = K.group(sph(R * 1.085, Math.PI, pb), [-pb, 0, 0], h);
+      K.add(new THREE.BoxGeometry(R * 0.39, R * 0.24, R * 0.065), TRIM, { parent: clasp, ink: 0 });
+      K.add(new THREE.BoxGeometry(R * 0.27, R * 0.13, R * 0.072), strap, { parent: clasp, at: [0, 0, R * 0.025], ink: 0 });
+      K.add(new THREE.BoxGeometry(R * 0.056, R * 0.19, R * 0.07), CHROME, { parent: clasp, at: [0, 0, R * 0.055], ink: 0 });
+    }
     const lens = o.lens || GLASS;
     [-1, 1].forEach((s) => {
       const n = sph(1, s * 0.3, pf + 0.02);
@@ -865,14 +941,28 @@ NK.roster = (function () {
   function ear(K, h, base, rot, build) {
     const g = K.group(base, rot, h);
     build(g);
+    K.motion(g, Z_AXIS, 0.102, g.position.x > 0 ? 0 : 1.25);
     return g;
   }
 
   /** A round ear disc on the head's surface facing `n`, with a coloured inside. */
   function roundEar(K, h, at, n, r, depth, outer, inner) {
-    const q = surfaceQ(n);
-    K.add(ell(r, r, depth, 12, 8), outer, { at, q, parent: h });
-    K.add(ell(r * 0.64, r * 0.64, depth * 0.4, 10, 6), inner, { at: at.clone().addScaledVector(n, depth * 0.8), q, parent: h, ink: 0 });
+    const ear = K.group(at, null, h);
+    ear.quaternion.copy(surfaceQ(n));
+    K.motion(ear, Y_AXIS, 0.16, at.x > 0 ? 0 : 1);
+    K.add(ell(r, r, depth, 12, 8), outer, { parent: ear });
+    K.add(ell(r * 0.64, r * 0.64, depth * 0.4, 10, 6), inner, { at: [0, 0, depth * 0.8], parent: ear, ink: 0 });
+  }
+
+  // A separate muzzle projects beyond the sphere assumed by face(). Trace
+  // the smile around its actual front, with the ends curving into the cheeks.
+  function smile(K, h, R, w, y, z, rise, inset) {
+    const points = [];
+    for (let i = -3; i <= 3; i++) {
+      const t = i / 3;
+      points.push([R * w * t, R * (y + rise * t * t), R * (z + inset * t * t)]);
+    }
+    K.add(tube(points, R * 0.034, R * 0.034, 10, 5).geo, EYE, { parent: h, ink: 0 });
   }
 
   /* ── Per-animal heads, torsos and tails ────────────────────────────────── */
@@ -880,14 +970,22 @@ NK.roster = (function () {
     bunny: {
       head(K, h, R, c) {
         K.add(ell(R, R * 0.95, R * 0.97, 18, 12), c.colors.primary, { parent: h });
-        face(K, h, R, { mouthPitch: -0.34, mouthW: 0.08 });
+        face(K, h, R, {});
         K.add(ell(R * 0.1, R * 0.075, R * 0.06, 8, 6), c.colors.secondary, { at: sph(R * 0.99, 0, -0.14), parent: h, ink: 0 });
-        [-1, 1].forEach((s) => K.add(rbox(R * 0.08, R * 0.1, R * 0.04, R * 0.02, 1), WHITE,
-          { at: sph(R * 0.985, s * 0.05, -0.45), q: surfaceQ(sph(1, 0, -0.4)), parent: h, ink: 0.01 }));
+        K.add(rbox(R * 0.21, R * 0.137, R * 0.056, R * 0.042, 1), WHITE,
+          { at: [0, -0.396 * R, -0.907 * R], rot: [-0.27, 0, 0], parent: h, ink: 0.008 });
+        K.add(new THREE.BoxGeometry(0.019 * R, 0.108 * R, 0.024 * R), EYE,
+          { at: [0, -0.392 * R, -0.936 * R], rot: [-0.27, 0, 0], parent: h, ink: 0 });
         // Tall ears — the bunny's tell from behind. The right one flops out a little.
         [-1, 1].forEach((s) => ear(K, h, sph(R * 0.82, s * 0.3, 1.05), [0.2, 0, -s * (s > 0 ? 0.32 : 0.14)], (g) => {
           K.add(new THREE.CapsuleGeometry(R * 0.21, R * 1.2, 3, 10).scale(1, 1, 0.52), c.colors.primary, { at: [0, R * 0.8, 0], parent: g });
-          K.add(new THREE.CapsuleGeometry(R * 0.12, R * 0.98, 3, 8).scale(1, 1, 0.3), c.colors.secondary, { at: [0, R * 0.84, -R * 0.07], parent: g, ink: 0 });
+          K.add(new THREE.CapsuleGeometry(R * 0.135, R * 1.01, 3, 8).scale(1, 1, 0.33), 0xff83a4,
+            { at: [0, R * 0.84, -R * 0.104], parent: g, ink: 0 });
+          if (s === 1) {
+            // A pair of team-colour bands on just the floppier ear.
+            [0.97, 1.21].forEach((v, i) => K.add(new THREE.CylinderGeometry(R * 0.223, R * 0.223, R * (i ? 0.1 : 0.16), 10).scale(1, 1, 0.56),
+              i ? c.colors.secondary : c.colors.accent, { at: [0, R * v, 0], parent: g, ink: 0 }));
+          }
         }));
       },
       tail(K, sp, k) {
@@ -899,8 +997,19 @@ NK.roster = (function () {
       head(K, h, R, c) {
         K.add(ell(R, R * 0.93, R * 0.96, 18, 12), c.colors.primary, { parent: h });
         K.add(ell(R * 0.44, R * 0.3, R * 0.3, 12, 8), c.colors.secondary, { at: sph(R * 0.78, 0, -0.34), parent: h, ink: 0.015 });
-        face(K, h, R, { mouthPitch: -0.36, mouthW: 0.07, yaw: 0.36 });
-        K.add(ell(R * 0.08, R * 0.055, R * 0.05, 8, 6), 0xff8fb0, { at: sph(R * 1.0, 0, -0.17), parent: h, ink: 0 });
+        face(K, h, R, { mouth: false, yaw: 0.36 });
+        K.add(ell(R * 0.09, R * 0.067, R * 0.057, 8, 6), 0xe36387, { at: [0, -0.17 * R, -1.028 * R], parent: h, ink: 0 });
+        smile(K, h, R, 0.19, -0.383, -1.036, 0.097, 0.02);
+        // The cat's stripes curve over the crown. Keep whiskers outside the eyes.
+        for (let i = -1; i <= 1; i++) {
+          const n = sph(1, Math.PI + i * 0.44, i ? 0.87 : 0.94);
+          K.add(ell(R * 0.096, R * (i ? 0.32 : 0.42), R * 0.054, 8, 4), 0x606682,
+            { at: n.clone().multiplyScalar(R * 0.9), q: surfaceQ(n), parent: h, ink: 0 });
+        }
+        for (const s of [-1, 1]) for (const d of [-1, 1]) {
+          K.bar([s * 0.47 * R, (-0.29 + d * 0.059) * R, -0.83 * R], [s * 0.94 * R, (-0.29 + d * 0.15) * R, -0.65 * R],
+            0.023 * R, TRIM, { parent: h, flat: true, radial: 4, ink: 0 });
+        }
         // Cheek fluff points outward: a cat's face shape even in silhouette.
         [-1, 1].forEach((s) => K.add(new THREE.ConeGeometry(R * 0.16, R * 0.34, 6).rotateZ(s * -1.9), c.colors.primary,
           { at: sph(R * 0.9, s * 1.25, -0.3), parent: h, ink: 0.02 }));
@@ -923,17 +1032,19 @@ NK.roster = (function () {
       head(K, h, R, c) {
         K.add(ell(R, R * 0.97, R * 0.97, 18, 12), c.colors.primary, { parent: h });
         face(K, h, R, { mouth: false, yaw: 0.36, cheekPitch: -0.22 });
-        // Beak: an upper and a lower cone, pointing down the road (flattened
-        // on local Z, which becomes vertical once the cone is laid forward).
-        K.add(new THREE.ConeGeometry(R * 0.17, R * 0.34, 8).scale(1, 1, 0.62).rotateX(-Math.PI / 2), c.colors.secondary,
-          { at: [0, -R * 0.14, -R * 1.02], parent: h, ink: 0.015 });
-        K.add(new THREE.ConeGeometry(R * 0.12, R * 0.2, 8).scale(1, 1, 0.5).rotateX(-Math.PI / 2), 0xe86a0c,
-          { at: [0, -R * 0.26, -R * 0.96], parent: h, ink: 0.012 });
+        // Round upper bill over a darker lower bill. A point-on cone all
+        // but disappears when Sunny looks straight at the player.
+        K.add(ell(R * 0.204, R * 0.112, R * 0.222, 10, 5), c.colors.secondary,
+          { at: [0, -R * 0.167, -R * 0.997], parent: h, ink: 0.01 });
+        K.add(ell(R * 0.149, R * 0.088, R * 0.17, 8, 4), 0xda580c,
+          { at: [0, -R * 0.296, -R * 0.99], parent: h, ink: 0.009 });
         // Crest: three big feathers fanned on top — the chick's tell from behind.
         const cg = K.group(sph(R * 0.9, 0, 1.2), [-0.3, 0, 0], h);
+        K.motion(cg, X_AXIS, 0.18);
         [-0.55, 0, 0.55].forEach((a) => {
           const fg = K.group([0, 0, 0], [0, 0, a], cg);
-          K.add(ell(R * 0.13, R * (a ? 0.36 : 0.46), R * 0.1, 8, 6), c.colors.primary, { at: [0, R * (a ? 0.3 : 0.38), 0], parent: fg });
+          K.add(ell(R * 0.16, R * (a ? 0.42 : 0.54), R * 0.12, 8, 6), a ? 0xffa71a : c.colors.primary,
+            { at: [0, R * (a ? 0.34 : 0.44), 0], parent: fg });
         });
       },
       arm: 'wing', foot: 'secondary'
@@ -945,16 +1056,18 @@ NK.roster = (function () {
         // A pointed snout with a pink nose at its tip.
         K.add(ell(R * 0.34, R * 0.26, R * 0.34, 12, 8), 0xe6cdb8, { at: [0, -R * 0.22, -R * 0.78], parent: h, ink: 0.015 });
         K.add(ell(R * 0.1, R * 0.08, R * 0.08, 8, 6), c.colors.secondary, { at: [0, -R * 0.14, -R * 1.1], parent: h, ink: 0 });
-        face(K, h, R, { mouthPitch: -0.46, mouthW: 0.07, yaw: 0.4, pitch: 0.08, cheekYaw: 0.74 });
+        face(K, h, R, { mouth: false, yaw: 0.4, pitch: 0.08, cheekYaw: 0.74 });
+        smile(K, h, R, 0.16, -0.355, -1.085, 0.072, 0.014);
         // Big round ears standing out at the top-sides: the mouse's tell from behind.
         [-1, 1].forEach((s) => roundEar(K, h, sph(R * 1.1, s * 1.3, 0.72), V(s * 0.62, 0.3, -0.72).normalize(),
           R * 0.56, R * 0.1, c.colors.primary, c.colors.secondary));
       },
       tail(K, sp, k, c) {
         // A thin tail curling out to the left.
-        const t = tube([[0, 0.1, 0.18], [-0.08, 0.16, 0.44], [-0.3, 0.26, 0.6], [-0.46, 0.46, 0.56], [-0.42, 0.62, 0.42]].map((p) => p.map((x) => x * k)),
-          0.035 * k, 0.02 * k, 16, 5);
+        const t = tube([[0, 0.1, 0.18], [-0.08, 0.16, 0.44], [-0.3, 0.26, 0.6], [-0.55, 0.5, 0.56], [-0.55, 0.77, 0.42], [-0.44, 0.73, 0.45]].map((p) => p.map((x) => x * k)),
+          0.038 * k, 0.026 * k, 16, 5);
         K.add(t.geo, c.colors.secondary, { parent: sp, ink: 0.015 });
+        K.add(ell(0.028 * k, 0.028 * k, 0.028 * k, 6, 4), c.colors.secondary, { at: t.end, parent: sp, ink: 0.014 });
       },
       gear: { square: true, lens: 0xc8f06a }
     },
@@ -963,23 +1076,29 @@ NK.roster = (function () {
       head(K, h, R, c) {
         K.add(ell(R, R * 0.92, R * 0.95, 18, 12), c.colors.primary, { parent: h });
         // White cheek ruff sweeping out to points.
-        [-1, 1].forEach((s) => K.add(new THREE.ConeGeometry(R * 0.26, R * 0.5, 8).rotateZ(s * -2.0), c.colors.secondary,
-          { at: sph(R * 0.82, s * 1.05, -0.36), parent: h, ink: 0.02 }));
+        for (const s of [-1, 1]) {
+          K.add(ell(R * 0.29, R * 0.146, R * 0.117, 8, 4), c.colors.secondary,
+            { at: [s * R * 0.688, -R * 0.357, -R * 0.594], rot: [0, -s * 0.59, s * 0.13], parent: h, ink: 0 });
+          K.add(new THREE.ConeGeometry(R * 0.158, R * 0.41, 7).rotateZ(s * -1.7), c.colors.secondary,
+            { at: [s * 0.84 * R, -R * 0.338, -R * 0.47], parent: h, ink: 0.01 });
+        }
         // A long, pointed muzzle with a black nose: fox, not bear, from the front.
-        K.add(taper(ell(R * 0.34, R * 0.26, R * 0.56, 12, 8), 0.45, 0.6), c.colors.secondary, { at: [0, -R * 0.3, -R * 0.72], parent: h, ink: 0.015 });
-        K.add(ell(R * 0.1, R * 0.08, R * 0.08, 8, 6), EYE, { at: [0, -R * 0.26, -R * 1.27], parent: h, ink: 0 });
+        K.add(taper(ell(R * 0.43, R * 0.3, R * 0.55, 12, 8), 0.64, 0.8), c.colors.secondary, { at: [0, -R * 0.3, -R * 0.72], parent: h, ink: 0.015 });
+        K.add(ell(R * 0.114, R * 0.089, R * 0.08, 8, 6), EYE, { at: [0, -R * 0.235, -R * 1.256], parent: h, ink: 0 });
         face(K, h, R, { mouth: false, yaw: 0.38, pitch: 0.12, brow: true, cheeks: false });
+        smile(K, h, R, 0.199, -0.434, -1.207, 0.087, 0.084);
         // Tall pointed ears with dark tips.
         [-1, 1].forEach((s) => ear(K, h, sph(R * 0.84, s * 0.5, 0.88), [-0.08, 0, -s * 0.3], (g) => {
           K.add(new THREE.ConeGeometry(R * 0.36, R * 0.9, 10).scale(1, 1, 0.58), c.colors.primary, { at: [0, R * 0.44, 0], parent: g });
-          K.add(new THREE.ConeGeometry(R * 0.15, R * 0.34, 8).scale(1, 1, 0.62), 0x4a2c1c, { at: [0, R * 0.74, 0.002], parent: g, ink: 0 });
+          K.add(new THREE.ConeGeometry(R * 0.19, R * 0.42, 8).scale(1, 1, 0.62), 0x4a2c1c, { at: [0, R * 0.73, 0.002], parent: g, ink: 0 });
           K.add(new THREE.ConeGeometry(R * 0.2, R * 0.52, 8).scale(1, 1, 0.3), c.colors.secondary, { at: [0, R * 0.34, -R * 0.13], parent: g, ink: 0 });
         }));
       },
       tail(K, sp, k, c) {
         // The big bushy tail sweeps up and out to the left, framing the head
         // instead of covering it — the fox's tell from behind.
-        const g = K.group([-0.06 * k, 0.2 * k, 0.26 * k], [0.9, 0, 0.75], sp);
+        const g = K.group([-0.06 * k, 0.2 * k, 0.26 * k], [0.49, 0, 0.75], sp);
+        K.motion(g, X_AXIS, 0.16, 0.32);
         K.add(ell(0.2 * k, 0.44 * k, 0.2 * k, 12, 10), c.colors.primary, { at: [0, 0.4 * k, 0], parent: g });
         K.add(ell(0.15 * k, 0.2 * k, 0.15 * k, 10, 8), c.colors.secondary, { at: [0, 0.8 * k, 0], parent: g });
       },
@@ -991,8 +1110,9 @@ NK.roster = (function () {
         K.add(ell(R, R * 0.94, R * 0.96, 18, 12), c.colors.primary, { parent: h });
         K.add(ell(R * 0.44, R * 0.32, R * 0.34, 12, 8), c.colors.secondary, { at: [0, -R * 0.28, -R * 0.72], parent: h, ink: 0.015 });
         K.add(ell(R * 0.16, R * 0.11, R * 0.1, 10, 6), EYE, { at: [0, -R * 0.12, -R * 1.04], parent: h, ink: 0 });
-        K.add(ell(R * 0.1, R * 0.12, R * 0.05, 8, 6), 0xff7a9a, { at: [0.04 * R, -R * 0.58, -R * 0.84], rot: [0.5, 0, 0], parent: h, ink: 0.01 });
-        face(K, h, R, { mouthPitch: -0.44, mouthW: 0.1, mouthSurf: 1.04, yaw: 0.38, pitch: 0.12 });
+        K.add(ell(R * 0.117, R * 0.162, R * 0.055, 8, 6), 0xff7792, { at: [0.035 * R, -R * 0.499, -R * 0.97], rot: [-0.57, 0, 0], parent: h, ink: 0.009 });
+        face(K, h, R, { mouth: false, yaw: 0.38, pitch: 0.12 });
+        smile(K, h, R, 0.23, -0.391, -1.061, 0.104, 0.046);
         // Big floppy ears hanging out from under the helmet, flared so they
         // show beside the head from behind.
         [-1, 1].forEach((s) => ear(K, h, sph(R * 1.04, s * 1.4, 0.36), [0.12, 0, s * 0.5], (g) => {
@@ -1000,7 +1120,10 @@ NK.roster = (function () {
         }));
       },
       tail(K, sp, k, c) {
-        K.bar([0, 0.14 * k, 0.2 * k], [0.16 * k, 0.46 * k, 0.36 * k], 0.055 * k, c.colors.primary, { parent: sp, ink: 0.02 });
+        const g = K.group([0, 0.14 * k, 0.2 * k], [0, 0, -0.64], sp);
+        K.motion(g, Z_AXIS, 0.2, 0.31);
+        K.bar([0, 0, 0], [0, 0.39 * k, 0.16 * k], 0.067 * k, c.colors.primary, { parent: g, ink: 0.02 });
+        K.add(ell(0.067 * k, 0.092 * k, 0.07 * k, 8, 4), c.colors.secondary, { at: [0, 0.42 * k, 0.17 * k], parent: g, ink: 0.014 });
       },
       gear: { helmet: true }
     },
@@ -1011,8 +1134,10 @@ NK.roster = (function () {
         // White face mask the eyes sit on.
         K.add(ell(R * 0.74, R * 0.64, R * 0.6, 14, 10), c.colors.secondary, { at: [0, -R * 0.08, -R * 0.44], parent: h, ink: 0.012 });
         face(K, h, R, { mouth: false, surf: 1.02, yaw: 0.32, pitch: 0.0, cheekSurf: 1.02 });
-        K.add(new THREE.ConeGeometry(R * 0.15, R * 0.34, 8).scale(1, 1, 0.6).rotateX(-Math.PI / 2), 0xff9a1f,
-          { at: [0, -R * 0.2, -R * 1.12], parent: h, ink: 0.015 });
+        K.add(taper(ell(R * 0.273, R * 0.147, R * 0.285, 10, 6), 0.35, 0.4), 0xff9a1f,
+          { at: [0, -R * 0.22, -R * 1.067], parent: h, ink: 0.011 });
+        K.add(ell(R * 0.166, R * 0.057, R * 0.152, 8, 4), 0xe86218,
+          { at: [0, -R * 0.318, -R * 1.081], parent: h, ink: 0.006 });
       },
       torso(K, sp, T, c) {
         // A round egg body: the penguin reads as one plump shape.
@@ -1025,8 +1150,9 @@ NK.roster = (function () {
         const y = T[1] * 2.1;
         K.add(new THREE.TorusGeometry(T[0] * 0.95, T[0] * 0.24, 6, 16).rotateX(Math.PI / 2), c.colors.accent, { at: [0, y, 0.03], parent: sp, ink: 0.02 });
         [0, 1].forEach((i) => {
-          const g = K.group([0.08, y - 0.02 - i * 0.06, T[2] * 0.9], [0.1 + i * 0.24, 1.05 + i * 0.3, 0], sp);
-          const len = 0.56 - i * 0.14;
+          const g = K.group([0.08, y - 0.02 - i * 0.06, T[2] * 0.9], [0.21 + i * 0.38, 1.02 + i * 0.23, 0], sp);
+          K.motion(g, X_AXIS, 0.2, i * 1.2);
+          const len = 0.66 - i * 0.14;
           K.add(rbox(0.17, 0.04, len, 0.018, 1), c.colors.accent, { at: [0, 0, len / 2 - 0.04], parent: g, ink: 0.02 });
           K.add(rbox(0.17, 0.046, 0.05, 0.012, 1), WHITE, { at: [0, 0, len - 0.12], parent: g, ink: 0 });
         });
@@ -1043,23 +1169,30 @@ NK.roster = (function () {
         K.add(ell(R * 0.8, R * 0.36, R * 0.52, 14, 8), c.colors.secondary, { at: [0, -R * 0.34, -R * 0.4], parent: h, ink: 0 });
         // Eyes on top: the frog's tell from behind is the two bumps.
         [-1, 1].forEach((s) => {
-          const b = V(s * R * 0.48, R * 0.6, -R * 0.24);
-          K.add(ell(R * 0.3, R * 0.3, R * 0.3, 14, 10), c.colors.primary, { at: b, parent: h });
+          const b = V(s * R * 0.49, R * 0.7, -R * 0.47);
+          K.add(ell(R * 0.35, R * 0.35, R * 0.34, 12, 8), c.colors.primary, { at: b, parent: h });
           const n = V(s * 0.25, 0.1, -1).normalize();
           const q = surfaceQ(n);
-          const ep = b.clone().addScaledVector(n, R * 0.24);
-          K.add(ell(R * 0.21, R * 0.21, R * 0.08, 12, 8), WHITE, { at: ep, q, parent: h, ink: 0 });
-          const pp = ep.clone().addScaledVector(n, R * 0.05);
-          K.add(ell(R * 0.11, R * 0.14, R * 0.05, 10, 6), EYE, { at: pp, q, parent: h, ink: 0 });
-          K.add(ell(R * 0.04, R * 0.04, R * 0.02, 6, 4), WHITE, { at: V(-R * 0.035, R * 0.05, R * 0.03).applyQuaternion(q).add(pp), q, parent: h, ink: 0 });
+          const eye = K.group(b.clone().addScaledVector(n, R * 0.313), null, h);
+          eye.quaternion.copy(q);
+          K.motion(eye);
+          K.add(ell(R * 0.226, R * 0.226, R * 0.08, 12, 8), WHITE, { parent: eye, ink: 0 });
+          K.add(ell(R * 0.131, R * 0.157, R * 0.05, 10, 6), EYE, { at: [0, 0, R * 0.075], parent: eye, ink: 0 });
+          K.add(ell(R * 0.048, R * 0.048, R * 0.02, 6, 4), WHITE, { at: [-R * 0.036, R * 0.062, R * 0.119], parent: eye, ink: 0 });
           // Goggle rims round each eye bump.
-          K.add(new THREE.TorusGeometry(R * 0.24, R * 0.055, 5, 14), TRIM, { at: b.clone().addScaledVector(n, R * 0.2), q, parent: h, ink: 0.012 });
+          K.add(new THREE.TorusGeometry(R * 0.252, R * 0.055, 5, 14), TRIM, { at: b.clone().addScaledVector(n, R * 0.273), q, parent: h, ink: 0.012 });
+          // A pair of leaf-green markings either side of the strap.
+          for (const a of [0.52, 0.95]) {
+            const d = sph(1, Math.PI + s * a, 0.58);
+            K.add(ell(R * 0.147, R * 0.078, R * 0.046, 8, 4), 0x278b54, {
+              at: [R * d.x * sc[0], R * d.y * sc[1], R * d.z * sc[2]], q: surfaceQ(d), parent: h, ink: 0
+            });
+          }
         });
         // The strap runs round the back only, from one eye rim to the other.
         band(K, h, R, 0.42, 0.14, c.colors.accent, R * 0.07, sc, 1.9);
-        const arc = new THREE.TorusGeometry(R * 0.42, R * 0.03, 4, 14, Math.PI * 0.8).rotateZ(Math.PI * 1.1);
-        K.add(arc, EYE, { at: [0, -R * 0.04, -R * 0.96], parent: h, rot: [-0.25, 0, 0], ink: 0 });
-        [-1, 1].forEach((s) => K.add(ell(R * 0.14, R * 0.08, R * 0.03, 8, 4), BLUSH, { at: V(s * R * 0.72, -R * 0.2, -R * 0.66), q: surfaceQ(V(s * 0.6, -0.1, -0.8)), parent: h, ink: 0 }));
+        smile(K, h, R, 0.47, -0.31, -0.933, 0.184, 0.04);
+        [-1, 1].forEach((s) => K.add(ell(R * 0.14, R * 0.08, R * 0.043, 8, 4), BLUSH, { at: V(s * R * 0.72, -R * 0.2, -R * 0.739), q: surfaceQ(V(s * 0.6, -0.1, -0.8)), parent: h, ink: 0 }));
       },
       gear: { none: true }
     },
@@ -1069,7 +1202,8 @@ NK.roster = (function () {
         K.add(ell(R, R * 0.95, R * 0.96, 18, 12), c.colors.primary, { parent: h });
         K.add(ell(R * 0.42, R * 0.3, R * 0.3, 12, 8), c.colors.secondary, { at: [0, -R * 0.3, -R * 0.78], parent: h, ink: 0.015 });
         K.add(ell(R * 0.15, R * 0.1, R * 0.09, 10, 6), EYE, { at: [0, -R * 0.16, -R * 1.04], parent: h, ink: 0 });
-        face(K, h, R, { mouthPitch: -0.48, mouthW: 0.09, mouthSurf: 1.06, yaw: 0.36, pitch: 0.1, brow: true, browPitch: 0.26, cheeks: false });
+        face(K, h, R, { mouth: false, yaw: 0.36, pitch: 0.1, brow: true, browPitch: 0.26, cheeks: false });
+        smile(K, h, R, 0.21, -0.404, -1.074, 0.097, 0.024);
         // Round ears on top.
         [-1, 1].forEach((s) => roundEar(K, h, sph(R * 0.98, s * 0.95, 0.86), V(s * 0.4, 0.35, -0.85).normalize(),
           R * 0.32, R * 0.15, c.colors.primary, c.colors.secondary));
@@ -1082,14 +1216,23 @@ NK.roster = (function () {
         K.add(rbox(R * 1.9, R * 1.62, R * 1.76, R * 0.4, 2), c.colors.primary, { parent: h });
         // Visor with glowing-blue eyes and a smile.
         K.add(rbox(R * 1.56, R * 0.62, R * 0.2, R * 0.14, 1), 0x1e2a44, { at: [0, R * 0.08, -R * 0.82], parent: h, ink: 0.015 });
-        [-1, 1].forEach((s) => K.add(rbox(R * 0.26, R * 0.3, R * 0.06, R * 0.08, 1), c.colors.secondary, { at: [s * R * 0.34, R * 0.1, -R * 0.93], parent: h, ink: 0 }));
+        [-1, 1].forEach((s) => {
+          const eye = K.group([s * R * 0.34, R * 0.1, -R * 0.93], null, h);
+          K.motion(eye);
+          K.add(rbox(R * 0.27, R * 0.33, R * 0.06, R * 0.085, 1), c.colors.secondary, { parent: eye, ink: 0 });
+          K.add(new THREE.BoxGeometry(R * 0.091, R * 0.09, R * 0.014), WHITE,
+            { at: [R * 0.049, R * 0.069, -R * 0.031], parent: eye, ink: 0 });
+        });
         K.add(new THREE.TorusGeometry(R * 0.16, R * 0.035, 4, 10, Math.PI).rotateZ(Math.PI), c.colors.secondary, { at: [0, -R * 0.36, -R * 0.89], parent: h, ink: 0 });
         // Ear bolts in the accent colour.
         [-1, 1].forEach((s) => K.add(new THREE.CylinderGeometry(R * 0.24, R * 0.24, R * 0.18, 12).rotateZ(Math.PI / 2), c.colors.accent, { at: [s * R * 0.98, 0, 0], parent: h, ink: 0.015 }));
         // Antenna with a bobble: the robot's tell from behind, plus a light
         // panel on the back of the head.
-        K.bar([0, R * 0.78, R * 0.05], [0, R * 1.5, R * 0.1], R * 0.05, TRIM, { parent: h, ink: 0.012 });
-        K.add(ell(R * 0.16, R * 0.16, R * 0.16, 10, 8), c.colors.accent, { at: [0, R * 1.58, R * 0.1], parent: h, ink: 0.015 });
+        const antenna = K.group([0, R * 0.78, R * 0.05], null, h);
+        K.motion(antenna, Z_AXIS, 0.19);
+        K.bar([0, 0, 0], [0, R * 0.72, R * 0.05], R * 0.05, TRIM, { parent: antenna, ink: 0.012 });
+        K.add(ell(R * 0.19, R * 0.19, R * 0.19, 10, 8), c.colors.accent, { at: [0, R * 0.8, R * 0.05], parent: antenna, ink: 0.015 });
+        K.add(new THREE.CylinderGeometry(R * 0.2, R * 0.2, R * 0.056, 10), c.colors.secondary, { at: [0, R * 0.8, R * 0.05], parent: antenna, ink: 0 });
         K.add(rbox(R * 1.1, R * 0.62, R * 0.1, R * 0.08, 1), 0x46597a, { at: [0, R * 0.05, R * 0.87], parent: h, ink: 0.012 });
         [0xff3b30, 0xffc41a, 0x2ee06a].forEach((col, i) => K.add(rbox(R * 0.2, R * 0.2, R * 0.06, R * 0.05, 1), col, { at: [(i - 1) * R * 0.3, R * 0.12, R * 0.93], parent: h, ink: 0 }));
         K.add(rbox(R * 0.8, R * 0.06, R * 0.05, R * 0.02, 1), c.colors.secondary, { at: [0, -R * 0.12, R * 0.93], parent: h, ink: 0 });
@@ -1109,21 +1252,27 @@ NK.roster = (function () {
         K.add(ell(R, R * 0.92, R * 0.98, 18, 12), c.colors.primary, { parent: h });
         // A big friendly snout with nostrils and two little fangs.
         K.add(ell(R * 0.64, R * 0.46, R * 0.56, 14, 10), c.colors.primary, { at: [0, -R * 0.26, -R * 0.66], parent: h });
-        K.add(ell(R * 0.52, R * 0.2, R * 0.42, 12, 6), c.colors.secondary, { at: [0, -R * 0.5, -R * 0.7], parent: h, ink: 0 });
+        K.add(ell(R * 0.55, R * 0.226, R * 0.486, 12, 6), c.colors.secondary, { at: [0, -R * 0.54, -R * 0.735], parent: h, ink: 0 });
         [-1, 1].forEach((s) => {
           K.add(ell(R * 0.06, R * 0.04, R * 0.04, 6, 4), 0x145e52, { at: [s * R * 0.2, -R * 0.1, -R * 1.18], parent: h, ink: 0 });
-          K.add(new THREE.ConeGeometry(R * 0.06, R * 0.14, 5).rotateX(Math.PI), WHITE, { at: [s * R * 0.26, -R * 0.5, -R * 1.06], parent: h, ink: 0.008 });
+          K.add(new THREE.ConeGeometry(R * 0.078, R * 0.159, 6).rotateX(Math.PI), WHITE, { at: [s * R * 0.309, -R * 0.455, -R * 1.131], parent: h, ink: 0.007 });
+          // A cheek scale and two temple scales flank the crest. They
+          // separate Rex's turquoise head from the tail at chase distance.
+          for (const [yaw, pitch, wide] of [[1.19, -0.21, 0.156], [2.39, 0.5, 0.184], [2.64, 0.68, 0.119]]) {
+            const n = sph(1, yaw * s, pitch);
+            K.add(ell(R * wide, R * wide * 0.68, R * 0.054, 7, 4), 0x15766c,
+              { at: [R * n.x, R * n.y * 0.92, R * n.z * 0.98], q: surfaceQ(n), parent: h, ink: 0 });
+          }
         });
-        const arc = new THREE.TorusGeometry(R * 0.36, R * 0.03, 4, 12, Math.PI * 0.8).rotateZ(Math.PI * 1.1);
-        K.add(arc, EYE, { at: [0, -R * 0.14, -R * 1.12], rot: [-0.35, 0, 0], parent: h, ink: 0 });
+        smile(K, h, R, 0.454, -0.467, -1.219, 0.178, 0.146);
         face(K, h, R, { mouth: false, yaw: 0.44, pitch: 0.26, brow: true, browPitch: 0.25, cheeks: false });
         // Chunky spikes from the crown down the back of the head: the dino's
         // tell. Only slightly flattened, so they still read as spikes when the
         // chase camera sees them end-on; the crown ones clear the head outline.
-        [[1.45, 0.5], [1.12, 0.58], [0.76, 0.54], [0.4, 0.46], [0.04, 0.36]].forEach((sp) => {
+        [[1.47, 0.7], [1.09, 0.78], [0.7, 0.66], [0.32, 0.52], [-0.05, 0.39]].forEach((sp) => {
           const n = sph(1, Math.PI, sp[0]);
-          K.add(new THREE.ConeGeometry(R * sp[1] * 0.5, R * sp[1] * 1.3, 6).scale(0.8, 1, 1), c.colors.accent,
-            { at: n.clone().multiplyScalar(R * 0.92), q: new THREE.Quaternion().setFromUnitVectors(Y_AXIS, n), parent: h, ink: 0.015 });
+          K.add(new THREE.ConeGeometry(R * sp[1] * 0.51, R * sp[1] * 1.32, 6).scale(0.86, 1, 0.88), c.colors.accent,
+            { at: n.clone().multiplyScalar(R * 1.029), q: new THREE.Quaternion().setFromUnitVectors(Y_AXIS, n), parent: h, ink: 0.015 });
         });
       },
       torso(K, sp, T, c) {
@@ -1135,10 +1284,16 @@ NK.roster = (function () {
       },
       tail(K, sp, k, c) {
         // A thick tail sweeping back and out to the right, over the rear wheel.
-        const t = tube([[0, 0.1, 0.12], [0.1, 0.12, 0.44], [0.32, 0.2, 0.72], [0.54, 0.34, 0.86]].map((p) => p.map((x) => x * k)),
+        const tail = K.group([0, 0.25 * k, 0.12 * k], null, sp);
+        K.motion(tail, Z_AXIS, 0.146);
+        const t = tube([[0, 0, 0], [0.13, 0.13, 0.3], [0.4, 0.386, 0.515], [0.602, 0.73, 0.49]].map((p) => p.map((x) => x * k)),
           0.16 * k, 0.05 * k, 12, 8);
-        K.add(t.geo, c.colors.primary, { parent: sp, ink: 0.022 });
-        K.add(ell(0.05 * k, 0.05 * k, 0.05 * k, 6, 4), c.colors.primary, { at: t.end, parent: sp, ink: 0.02 });
+        K.add(t.geo, c.colors.primary, { parent: tail, ink: 0.022 });
+        K.add(ell(0.05 * k, 0.05 * k, 0.05 * k, 6, 4), c.colors.primary, { at: t.end, parent: tail, ink: 0.02 });
+        [[0.181, 0.291, 0.38], [0.337, 0.461, 0.5], [0.454, 0.591, 0.512]].forEach(([x, y, z], i) => {
+          K.add(new THREE.ConeGeometry((0.088 - i * 0.011) * k, (0.218 - i * 0.032) * k, 6), c.colors.accent,
+            { at: [x * k, y * k, z * k], rot: [0.05, 0, 0.5], parent: tail, ink: 0.011 });
+        });
       },
       headScale: 1.08,
       gear: { pf: 0.8 }              // eyes sit high on a dino head, so the goggles go higher still
@@ -1150,13 +1305,14 @@ NK.roster = (function () {
         // Big round snout with nostrils on top.
         K.add(ell(R * 0.66, R * 0.46, R * 0.46, 14, 10), 0xc9b5f0, { at: [0, -R * 0.32, -R * 0.68], parent: h, ink: 0.015 });
         [-1, 1].forEach((s) => K.add(ell(R * 0.07, R * 0.05, R * 0.04, 6, 4), 0x5a4a86, { at: [s * R * 0.22, -R * 0.02, -R * 0.96], rot: [-0.9, 0, 0], parent: h, ink: 0 }));
-        const arc = new THREE.TorusGeometry(R * 0.3, R * 0.03, 4, 12, Math.PI * 0.8).rotateZ(Math.PI * 1.1);
-        K.add(arc, EYE, { at: [0, -R * 0.3, -R * 1.12], rot: [-0.2, 0, 0], parent: h, ink: 0 });
+        smile(K, h, R, 0.328, -0.535, -1.106, 0.16, 0.021);
+        for (const s of [-1, 1]) K.add(rbox(R * 0.124, R * 0.15, R * 0.079, R * 0.031, 1), WHITE,
+          { at: [s * 0.233 * R, -0.524 * R, -1.078 * R], rot: [-0.34, 0, s * 0.19], parent: h, ink: 0.005 });
         // Eyes sit just under the helmet rim, above the snout.
         face(K, h, R, { mouth: false, yaw: 0.36, pitch: 0.15, ew: 0.13, eh: 0.17, cheekPitch: -0.12, cheekYaw: 0.84 });
         // Small round ears poking up through the helmet: the hippo's tell from behind.
-        [-1, 1].forEach((s) => roundEar(K, h, sph(R * 1.12, s * 0.78, 0.9), V(s * 0.35, 0.45, -0.82).normalize(),
-          R * 0.2, R * 0.12, c.colors.primary, c.colors.secondary));
+        [-1, 1].forEach((s) => roundEar(K, h, sph(R * 1.156, s * 0.92, 0.946), V(s * 0.35, 0.45, -0.82).normalize(),
+          R * 0.266, R * 0.135, c.colors.primary, c.colors.secondary));
       },
       gear: { helmet: true }
     }
@@ -1230,7 +1386,7 @@ NK.roster = (function () {
     });
 
     if (fx.tail) fx.tail(K, spine, k, c);
-    return K.weld('driver');
+    return K.weld('driver', c.id);
   }
 
   /* ══ Glider ═════════════════════════════════════════════════════════════
@@ -1362,7 +1518,7 @@ NK.roster = (function () {
     body.add(glider);
 
     root.userData = {
-      wheels, steerWheels, body, driver,
+      wheels, steerWheels, body, driver, animateDriver: driver.children[0].userData.animateDriver,
       exhaust: spec.exhaust, rearContacts: spec.rearContacts,   // fresh per build: safe to keep
       glider, hoverPads, height,
       vehicleId: v.id, charId: c.id

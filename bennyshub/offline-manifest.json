@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "version": "379032efe33228830338c563a6aef6b0eced3aba309c9d23b176b474cd8bb0dd",
-  "totalBytes": 390914829,
+  "version": "fc51574545f770a4ba496338528d33dd18603531490da85c79e8c98a5a174a19",
+  "totalBytes": 391138056,
   "assets": [
     {
       "url": "./apps/games/BENNYSAYS/index.html",
@@ -15620,13 +15620,13 @@
     },
     {
       "url": "./apps/games/NARBEKART/css/nk.css",
-      "revision": "ba03e2c32d1d3434532c18e8de4ce1c4b01eae35b3635690db92381d83c4c593",
-      "bytes": 48772
+      "revision": "a4072fd61041764fa94454a9677673c77663bd72f93edf1988e1f5e3c6b345c7",
+      "bytes": 50817
     },
     {
       "url": "./apps/games/NARBEKART/index.html",
-      "revision": "c2257a7e2e2317f8de3a288c025f9e0c1be1666da5be4d8e7d47394351bad157",
-      "bytes": 3714
+      "revision": "d9d926a5a2010e115bdba2d12254a0eba3f8dd90b5b8fdfcc86e6c22810140a2",
+      "bytes": 3887
     },
     {
       "url": "./apps/games/NARBEKART/js/ai.js",
@@ -15634,9 +15634,14 @@
       "bytes": 2442
     },
     {
+      "url": "./apps/games/NARBEKART/js/art-ground.js",
+      "revision": "88db0323c31d46d9270d863a51ca67fa4f64df68ae2473014dd93bf47197e050",
+      "bytes": 19014
+    },
+    {
       "url": "./apps/games/NARBEKART/js/art-items.js",
-      "revision": "b204fbe3c283cb5beb79e82bc4d90fc38a415d93954845c80b6f1e105901ad34",
-      "bytes": 127271
+      "revision": "241651b5106287245eafe0df7e1e14e701debcbcf73fcea62c2683e7a9bbd860",
+      "bytes": 137488
     },
     {
       "url": "./apps/games/NARBEKART/js/art.js",
@@ -15645,13 +15650,13 @@
     },
     {
       "url": "./apps/games/NARBEKART/js/audio.js",
-      "revision": "7cb3a07cbf41eb69a95807f620a30646039b794525cf3192aa1e38833293aaa6",
-      "bytes": 208009
+      "revision": "142f09e0b14281730ab008bb1450ba461805bed591ef235fcf55b202a89f4f09",
+      "bytes": 209797
     },
     {
       "url": "./apps/games/NARBEKART/js/camera.js",
-      "revision": "f8e08c3fc916b317b4d5124fb3656566db05a982333a7fb0e5f450683bc9a6fe",
-      "bytes": 5040
+      "revision": "0d2724cb97054404c91c773b885e0e2b9cef301fdc99cfb96de6f8478c553408",
+      "bytes": 6983
     },
     {
       "url": "./apps/games/NARBEKART/js/constants.js",
@@ -15660,23 +15665,23 @@
     },
     {
       "url": "./apps/games/NARBEKART/js/controls.js",
-      "revision": "d5c075b9234ee51bd187a4e52fc6f32c2bbcdfc0072d0c9541b38229a4c8b041",
-      "bytes": 18328
+      "revision": "b397f708dc93c80fa63421f87c0b7fc880122f4d8a0029be8e6beffffc0d443c",
+      "bytes": 19297
     },
     {
       "url": "./apps/games/NARBEKART/js/game.js",
-      "revision": "4aae3dea06b81a08c2b751d233e6abb4fc56d0dd91af627eb7e4cf1c7274176a",
-      "bytes": 23422
+      "revision": "ae0596c275ad041f279ef4ced88d0582798e1914a3ea5949960960df30c65636",
+      "bytes": 28125
     },
     {
       "url": "./apps/games/NARBEKART/js/guide.js",
-      "revision": "1a6ffd6421f21371533a154fcb161f26c31e885824b6613b3a2efaeeb34b1cb1",
-      "bytes": 10949
+      "revision": "0ad6371e219b28b395366f0b1f51babfd973bcfac883dacfcf75eff4ddda6e3f",
+      "bytes": 11448
     },
     {
       "url": "./apps/games/NARBEKART/js/hud.js",
-      "revision": "3c3be7f383101e8b25bdefc8b1ceddbffb2189eb566615df55a4452a201082c2",
-      "bytes": 29477
+      "revision": "2ede2690550c892682c55f6bea2b4ebfb032fa3517b4471217ee2aa476f85ff6",
+      "bytes": 29851
     },
     {
       "url": "./apps/games/NARBEKART/js/input.js",
@@ -15690,13 +15695,23 @@
     },
     {
       "url": "./apps/games/NARBEKART/js/items.js",
-      "revision": "f41251002c2247e2b3e000866454452956331b21dda05a9a29880410ef815b6a",
-      "bytes": 13314
+      "revision": "d07ce34a661adcec6380de6c1e1f76b7002041d7da72ad20573106166b1c3f64",
+      "bytes": 14073
     },
     {
       "url": "./apps/games/NARBEKART/js/main.js",
-      "revision": "5273d1854480fcb6062b47d8912dee8e222389a1711d2d5f74ccfb232e84bc63",
-      "bytes": 8306
+      "revision": "1010ad9e099c1617b4f2e328c657ef0d6cfb7263e1e29f8c99c1fe9ac0dc5253",
+      "bytes": 8203
+    },
+    {
+      "url": "./apps/games/NARBEKART/js/props-champions.js",
+      "revision": "ba1f4540f33b0b5f25612fb5a6c698879a0ccb49c7c95fdc3b95bea309b38f58",
+      "bytes": 31696
+    },
+    {
+      "url": "./apps/games/NARBEKART/js/props-cosmic.js",
+      "revision": "3a0cdfef810fa0250f40799ff20ddc3d402dabdfcd9aea690e7804601ff69558",
+      "bytes": 25656
     },
     {
       "url": "./apps/games/NARBEKART/js/props-dream1.js",
@@ -15715,8 +15730,8 @@
     },
     {
       "url": "./apps/games/NARBEKART/js/props-moonlight.js",
-      "revision": "8f81cf6adc8cd6e4e42324f4ca620b5779a6c66456ee201d1febe0e99c642e80",
-      "bytes": 29729
+      "revision": "0cbd7e01d6ba5dadd2e13b2e41d152c6c3fce6823f23a32ca6b5052846dfea80",
+      "bytes": 30174
     },
     {
       "url": "./apps/games/NARBEKART/js/props-sunshine.js",
@@ -15725,23 +15740,28 @@
     },
     {
       "url": "./apps/games/NARBEKART/js/props-wonder.js",
-      "revision": "5fc7267dd0a7500ea54aa2586bc7523528a1bfbd74c57788cbc32bd518aaac91",
-      "bytes": 110390
+      "revision": "92d9f2f9e1bb634fd4bd0c4881012b43490d57d581e873c6945f554e5305031d",
+      "bytes": 120142
     },
     {
       "url": "./apps/games/NARBEKART/js/props-wonder2.js",
-      "revision": "23a53152b32d1a91db42878d5013f1c16c722e675a9c1dca6c3729a497224b04",
-      "bytes": 157982
+      "revision": "da61b42ac693f8b65de0d5ea738132450e24973d8d44f0e49d50eccc27c83535",
+      "bytes": 166592
     },
     {
       "url": "./apps/games/NARBEKART/js/race.js",
-      "revision": "d48c51885f88504ed3411d08205be25cfda202c387d53e0616f33bab314b5210",
-      "bytes": 36071
+      "revision": "d2d2a319137f111ee185c215f548233d1079ba2ebebdfe51cc9fdb85e657bdf6",
+      "bytes": 41236
     },
     {
       "url": "./apps/games/NARBEKART/js/roster.js",
-      "revision": "5d10e07bd9c788800e91326694bf5642738b4e23f78bebb5f6e501c7b8f21bd5",
-      "bytes": 75624
+      "revision": "887c0d33a868f2ca415a88147bae39b99c26ba3953d15f1955e4e65a15a6f324",
+      "bytes": 83516
+    },
+    {
+      "url": "./apps/games/NARBEKART/js/sections.js",
+      "revision": "15750f45664f41b05244c041e2fa111f50286ab48877686cc8bdd5dbf0fc359c",
+      "bytes": 10234
     },
     {
       "url": "./apps/games/NARBEKART/js/spline.js",
@@ -15750,8 +15770,8 @@
     },
     {
       "url": "./apps/games/NARBEKART/js/themes.js",
-      "revision": "9746810eeb64bb47ada6662601e76ebfcf6cc2869aec9c318caf7eb2b6a47f9b",
-      "bytes": 25930
+      "revision": "ab471f56207473e66ac5ae22b9add3155e7a1813636d30bbfd6deee59e4aff9f",
+      "bytes": 36327
     },
     {
       "url": "./apps/games/NARBEKART/js/three.min.js",
@@ -15760,23 +15780,23 @@
     },
     {
       "url": "./apps/games/NARBEKART/js/tracks.js",
-      "revision": "c13e3ea428004b68d43b40358e256b6ea80576a10abb80ce43634c6fd54bc317",
-      "bytes": 32567
+      "revision": "6d8356f6eb6a9433f40bd853f546027cbe9bb532419f8172d3f1fb64471d5e14",
+      "bytes": 63541
     },
     {
       "url": "./apps/games/NARBEKART/js/ui.js",
-      "revision": "07e9a9eeeb901a50301b9dea6b2c6d36ccc0e574ca28c83e92a99a5dcb754534",
-      "bytes": 76360
+      "revision": "f7a907fcc8bae47422db6b3405c2d917b658287429e9dbde663046c001ce49cb",
+      "bytes": 82640
     },
     {
       "url": "./apps/games/NARBEKART/js/util.js",
-      "revision": "a55c59c63d8febbe102c835043a6ae0b03b944394c07a122e8732ad4872e407c",
-      "bytes": 7305
+      "revision": "fc0258be800faadcff169782c1556e7cb10ea99188ae373fe5385d2d6d5c7d9c",
+      "bytes": 7283
     },
     {
       "url": "./apps/games/NARBEKART/js/world.js",
-      "revision": "5e3f6a335eae15da3c222ccc88efcd3bf774ee11b7918b2615d5492a02476781",
-      "bytes": 179125
+      "revision": "70135ed2e1a00366f721d20183b8b0cc0dc7d7dad2d92ea5e5c2ed4d4ff7f085",
+      "bytes": 212899
     },
     {
       "url": "./apps/games/NARBELOOPS/css/style.css",
@@ -20705,8 +20725,8 @@
     },
     {
       "url": "./apps/games/games.json",
-      "revision": "1f6c9bb2c18794b23e2b6bf9e13cc553ef077bf16e49f8a0f9343c6c52bf9347",
-      "bytes": 15600
+      "revision": "68b109e5d61573c973fd0d383068a11f45f52c7bd65c7d0d8895058eb0bbe989",
+      "bytes": 15593
     },
     {
       "url": "./apps/tools/calc/app.js",

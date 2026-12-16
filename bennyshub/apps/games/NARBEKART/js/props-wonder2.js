@@ -50,7 +50,7 @@ NK.propsWonder2 = (function () {
     dino: {
       near: ['cycad', 'tree_fern', 'horsetail', 'egg_nest', 'mossy_boulder', 'baby_dino', 'fossil_rock'],
       far: ['volcano_smoking', 'conifer_tall', 'mesa_green', 'pterodactyl_flock'],
-      landmarks: ['long_neck', 'triceratops_big'],
+      landmarks: ['long_neck', 'triceratops_big', 'valley_rex', 'stegosaurus'],
       hazards: { block: 'egg_block', roller: 'rolling_log', geyser: 'hot_spring', puddle: 'tar_puddle' }
     }
   };
@@ -2201,16 +2201,23 @@ NK.propsWonder2 = (function () {
       k.add(new THREE.SphereGeometry(1, 6, 4), c.skin, { s: [0.09, 0.09, 0.2], r: [0.6, 0, 0], p: [s * 0.42, 0.95, -0.46] }, body);
     });
     k.add(limb([[0, 0.62, 0.4], [0, 0.34, 0.92], [0.15, 0.14, 1.32], [0.38, 0.1, 1.58]], (t) => 0.33 * (1 - 0.82 * t), 8, 6), skinPaint(c, seed, 0.3), { jit: 0.03 }, body);
-    const hc = [0, 1.48, -0.24], hR = [0.48, 0.44, 0.52];
-    k.add(new THREE.SphereGeometry(1, 12, 8), skinPaint(c, seed + 1, 0.3), { s: hR, p: hc, jit: 0.02 }, head);
-    k.add(ico(1, 1), c.skin, { s: [0.35, 0.27, 0.32], p: [0, 1.38, -0.6], jit: 0.02 }, head);
-    happyFace(k, [0, 1.42, -0.42], [0.46, 0.42, 0.52], -1, head, { eye: 0.19, eyeUp: 0.45, eyeSide: 0.55, smileW: 0.36, smileY: -0.3, skin: c.skin });
+    const hc = [0, 1.48, -0.24], hR = [0.52, 0.49, 0.55];
+    k.add(new THREE.SphereGeometry(1, 14, 10), c.skin, { s: hR, p: hc, grad: .18 }, head);
+    k.add(ico(1, 2), (x,y) => y < 1.32 ? c.belly : mixHex(c.skin,c.belly,.23),
+      { s: [.39,.235,.345], p: [0,1.38,-.61] }, head);
+    for (const s of [-1,1]) {
+      valleyEye(k,head,[s*.28,1.66,-.583],s,.151);
+      k.add(ico(1,1),c.spot,{s:.031,p:[s*.108,1.482,-.91]},head);
+      k.add(ico(1,1),CHEEK,{s:[.087,.049,.05],p:[s*.38,1.46,-.59]},head);
+      for (const n of [-1,0,1]) k.add(ico(1,0),c.belly,{s:[.055,.045,.076],p:[s*.40+.098*n,.085,-.435+.043*n*n]},body);
+    }
+    k.add(tubeGeo([[-.21,1.341,-.898],[0,1.298,-.945],[.21,1.341,-.898]],.017,10,5),INK,{},head);
     // Soft rounded back plates from the crown of the head down to the tail.
     const plates = [[1.92, -0.28, 0.6, 1], [1.8, 0.05, 0.75, 1], [1.38, 0.38, 0.95, 0], [1.12, 0.58, 0.9, 0], [0.82, 0.78, 0.75, 0], [0.5, 1.0, 0.6, 0]];
     plates.forEach(([y, z, s, h]) => k.add(ico(1, 0), c.plate, { s: [0.05, 0.13 * s, 0.12 * s], p: [0, y, z] }, h ? head : body));
     const ph = r.range(0, TAU), piv = [0, 1.2, -0.12];
     rig(k, [body, head], LIT(), (g, t, M) => {
-      if (g === 1) aboutPivot(M, piv, 0.07 * Math.sin(2.1 * t + ph), 0, 0.06 * Math.sin(1.05 * t + ph));
+      if (g === 1) aboutPivot(M, piv, 0.095 * Math.sin(2.1 * t + ph), .31 * Math.sin(1.26*t + ph), 0.095 * Math.sin(1.05 * t + ph));
     }, 0.2);
     k.root.userData.faceRoad = true;
     return finish(k);
@@ -2417,15 +2424,140 @@ NK.propsWonder2 = (function () {
 
   /* ── Dino landmarks ─────────────────────────────────────────────────── */
 
+  // Shared details on the valley's two large roadside animals. Feet stay
+  // planted while a separate rig moves the face, jaw and tail.
+  function dinosaurFeet(k, x, z, h, radius, c) {
+    k.add(rod([x,0.34,z], [x,h,z+0.15],radius*.84,radius,9), c.skin);
+    k.add(ico(1,1), shade(c.skin,-.045), {p:[x,.46,z-.21],s:[radius*1.14,.48,radius*1.41]});
+    for(let i=-1;i<=1;i++) {
+      k.add(ico(1,0),0xffedbf,{p:[x+i*radius*.55,.3,z-radius*(i ? 1.25 : 1.48)],s:[radius*.31,.23,radius*.55]});
+    }
+  }
+
+  function valleyEye(k, head, p, s, r) {
+    const [x,y,z] = p;
+    // Set the whites into the face. Both pupils turn slightly toward
+    // the snout, so a face seen head-on also looks at the approaching kart.
+    const offset = (out,up,fwd) => [x+s*r*out,y+r*up,z-r*fwd];
+    const rot = [0,-s*.79,0];
+    k.add(ico(1,1), INK, {p,s:[r*.95,r*1.09,r*.39],r:rot}, head);
+    k.add(ico(1,1), 0xfff8de, {p:offset(.10,0,.10),s:[r*.85,r*.98,r*.39],r:rot},head);
+    k.add(ico(1,1), 0x292137, {p:offset(.19,-.04,.4),s:[r*.64,r*.75,r*.33],r:rot},head);
+    k.add(ico(1,1), WHITE, {p:offset(.33,.25,.66),s:r*.21},head);
+    k.add(ico(1,0), WHITE, {p:offset(.48,-.33,.5),s:r*.09},head);
+  }
+
+  prop('valley_rex', (r) => {
+    const k = new Kit(r), c = {skin:0x128c8d, belly:0xffda81, spot:0x096572, plate:0xff7c42};
+    const gaze = k.root.userData.animal = { turn:0, near:0 };
+    const head = new THREE.Group(), jaw = new THREE.Group(), tail = new THREE.Group();
+    const neck = [0,7.3,-1.6], hinge = [0,8,-3.1], hip = [0,5,2.3];
+    k.add(ico(1,2), (x,y,z) => z < -1.1 && y < 6 ? c.belly : c.skin,
+      {p:[0,5.25,.25],s:[2.35,2.35,3.9],r:[.31,0,0],grad:.18});
+    k.add(rod([0,5.8,-1],[0,8.7,-2.45],1.98,1.51,12),c.skin);
+    k.add(limb([hip,[.25,4.7,5],[1.3,4.05,7.9],[2.1,4.3,10.3],[2.35,4.9,11.4]],
+      t=>2*(1-t)+.17,16,9), c.skin, {grad:.23},tail);
+    for(const s of [-1,1]) {
+      const z = s*.68;
+      k.add(ico(1,1), c.skin, {p:[s*1.8,4.07,z+.5],s:[1.33,2.05,1.54],r:[.31,0,0],grad:.18});
+      k.add(rod([s*1.95,3.2,z-.275],[s*2,1.65,z+.72],.94,.73,9), c.skin);
+      dinosaurFeet(k,s*2,z+.56,2.2,.84,c);
+      for(let i=0;i<3;i++) {
+        k.add(ico(1,0), c.spot,{p:[s*(3.06-i*.09),4.42+i*.35,z+.16+i*.42],s:[.14,.39-i*.05,.24]});
+      }
+      k.add(limb([[s*1.65,6.12,-1.56],[s*2,5.39,-2.21],[s*2,5.52,-3]],t=>.38-.17*t,6,6),c.skin);
+      for(const u of [-1,1]) k.add(rod([s*2,5.52,-2.96],[s*2+.17*u,5.42,-3.46],.135,.045,6),0xffedbf);
+    }
+    // Broad snout, short nose ridges and a hinged, toothy grin.
+    k.add(ico(1,2), c.skin,{p:[0,8.85,-3.13],s:[2.32,2.27,2.12],grad:.2},head);
+    k.add(new THREE.SphereGeometry(1,16,10),c.skin,{p:[0,8.88,-5.13],s:[2.09,1.32,2.54],grad:.18},head);
+    k.add(ico(1,2),0x54233b,{p:[0,7.99,-5.36],s:[1.93,.35,2.02]},head);
+    k.add(ico(1,2),c.belly,{p:[0,7.52,-5],s:[1.9,.74,2.32]},jaw);
+    k.add(ico(1,2),0x822840,{p:[0,7.85,-5.18],s:[1.82,.49,2.1]},jaw);
+    k.add(ico(1,1),0xff7f89,{p:[0,8.08,-5.9],s:[1.31,.29,1.14]},jaw);
+    for (const s of [-1,1]) {
+      valleyEye(k,head,[s*1.85,9.46,-4.06],s,.68);
+      k.add(ico(1,1),c.spot,{p:[s*1.77,10.19,-3.93],s:[.45,.28,.92],r:[.12,0,0]},head);
+      k.add(ico(1,1),c.spot,{p:[s*1.22,9.14,-7.02],s:[.23,.21,.28]},head);
+      k.add(ico(1,1),0xff9070,{p:[s*2.11,8.45,-3.86],s:[.17,.22,.43]},head);
+      for(let i=0;i<5;i++){
+        const a=(i+.5)*Math.PI/10, x=s*1.8*Math.sin(a), z=-5.1-2.14*Math.cos(a);
+        k.add(rod([x,8.31,z],[x,7.59-(i%2)*.18,z],.32,.065,7),0xfff5da,{},head);
+      }
+    }
+    for (let i=-1;i<3;i++) {
+      k.add(ico(1,0),c.plate,{s:[.34,.8-i*.07,.65],p:[0,11.07-.22*i*i,-3.42+i*.88]},head);
+    }
+    const phase=r.range(0,TAU);
+    rig(k,[head,jaw,tail],LIT(),(g,t,M)=>{
+      const a = 1.03*t+phase, call = Math.max(0,Math.sin(a))**3;
+      if(g===2) return aboutPivot(M,hip,.055*Math.sin(1.5*a),.155*Math.cos(a),0);
+      aboutPivot(M,neck,.08*Math.cos(a)+.12*call-.15*gaze.near,.13*Math.sin(a*.7)+gaze.turn,.065*Math.sin(a+.5));
+      if(g===1) aboutPivot(M,hinge,-.22-.41*call-.085*gaze.near,0,0);
+    },3);
+    k.root.userData.faceRoad = true;
+    return finish(k);
+  });
+
+  prop('stegosaurus', (r) => {
+    const k=new Kit(r), c={skin:0x7089df, belly:0xffecc6, spot:0x4a54ab};
+    const gaze = k.root.userData.animal = { turn:0, near:0 };
+    const head=new THREE.Group(), tail=new THREE.Group(), hip=[0,3.9,4];
+    k.add(ico(1,2),(x,y)=> y<3.28 ? c.belly : c.skin,{p:[0,4.1,.8],s:[2.8,2.83,5.45],grad:.17});
+    for(const side of [-1,1]){
+      for(const z of [-2.05,3.67]){
+        dinosaurFeet(k,side*1.78,z,3.61,.9,c);
+        k.add(ico(1,1),c.skin,{s:[1.1,1.4,1.28],p:[side*1.75,3.72,z],grad:.21});
+      }
+      for(let j=-2;j<=2;j++) {
+        const a=j*.35;
+        k.add(ico(1,1),c.spot,{s:[.23,.55,.35],p:[side*2.32*Math.cos(a),5.51, .8+Math.sin(a)*4.7],r:[-.18,side*a,0]});
+      }
+    }
+    k.add(limb([hip,[0,3.61,6.81],[.62,3.71,9],[1.9,4.6,11.7]],t=>1.43*(1-t)+.22,14,8),c.skin,{grad:.2},tail);
+    for (const s of [-1,1]) for(const z of [9.68,10.8]) {
+      const x=.93+(z-9.68)*.46;
+      k.add(rod([x,4+(z-9.68)*.34,z],[x+1.67*s,4.84+(z-9.68)*.42,z+.86],.31,.04,7),0xffefbd,{},tail);
+    }
+    // Alternating rows of broad, amber-edged plates taper along the spine.
+    for(let i=0;i<12;i++){
+      const u = i/11, z = -4.1+u*12.6, a=Math.max(0,1-((z-.8)/5.45)**2);
+      const h=.54+1.33*Math.sin(Math.PI*u), y=z>5.6? 5.4-(z-5.6)*.32 : 4.1+2.78*Math.sqrt(a);
+      const s=i%2?1:-1;
+      k.add(new THREE.OctahedronGeometry(1,0),(x,b)=>b>y+.87*h?0xffcf48:0xf36942,
+        {s:[.43,h,.87*h],p:[s*.51,y+.42*h,z],r:[-.13,0,-s*.32]},z>5.6?tail:k.root);
+    }
+    const pivot=[0,3.7,-2.95];
+    k.add(limb([pivot,[0,3,-4.94],[0,2.62,-6.4]],t=>1.44-.71*t,7,8),c.skin,{},head);
+    k.add(ico(1,2),c.skin,{p:[0,2.62,-7],s:[1.18,1.09,1.58],grad:.22},head);
+    k.add(ico(1,1),c.belly,{p:[0,2.28,-7.85],s:[1.08,.63,1.07]},head);
+    for(const s of [-1,1]){
+      valleyEye(k,head,[s*.97,2.91,-7.48],s,.42);
+      k.add(ico(1,1),0x664151,{s:.118,p:[s*.42,2.64,-8.54]},head);
+    }
+    k.add(tubeGeo([[-.84,2.20,-8.5],[0,2,-8.81],[.84,2.20,-8.5]],.065,10,5),INK,{},head);
+    fernCrown(k,0,0,-8.44,8,2.37,.68,{a0:.93,curl:1.28,segs:6});
+    const phase=r.range(0,TAU);
+    rig(k,[head,tail],LIT(),(g,t,M)=>{
+      const a=t*.96+phase;
+      if(g) aboutPivot(M,hip,.07*Math.sin(a),.135*Math.sin(a*.72),0);
+      else aboutPivot(M,pivot,.08+.28*Math.cos(a)+.021*Math.sin(4*a)+gaze.near*.32,.12*Math.sin(a)+.7*gaze.turn,0);
+    },2.7);
+    k.root.userData.faceRoad=true;
+    return finish(k);
+  });
+
   /**
    * A gentle long-neck sauropod facing -Z with its feet at y = y0 (S = 1:
-   * head top ≈ 29.5 m above the feet). Body parts go into `body`, neck and
-   * head into `neck`. Returns the neck pivot, the neck height and the feet.
+   * head top ≈ 30 m above the feet). The neck, head and tail have their own
+   * pivots. Returns the foot positions for waterline ripples.
    */
   function sauropod(k, S, c, body, neck, y0) {
     const r = k.rng, seed = r.next() * 99;
+    const gaze = { turn:0, near:0 };
+    if (y0 === 0) k.root.userData.animal = gaze;
     const P = (x, y, z) => [x * S, y * S + y0, z * S];
-    const paint = skinPaint(c, seed, 1.7 * S, (x, y) => y < 9.0 * S + y0);
+    const paint = skinPaint(c, seed, 2.3 * S, (x, y) => y < 9.0 * S + y0);
     const plain = skinPaint(c, seed, 1.7 * S);
     k.add(ico(1, 2), paint, { s: [4.4 * S, 4.0 * S, 7.6 * S], p: P(0, 11, 1), jit: 0.03 }, body);
     const feet = [];
@@ -2437,31 +2569,46 @@ NK.propsWonder2 = (function () {
       for (let t = -1; t <= 1; t++) k.add(ico(1, 0), c.belly, { s: [0.38 * S, 0.3 * S, 0.3 * S], p: P(x + t * 0.75, 0.32, z - 1.55) }, body);
       feet.push([x * S, z * S]);
     });
-    k.add(limb([P(0, 12, 7.5), P(0, 10.5, 12), P(0.4, 7.5, 16), P(2, 5, 20), P(4.2, 4.2, 23)], (t) => S * (2.7 * Math.pow(1 - t, 0.9) + 0.22), 16, 8), plain, { jit: 0.03 }, body);
+    const tail = new THREE.Group(), head = new THREE.Group();
+    k.add(limb([P(0, 12, 7.5), P(0, 10.5, 12), P(0.4, 7.5, 16), P(2, 5, 20), P(4.2, 4.2, 23)], (t) => S * (2.7 * Math.pow(1 - t, 0.9) + 0.22), 16, 8), plain, { jit: 0.03 }, tail);
     const nk = [P(0, 12.5, -4.5), P(0, 16.5, -7.2), P(0, 21, -8.6), P(0, 25, -9.2), P(0, 27.2, -9.4)];
-    k.add(limb(nk, (t) => S * (2.6 - 1.25 * t), 14, 8), plain, { jit: 0.03 }, neck);
-    const hc = P(0, 28.1, -10.4), hR = [1.75 * S, 1.5 * S, 2.25 * S];
-    k.add(ico(1, 2), plain, { s: hR, p: hc, jit: 0.02 }, neck);
-    happyFace(k, hc, hR, -1, neck, { eye: 0.62 * S, eyeUp: 0.42, eyeSide: 0.62, smileW: 0.42, smileY: -0.28, skin: c.skin });
+    const neckPaint = skinPaint(c, seed, 2*S, (x,y,z) => z < (-6.1 - (y-y0)/S*.16)*S && Math.abs(x)<1.1*S);
+    k.add(limb(nk, (t) => S * (2.6 - 1.25 * t), 16, 12), neckPaint, { jit: 0.016 }, neck);
+    const hc = P(0, 28.1, -10.4), hR = [2.08 * S, 1.82 * S, 2.43 * S];
+    k.add(ico(1, 2), c.skin, { s: hR, p: hc, grad: .18 }, head);
+    k.add(ico(1,2),(x,y)=>y<27.48*S+y0 ? c.belly : mixHex(c.skin,c.belly,.25),
+      { p:P(0,27.76,-12.2),s:[1.82*S,1.12*S,1.52*S] },head);
+    for (const side of [-1,1]){
+      valleyEye(k,head,P(side*1.53,28.7,-11.59),side,.685*S);
+      k.add(ico(1,1),c.spot,{p:P(side*.62,28.22,-13.45),s:.169*S},head);
+      k.add(ico(1,1),CHEEK,{p:P(side*1.73,27.91,-11.71),s:[.23*S,.19*S,.32*S]},head);
+    }
+    k.add(tubeGeo([P(-1.22,27.56,-13.3),P(0,27.16,-13.53),P(1.22,27.56,-13.3)],.079*S,12,5),INK,{},head);
     // A row of soft round plates from the crown, down the neck and along the back.
     for (let i = 0; i < 6; i++) {
       const u = i / 6, a = nk[Math.min(3, Math.floor(u * 4))], b = nk[Math.min(4, Math.floor(u * 4) + 1)], f = (u * 4) % 1;
       const p = lerp3(a, b, f), rr = S * (2.6 - 1.25 * u);
       k.add(ico(1, 0), c.plate, { s: [0.25 * S, 0.55 * S, 0.5 * S], r: [0.5, 0, 0], p: [p[0], p[1] + rr * 0.45, p[2] + rr * 0.85] }, neck);
     }
-    k.add(ico(1, 0), c.plate, { s: [0.25 * S, 0.5 * S, 0.45 * S], p: [hc[0], hc[1] + hR[1] * 0.95, hc[2] + hR[2] * 0.3] }, neck);
+    for(let i=0;i<3;i++) k.add(ico(1,1),c.plate,{s:[.31*S,(.8-.12*i)*S,.58*S],p:P(0,29.78-i*i*.21,-10.73+.89*i)},head);
     for (let z = -2.5; z <= 9.5; z += 1.7) {
       const yt = 11 + 4.0 * Math.sqrt(Math.max(0, 1 - ((z - 1) / 7.6) ** 2));
       k.add(ico(1, 0), c.plate, { s: [0.3 * S, 0.6 * S, 0.55 * S], p: P(0, yt + 0.15, z) }, body);
     }
-    return { piv: nk[0], h: hc[1] + hR[1] - nk[0][1], feet };
+    const rump=P(0,12,7.5), phase=r.range(0,TAU);
+    rig(k,[body,neck,head,tail],LIT(),(g,t,M)=>{
+      const a=.68*t+phase;
+      if (g===0) return;
+      if (g===3) return aboutPivot(M,rump,.04*Math.sin(a),.17*Math.sin(a*.8),0);
+      aboutPivot(M,nk[0],-.09+.105*Math.cos(a),.12*Math.sin(a),.065*Math.sin(a*.8));
+      if (g===2) aboutPivot(M,nk[4],-.13+.12*Math.sin(a*1.3)-gaze.near*.22,.22*Math.sin(a*1.1)+gaze.turn,.06*Math.sin(a));
+    },4.6);
+    return feet;
   }
-  const STILL = { piv: [0, 0, 0], h: 1, ax: 0, az: 0, w: 0, ph: 0, kw: 0 };
 
   prop('long_neck', (r) => {
     const k = new Kit(r), c = DINO[r.int(0, DINO.length - 1)], body = new THREE.Group(), neck = new THREE.Group();
-    const q = sauropod(k, 1, c, body, neck, 0);
-    waver(k, [body, neck], LIT(), [STILL, { piv: q.piv, h: q.h, ax: 1.1, az: 0.5, w: 0.45, ph: r.range(0, TAU), kw: 0.6 }], 2);
+    sauropod(k, 1, c, body, neck, 0);
     fernCrown(k, -6.5, 0, -3, 7, 3.2, 0.7, { a0: 0.8, curl: 1.4, segs: 6 });
     fernCrown(k, 6.5, 0, 1.5, 6, 2.8, 0.6, { a0: 0.9, curl: 1.4, segs: 6 });
     k.root.userData.faceRoad = true;
@@ -2469,14 +2616,18 @@ NK.propsWonder2 = (function () {
   });
 
   prop('sauropod_wading', (r) => {
-    const k = new Kit(r), c = DINO[r.int(0, DINO.length - 1)], body = new THREE.Group(), neck = new THREE.Group(), S = 0.96;
-    const q = sauropod(k, S, c, body, neck, -3.4);
-    waver(k, [body, neck], LIT(), [STILL, { piv: q.piv, h: q.h, ax: 1.0, az: 0.45, w: 0.4, ph: r.range(0, TAU), kw: 0.6 }], 2);
-    // Ripples where the legs and tail meet the river.
-    q.feet.forEach(([x, z]) => {
-      k.add(new THREE.TorusGeometry(2.1, 0.17, 3, 16), 0xe6fbff, { r: [HALF_PI, 0, 0], p: [x, 0.06, z] });
-      k.add(new THREE.TorusGeometry(3.1, 0.12, 3, 18), 0xbfeaf2, { r: [HALF_PI, 0, 0], p: [x, 0.04, z] });
+    const k = new Kit(r), c = DINO[r.int(0, DINO.length - 1)], body = new THREE.Group(), neck = new THREE.Group();
+    const feet = sauropod(k, 1.16, c, body, neck, -3.4);
+    const ripples=feet.map(([x,z])=>{
+      const ring=new THREE.Group();
+      k.add(new THREE.TorusGeometry(2.47,0.145,3,18),0xe6fbff,{ r:[HALF_PI,0,0],p:[x,.09,z] },ring);
+      k.add(new THREE.TorusGeometry(3.36,0.09,3,18),0xbfeaf2,{ r:[HALF_PI,0,0],p:[x,.056,z] },ring);
+      return ring;
     });
+    rig(k,ripples,GLOW(),(i,t,M)=>{
+      const size=1+.13*Math.sin(t*1.82+i*1.36);
+      aboutPivot(M,[feet[i][0],0,feet[i][1]],0,0,0,size,1,size);
+    },.6);
     k.root.userData.faceRoad = true;
     return finishAt(k);
   });
@@ -2484,6 +2635,7 @@ NK.propsWonder2 = (function () {
   prop('triceratops_big', (r) => {
     const k = new Kit(r), c = DINO[r.int(0, DINO.length - 1)], seed = r.next() * 99, S = 0.82;
     const P = (x, y, z) => [x * S, y * S, z * S];
+    const gaze=k.root.userData.animal={ turn:0, near:0 };
     const paint = skinPaint(c, seed, 0.9 * S, (x, y) => y < 2.6 * S), plain = skinPaint(c, seed, 0.9 * S);
     k.add(ico(1, 2), paint, { s: [2.6 * S, 2.4 * S, 3.9 * S], p: P(0, 3.7, 0.6), jit: 0.03 });
     [[-1, -2.0], [1, -2.0], [-1, 3.0], [1, 3.0]].forEach(([s, z]) => {
@@ -2493,14 +2645,18 @@ NK.propsWonder2 = (function () {
       k.add(new THREE.CylinderGeometry(0.9 * S, 1.0 * S, 0.6 * S, 9), shade(c.skin, -0.06), { p: P(x, 0.3, z) });
       for (let t = -1; t <= 1; t++) k.add(ico(1, 0), c.belly, { s: 0.2 * S, p: P(x + t * 0.42, 0.18, z - 0.88) });
     });
-    k.add(limb([P(0, 4.2, 4.2), P(0, 3.4, 6.0), P(0.4, 2.2, 7.6), P(1.1, 1.4, 8.6)], (t) => S * (1.3 * (1 - t) + 0.14), 10, 7), plain, { jit: 0.03 });
+    const tail = new THREE.Group(), crest = new THREE.Group(), start = k.root.children.length;
+    k.add(limb([P(0, 4.2, 4.2), P(0, 3.4, 6.0), P(0.4, 2.2, 7.6), P(1.1, 1.4, 8.6)], (t) => S * (1.3 * (1 - t) + 0.14), 10, 7), plain, { jit: 0.03 },tail);
     // The frill: a big scalloped shield behind the head, ringed with knobs.
     const fc = P(0, 5.1, -3.0), FR = 3.1 * S, frill = c.plate;
-    const fg = twoSided(disc([0.45, 0.8, 1], 18, (a) => 1 + 0.07 * Math.cos(9 * a)));
+    const fg = twoSided(disc([0.45, 0.8, 1], 54, (a) => 1 + 0.058 * Math.cos(9 * a)));
     k.add(fg, (cx, cy, cz) => mixHex(c.skin, frill, U.clamp((Math.hypot(cx - fc[0], cy - fc[1], cz - fc[2]) / FR - 0.35) * 1.6, 0, 1)), { s: [FR, 1, FR], r: [-HALF_PI + 0.45, 0, 0], p: fc, jit: 0.03 });
     for (let i = 0; i < 9; i++) {
       const a = -0.15 + i / 8 * (Math.PI + 0.3), d = [Math.cos(a) * FR * 1.03, Math.sin(a) * FR * 1.03 * Math.cos(0.45), Math.sin(a) * FR * Math.sin(0.45)];
-      k.add(ico(1, 0), c.belly, { s: 0.3 * S, p: [fc[0] + d[0], fc[1] + d[1], fc[2] + d[2]] });
+      k.add(ico(1, 1), c.belly, { s: 0.28 * S, p: [fc[0] + d[0], fc[1] + d[1], fc[2] + d[2]] });
+      const row = t => [d[0]*t,fc[1]+d[1]*t,fc[2]+d[2]*t-.06];
+      k.add(ico(1,1),c.spot,{p:row(.748),s:[.42*S,.46*S,.132*S],r:[.45,0,a]});
+      k.add(ico(1,1),c.belly,{p:row(.774),s:[.23*S,.32*S,.17*S],r:[.45,0,a]});
     }
     // Head, beak, three rounded horns and a happy face.
     const hc = P(0, 3.7, -4.3), hR = [1.45 * S, 1.35 * S, 1.8 * S];
@@ -2514,7 +2670,18 @@ NK.propsWonder2 = (function () {
     };
     horn(P(0, 4.3, -5.55), [0, 1, -0.45], 0.8 * S, 0.3 * S);
     [-1, 1].forEach((s) => horn(P(s * 0.7, 4.65, -4.75), [s * 0.22, 0.85, -1], 2.0 * S, 0.3 * S));
-    happyFace(k, hc, hR, -1, null, { eye: 0.5 * S, eyeUp: 0.32, eyeSide: 0.66, smileW: 0.42, smileY: -0.38, skin: c.skin, nose: false });
+    for(const s of [-1,1]){
+      valleyEye(k,k.root,P(1.07*s,3.87,-5.37),s,.47*S);
+      k.add(ico(1,1),CHEEK,{s:[.23*S,.134*S,.25*S],p:P(1.24*s,3.34,-4.95)});
+      k.add(ico(1,1),c.spot,{s:.094*S,p:P(.29*s,3.6,-6.035)});
+    }
+    crest.add(...k.root.children.slice(start));
+    const phase = r.range(0,TAU), pivot=P(0,4,-2.7), rump=P(0,4.2,4.1);
+    rig(k,[crest,tail],LIT(),(g,t,M)=>{
+      const a=t+phase;
+      if(g) aboutPivot(M,rump,.1*Math.cos(a),.23*Math.sin(a*1.32),0);
+      else aboutPivot(M,pivot,-.13+.23*Math.cos(a)+.16*gaze.near,.18*Math.sin(a*.72)+gaze.turn,.06*Math.sin(a));
+    },1.6);
     k.root.userData.faceRoad = true;
     return finish(k);
   });

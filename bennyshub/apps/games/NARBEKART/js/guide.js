@@ -7,7 +7,7 @@ NK.guide = (function () {
   let objectSerial = 0;
   const ALL = [0, 1, 2, 3, 4];
   const invincible = (r) => r.starT > 0 || r.megaT > 0 || r.jetT > 0;
-  const ahead = (R, r, s) => U.loopDelta(r.s, s, R.L);
+  const ahead = (R, r, s) => R.world.arcGap ? R.world.arcGap(r.s, s) : U.loopDelta(r.s, s, R.L);
 
   function evaluate(R, r, horizonSec) {
     const horizon = U.clamp(horizonSec || 3.2, 0.5, 12);
@@ -82,6 +82,7 @@ NK.guide = (function () {
       const items = NK.items ? NK.items.objects(R) : (R.itemObjects || []);
       items.forEach((o) => {
         if (o.ownerIdx === r.idx || o.dead || o.type === 'horn') return;
+        if (r.route && R.world.routeAt(o.s, o.x) && R.world.routeAt(o.s, o.x) !== r.route) return;
         if (!objectIds.has(o)) objectIds.set(o, ++objectSerial);
         const id = 'item:' + objectIds.get(o);
         const d = ahead(R, r, o.s), relativeSpeed = speed - (o.v || 0);
@@ -104,6 +105,7 @@ NK.guide = (function () {
       (F.itemRows || []).forEach((row) => reward(row.s, row.lanes, 20, 'box'));
     (F.padRows || []).forEach((row) => reward(row.s, row.lanes, 12, 'boost pad'));
     (F.boostPads || []).forEach((row) => reward(row.s, row.lanes, 12, 'boost pad'));
+    if (R.world.pieces) (R.world.pieces.rings || []).forEach((row) => reward(row.s, row.lanes, 17, 'boost ring'));
     if (r.coins < C.COIN_MAX) {
       const coinCounts = new Uint8Array(C.LANE_COUNT);
       (F.coins || []).forEach((coin) => {
@@ -132,6 +134,9 @@ NK.guide = (function () {
       const d = ahead(R, r, other.s);
       if (d > 0 && d < Math.min(lead, speed * 1.3)) scores[C.laneOf(other.x)] -= 5;
     });
+    if (r.route) ALL.forEach(l => {
+      if (l < r.route.minLane || l > r.route.maxLane) scores[l] = -Infinity;
+    });
     return { scores, threats, reasons, arrivals, identities, featureProgress, speed, horizon };
   }
 
@@ -143,7 +148,8 @@ NK.guide = (function () {
       return { dir: 0, active: false, targetLane: from, danger: false, reason: 'clear', id: null, benefit: 0 };
     let state = states.get(r);
     if (!state) { state = { next: -1, target: from, result: null, lock: null }; states.set(r, state); }
-    if (R.time >= state.next || !state.result) {
+    if (R.time >= state.next || !state.result || state.route !== r.route) {
+      if (state.route !== r.route) { state.lock = null; state.route = r.route; }
       const E = evaluate(R, r, 3.6);
       const handling = U.clamp(r.stats && r.stats.handlingMul || 1, 0.9, 1.1);
       // Use the slow steering setting for the promise made by guidance.
@@ -179,7 +185,7 @@ NK.guide = (function () {
       const benefit = Math.max(0, E.scores[best] - E.scores[from]);
       const reason = danger ? dangerThreats[0].reason : E.reasons[best];
       const reachable = Math.abs(C.laneX(best) - r.x) / lateralSpeed + 0.35 <= E.arrivals[best];
-      const usefulFeature = ['box', 'power pad', 'boost pad'].includes(reason) && reachable && benefit >= 8;
+      const usefulFeature = ['box', 'power pad', 'boost pad', 'boost ring'].includes(reason) && reachable && benefit >= 8;
       const safeDirection = !pathUnsafe[best] && (!danger || Math.abs(C.laneX(best) - r.x) / lateralSpeed <= deadline);
       const purposeful = safeDirection && (danger || usefulFeature);
       const event = danger ? dangerThreats[0] : { id: E.identities[best], progress: E.featureProgress[best] };

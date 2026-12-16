@@ -375,6 +375,7 @@
 
   const ROAD_STYLES = {
     asphalt: { base: '#5c5f6e', edge: '#f7f5ee', lane: '#f7f5ee', center: '#ffc21a', kerb: '#d7263d' },
+    turf:    { base: '#14705f', edge: '#ffffff', lane: '#b9ddd5', center: '#ffd23f', kerb: '#d93d54' },
     rainbow: { base: '#170a3a', edge: '#7ff6ff', lane: '#ffffff', center: '#fff3a0', kerb: '#7ff6ff' },
     ice:     { base: '#a6d6ec', edge: '#ffffff', lane: '#1d5bbf', center: '#1d5bbf', kerb: '#2f6fe0' },
     candy:   { base: '#f29abf', edge: '#ffffff', lane: '#ffffff', center: '#e8174f', kerb: '#e8174f' },
@@ -383,7 +384,7 @@
   };
 
   /**
-   * @param {string|object} style 'asphalt'|'rainbow'|'ice'|'candy'|'stone'|'sand',
+   * @param {string|object} style 'asphalt'|'turf'|'rainbow'|'ice'|'candy'|'stone'|'sand',
    *        or a theme road object { style, base, edge, lane, center }
    * @param {object} [colors] { base, edge, lane, center, kerb } (css or hex numbers)
    */
@@ -485,6 +486,36 @@
   }
 
   const SURFACE = {
+    // Gridiron Stadium. Mown stripes follow the road. Soft chalk runs
+    // under the lane paint, with the brighter hashes confined to the edges.
+    turf(g, c, r) {
+      g.fillStyle = c.base;
+      g.fillRect(0, 0, RW, RH);
+      const band = RH / 4, stripe = 0.13 * PYM;
+      for (let i = 0; i < 4; i++) {
+        const y = i * band;
+        if (i % 2 === 0) {
+          g.fillStyle = 'rgba(155,219,90,0.13)';
+          g.fillRect(0, y, RW, band);
+        }
+        g.fillStyle = 'rgba(246,255,233,0.28)';
+        g.fillRect(xpx(-EDGE_X), y, 2 * EDGE_X * PXM, stripe);
+        g.fillStyle = 'rgba(246,255,233,0.60)';
+        for (const side of [-1, 1]) {
+          const x = xpx(side * (EDGE_X - 0.92)) - 0.39 * PXM;
+          for (let j = 1; j < 5; j++) g.fillRect(x, y + j * band / 5, 0.78 * PXM, stripe);
+        }
+      }
+      // Small tufts and flattened wheel paths. No new per-frame materials.
+      for (let i = 0; i < 4400; i++) {
+        const x = r.range(0, RW), y = r.range(0, RH - 9);
+        g.fillStyle = r.chance(0.5) ? 'rgba(185,231,127,0.14)' : 'rgba(3,48,47,0.19)';
+        g.fillRect(x, y, 2.3, r.range(3, 8));
+        g.fillRect(x + 3.5, y + 2, 1.7, 5);
+      }
+      wear(g, '5,39,47', 0.1);
+    },
+
     asphalt(g, c, r) {
       g.fillStyle = c.base; g.fillRect(0, 0, RW, RH);
       patches(g, r, 70, 40, 130, ['rgba(255,255,255,0.05)', 'rgba(255,255,255,0)'], ['rgba(0,0,0,0.08)', 'rgba(0,0,0,0)']);
@@ -2048,14 +2079,30 @@
    */
   const TEAMS = [[P.red, P.white], [P.blue, P.yellow], [P.green, P.white], [P.violet, P.yellow], [P.orange, P.blue]];
 
-  /** One blobby spectator, added as painted geometries to `out`. */
+  /** Animal fans in racing colours. Their ears read from the starting grid.
+   * All details are welded into the existing two moving crowd rows. */
   function spectator(out, x, y, z, r) {
     const col = r.pick(PARTY), t = r.range(0.9, 1.15);
-    out.push(A.paint(ellipsoid(0.27, 0.34 * t, 0.23, 7, 5).translate(x, y + 0.34 * t, z), col));
-    out.push(A.paint(new THREE.IcosahedronGeometry(0.21, 0).translate(x, y + 0.8 * t, z - 0.02), col));
-    [-1, 1].forEach((s) => out.push(A.paint(new THREE.OctahedronGeometry(0.055, 0).translate(x + s * 0.08, y + 0.84 * t, z - 0.2), P.white)));
+    const kind = Math.floor(t * 100) % 4, fur = [0xffe6c1,0xe07639,0xe9f1ff,0xb68154][kind];
+    const top = y + .8 * t;
+    const part = (geo,colour) => out.push(A.paint(geo,colour));
+    part(new THREE.IcosahedronGeometry(1,0).scale(.29,.37*t,.23).translate(x,y+.34*t,z),col);
+    part(new THREE.IcosahedronGeometry(1,0).scale(.32,.28,.27).translate(x,top,z-.02),fur);
+    for(const s of [-1,1]){
+      const ear = new THREE.OctahedronGeometry(1,0);
+      if (kind===2) ear.scale(.091,.235,.084).rotateZ(-s*.23);
+      else if(kind===1) ear.scale(.147,.173,.1).rotateZ(-s*.37);
+      else ear.scale(.132,.13,.108);
+      part(ear.translate(x+s*.177,top+(kind===2 ? .31 : .185),z),fur);
+      part(new THREE.OctahedronGeometry(1,0).scale(.04,.062,.045).translate(x+s*.107,top+.04,z-.24),INK);
+    }
+    part(new THREE.OctahedronGeometry(1,0).scale(.157,.1,.084).translate(x,top-.065,z-.234),P.cream);
+    part(new THREE.OctahedronGeometry(.046,0).translate(x,top-.032,z-.302),P.dark);
     if (r.chance(0.5)) {
-      [-1, 1].forEach((s) => out.push(A.paint(tube([x + s * 0.22, y + 0.5 * t, z], [x + s * 0.36, y + 1.05 * t, z - 0.06], 0.06, 5), col)));
+      for(const s of [-1,1]){
+        part(tube([x+s*.22,y+.5*t,z],[x+s*.374,y+1.02*t,z-.06],.07,4),col);
+        part(new THREE.OctahedronGeometry(.11,0).translate(x+s*.374,y+1.02*t,z-.06),fur);
+      }
     }
     if (r.chance(0.12)) {
       out.push(A.paint(tube([x + 0.3, y + 0.4, z], [x + 0.3, y + 1.7, z], 0.025, 4), P.dark));
@@ -2109,9 +2156,177 @@
     g.userData = {
       kind: 'grandstand',
       /** Crowd bounce; optional, costs nothing if never called. */
-      anim(t) { crowds[0].position.y = Math.abs(Math.sin(t * 4.2)) * 0.07; crowds[1].position.y = Math.abs(Math.sin(t * 4.2 + 1.3)) * 0.07; }
+      anim(t) {
+        for(let i=0;i<2;i++){
+          crowds[i].position.y = Math.max(0,Math.sin(t*5.7+i*1.6)) * .14;
+          crowds[i].position.x = Math.sin(t*2.8+i*.8)*.039;
+        }
+      }
     };
     return finish(g);
+  }
+
+  // These dimensions include the overhangs. Origin at the top of the deck,
+  // local -Z towards the circuit, the same frame as the building it carries.
+  const pads = {
+    grandstand:   { w: 23,   d: 10.8, z: 2.9 },
+    pit_building: { w: 28.6, d: 11.6, z: 4.5 },
+    billboard:    { w: 10.7, d: 3.1,  z: 0.3 }
+  };
+  const flightPaint = {
+    starlight: [0x6444cc, 0xfa67d5, 0x49faff, 0x6366ff],
+    asteroid:  [0xe46922, 0xffbb32, 0x80ffff, 0x059aff],
+    saturn:    [0x19739e, 0x6affea, 0xfff79b, 0xff673e],
+    supernova: [0x96368f, 0xffad33, 0xfff3ae, 0xff376c]
+  };
+
+  /** A flight deck with outboard lift pods. The whole set of exhaust cones
+   * shares one pivot at the nozzle exits so the mouths never drift apart. */
+  function flightDeck(kind, id) {
+    const { w, d, z } = pads[kind];
+    const sign = kind === 'billboard', unit = sign ? 0.55 : 1;
+    const [paint, stripe, core, tip] = flightPaint[id];
+    const shell = 0xe0ebff, dark = 0x1c2442, alloy = 0x6273a1;
+    const solids = [], lights = [], flames = [];
+    const add = (list, geo, colour, x, y, p) => list.push(A.paint(geo.translate(x, y * unit, p), colour));
+    function slab(width, depth, height, y, colour) {
+      const r = Math.min(1.25 * unit, depth * .2), a = width / 2, b = depth / 2;
+      const path = new THREE.Shape();
+      path.moveTo(-a+r, -b);
+      path.lineTo(a-r,-b); path.lineTo(a,-b+r); path.lineTo(a,b-r); path.lineTo(a-r,b);
+      path.lineTo(-a+r,b); path.lineTo(-a,b-r); path.lineTo(-a,-b+r); path.closePath();
+      const geo = new THREE.ExtrudeGeometry(path, {depth:height * unit, bevelEnabled:false}).rotateX(-Math.PI/2);
+      add(solids, geo, colour, 0, y - height, z);
+    }
+    slab(w, d, .45, 0, shell);
+    slab(w - .2, d - .2, .42, -.44, paint);
+    slab(w - .85, d - .8, .96, -.85, dark);
+    slab(w - 2, d - 1.2, .42, -1.8, alloy);
+    slab(w - 4, d - 1.6, .38, -2.2, dark);
+    // Docking lights, diagonal ties and corner beacons face the driver.
+    const ports = sign ? 3 : kind === 'grandstand' ? 7 : 9;
+    const gap = (w-6*unit) / ports;
+    for (let i = 0; i < ports; i++) {
+      const x = (i - (ports-1)/2)*gap;
+      add(lights,new THREE.BoxGeometry(gap*.6,.33*unit,d-.74),core,x,-1.32,z);
+      if (i) add(solids,new THREE.BoxGeometry(.3*unit,1.03*unit,d-.6).rotateZ(-.42),alloy,x-gap/2,-1.32,z);
+    }
+    for (const s of [-1,1]) {
+      const xs = s*(w/2-.83*unit);
+      for (const p of sign ? [z] : [z - d/2 + 1.28, z + d/2 - 1.28]) {
+        const ring = (top, bottom, y, height, colour, lit) => {
+          const geo = new THREE.CylinderGeometry(top*unit,bottom*unit,height*unit,12);
+          add(lit ? lights : solids,geo,colour,xs,y,p);
+        };
+        ring(.92,1.38,.16,.82,shell);
+        ring(.52,.65,.68,.28,stripe,true);
+        ring(1.42,1.42,-.79,1.12,paint);
+        ring(1.47,1.47,-.69,.29,stripe,true);
+        ring(1.44,.9,-1.77,.87,shell);
+        ring(.88,.88,-2.35,.46,alloy);
+        ring(.91,1.35,-2.91,.76,dark);
+        ring(1.36,1.38,-3.28,.2,stripe,true);
+        ring(1.38,1.32,-3.49,.25,alloy);
+        const jet = new THREE.CylinderGeometry(1.11*unit, .03, 3.16*unit, 12, 4);
+        flames.push(paintBy(jet, (_,y) => y > unit ? 0xffffff : y > -.1*unit ? core : tip)
+          .translate(xs, -1.56*unit, p));
+      }
+      if (!sign) {
+        // A pair of vertical stabilisers with inset navigation strips.
+        add(solids,bar([0,-.8,0],[0,1.7,1.1],.57,1.48),paint,xs,.04,z+1.2);
+        add(lights,bar([0,.5,.57],[0,.88,.74],.6,1.5),stripe,xs,.04,z+1.2);
+        add(lights,new THREE.BoxGeometry(.3,.32,d-3),core,s*(w/2-.52),-1.3,z);
+      }
+    }
+    const g = new THREE.Group(), unlit = A.mat.basic(0xffffff,{vertexColors:true});
+    g.add(A.part(concat(solids),A.mat.lambertV(),{cast:true}),new THREE.Mesh(concat(lights),unlit));
+    const plume = new THREE.Mesh(concat(flames),unlit);
+    plume.position.y = -3.6*unit;
+    g.add(plume);
+    if (!sign) {
+      keep(plume);
+      g.userData.anim = t => { plume.scale.y = .9 + .1*Math.sin(5.6*t) + .05*Math.sin(9*t); };
+    }
+    return g;
+  }
+
+  // A level base that reaches the lowest ground sample. Contrasting caps,
+  // cross braces and piles remain visible on the downhill side.
+  function foundation(kind, id, clearanceAt) {
+    const { w, d, z } = pads[kind];
+    const g = new THREE.Group(), sign = kind === 'billboard';
+    const candy = id === 'candy', moon = id === 'moonbase';
+    const wood = ['jungle','dino','shores','dunes','spooky','reef'].includes(id);
+    const beam = candy ? 0xb64464 : wood ? 0x835136 : 0x343c58;
+    const trim = candy ? 0xffedcd : wood ? 0xe2aa61 : moon ? 0xff9332 : 0xdbe3f3;
+    const cap = sign ? .21 : .45;
+    const block = (x,y,p,a,b,c,colour) => g.add(lp(new THREE.BoxGeometry(a,b,c),colour,{pos:[x,y,p],cast:true}));
+    block(0,-cap/2,z,w,cap,d,trim);
+    block(0,-cap-.12,z,w-.4,.24,d-.32,beam);
+    if (id === 'toybox' && !sign) {
+      // Snap-together blocks under the playroom bleachers.
+      const colours = [0xef4354,0xffbf25,0x119ccf,0x2db866];
+      const columns = kind === 'grandstand' ? 8 : 10, width = (w-.6)/columns;
+      for (let i=0;i<columns;i++) {
+        const x = (i-(columns-1)*.5)*width, p = z-d/2+.8;
+        const height = clearanceAt(x,p)+.28, colour = colours[i%4];
+        block(x,-height/2,p,width-.05,height,1.85,colour);
+        for (const side of [-1,1]) g.add(lp(new THREE.CylinderGeometry(.39,.39,.21,10)
+          .rotateX(Math.PI/2),colour,{pos:[x+side*width*.23,-.85,p-.99],cast:true}));
+      }
+    }
+    const n = sign ? 1 : kind === 'grandstand' ? 4 : 5;
+    const span = (w-2)/n, foot = moon ? 1.27 : .87;
+    for (let i = 0; i <= n; i++) {
+      const x = (i-n/2)*span;
+      for (const p of [z-d/2+.87,z+d/2-.87]) {
+        const floor = -clearanceAt(x,p), y = floor-.48;
+        const height = -y;
+        block(x,y/2,p,foot,height,foot,beam);
+        block(x,-cap-.24,p,foot+.26,.44,foot+.26,trim);
+        if (moon) {
+          block(x,-1.18,p,1.66,.71,1.66,0xd8e3f5);
+          block(x,-1.24,p,1.69,.24,1.69,0x2185a9);
+          g.add(lp(new THREE.CylinderGeometry(1.02,1.54,.95,8),0x667397,{pos:[x,floor+.08,p],cast:true}));
+          g.add(lp(new THREE.CylinderGeometry(1.03,1.03,.17,8),trim,{pos:[x,floor+.51,p]}));
+        } else if (!sign) block(x,floor,p,1.33,.58,1.33,wood ? 0x554333 : beam);
+        if (i && !sign) {
+          const a = x - span/2, base = Math.max(y+.1,-4);
+          for (const side of [-1,1]) g.add(lp(bar([a,-cap,p],[a+side*span*.5,base,p],.31),beam,{cast:true}));
+        }
+      }
+    }
+    if (candy && !sign) {
+      // Icing drips and gumdrops along the lip of the wafer base.
+      for (let i=0;i<19;i++) {
+        const x=(i-9)*(w-1.2)/18;
+        g.add(lp(ellipsoid(.63,i%2 ? .39 : .64,.27,8,5),trim,{pos:[x,-.26,z-d/2]}));
+        if (i%2===0) g.add(lp(ellipsoid(.36,.41,.36,8,5),[0xe94475,0x47d9af,0xffa522][i%3],{pos:[x,.11,z-d/2+.36]}));
+      }
+    }
+    if (moon && !sign) {
+      for (let i=-3;i<=3;i++) block(i*2.4,-.23,z-d/2,1.3,.22,.08,0x8ffaff);
+    }
+    return g;
+  }
+
+  // The end wall is the largest face visible on the approach to the grid.
+  function insignia(g, id) {
+    const orbital = flightPaint[id] || id === 'moonbase';
+    const accent = flightPaint[id]?.[1] || (id === 'candy' ? 0xff709a : 0xffc343);
+    for (const s of [-1,1]) {
+      const x = s*10.43;
+      const badge = (geo,colour,offset) => g.add(lp(geo.rotateY(s*Math.PI/2),colour,
+        {pos:[x+s*offset,1.97,5.12],cast:true}));
+      badge(new THREE.CylinderGeometry(1.43,1.43,.12,20).rotateX(Math.PI/2),0xfff5d7,0);
+      badge(new THREE.CylinderGeometry(1.27,1.27,.14,20).rotateX(Math.PI/2),0x293052,.05);
+      if (orbital) {
+        badge(ellipsoid(.72,.72,.23,12,8),accent,.14);
+        badge(new THREE.TorusGeometry(.93,.095,6,24).scale(1.22,.43,1).rotateX(.85).rotateZ(s*.46),0xe9fcff,.17);
+      } else {
+        badge(new THREE.ExtrudeGeometry(starShape(1.11,.59,5),{depth:.1,bevelEnabled:false}),accent,.13);
+      }
+    }
   }
 
   function billboard(rng, text2) {
@@ -2496,6 +2711,7 @@
   A.drone = drone;
   A.DRONE_BODY_Y = DRONE_BODY_Y;
   A.startGantry = startGantry;
+  A.grid = { pads, flightDeck, foundation, insignia };
   A.podium = podium;
   A.trophy = trophy;
   A.glider = glider;

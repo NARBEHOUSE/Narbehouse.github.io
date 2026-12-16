@@ -126,9 +126,10 @@ NK.main = (function () {
     onFrame: fn => frames.push(fn), onBeforeView: fn => before.push(fn), perf,
     get renderer() { return renderer; }, get scene() { return scene; } };
   NK.perf = perf;
-  function boot() {
+  async function boot() {
     if (window.NK_AUTOBOOT === false) return;
     try {
+      await hubGraphics.ready;
       init(); NK.game.init({ renderer, scene }); NK.ui.init();
       api.onFrame(dt => { NK.ui.tick(dt); NK.controls.tick(dt); NK.game.update(dt); });
       api.onBeforeView(i => NK.game.beforeView(i));

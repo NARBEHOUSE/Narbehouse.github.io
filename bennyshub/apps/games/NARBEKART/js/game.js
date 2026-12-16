@@ -11,15 +11,39 @@ NK.game = (function () {
   let progress = object(U.load('progress', {}));
   progress.cups = Object.assign({ nofail: 1, open: 1 }, object(progress.cups));
   const CUP_COUNT = NK.tracks.CUPS.length;
-  progress.cups.nofail = U.clamp(+progress.cups.nofail || 1, 1, CUP_COUNT); progress.cups.open = U.clamp(+progress.cups.open || 1, 1, CUP_COUNT);
+  for (const mode of ['nofail', 'open']) {
+    const count = Number(progress.cups[mode]);
+    progress.cups[mode] = Number.isInteger(count) ? U.clamp(count, 1, CUP_COUNT) : 1;
+  }
   progress.mirror = progress.mirror === true;
   let trophies = object(U.load('trophies', {})), best = object(U.load('best', {}));
+  // Only the original sixteen courses changed shape. Keep this list fixed so
+  // a later cup or an unrelated record can never be swept into this migration.
+  if (U.load('layout-version', 1) < 2) {
+    const rebuilt = ['meadow','shores','candy','dunes','frost','spooky','lava','starlight',
+      'jungle','isles','reef','dino','toybox','carnival','neon','factory'];
+    let changed = false;
+    for (const id of rebuilt) {
+      if (Object.hasOwn(best, id)) { delete best[id]; changed = true; }
+      for (const cl of C.CLASS_ORDER) U.remove('ghost-' + id + '-' + cl);
+    }
+    if (changed) U.save('best', best);
+    U.save('layout-version', 2);
+  }
+  // The trophy and unlock saves are separate. Recover an interrupted write
+  // before checking the player's saved cup, track and speed on every load.
+  if (applyCupResults()) U.save('progress', progress);
   let picks = object(U.load('picks', {}));
+  // The preference survives a reload. The actual draw belongs to this session
+  // only, so a restart uses the same field and a new selection rolls again.
+  const randomVehicle = [picks.p1?.kart === 'random', picks.p2?.kart === 'random'];
+  let randomTrack = picks.trackId === 'random', randomCupTracks = null;
+  const menuRng = U.rng(Date.now());
   const pick = (p, fallback) => ({ charId: NK.roster.character(object(p).char || fallback).id, vehicleId: NK.roster.vehicle(object(p).kart || 'kart').id });
-  const session = { players: 1, mode: C.MODES[picks.mode] ? picks.mode : 'nofail', type: ['gp','single','tt'].includes(picks.type) ? picks.type : 'gp',
-    classId: C.CLASSES[picks.classId] ? picks.classId : 'easy', picks: [pick(picks.p1,'pip'), pick(picks.p2,'rusty')],
-    cupId: NK.tracks.CUPS.some(c => c.id === picks.cupId) ? picks.cupId : 'sunshine',
-    trackId: NK.tracks.TRACKS[picks.trackId] ? picks.trackId : 'meadow', gp: null };
+  const session = { players: 1, mode: Object.hasOwn(C.MODES, picks.mode) ? picks.mode : 'nofail', type: ['gp','single','tt'].includes(picks.type) ? picks.type : 'gp',
+    classId: Object.hasOwn(C.CLASSES, picks.classId) ? picks.classId : 'easy', picks: [pick(picks.p1,'pip'), pick(picks.p2,'rusty')],
+    cupId: picks.cupId, trackId: picks.trackId, gp: null };
+  checkPicks();
   let scene, renderer, W, R, views = [], demo = true, paused = false, phase = 'menu', clock = 0, hudT = 0;
   let lastResults = null, preview = null, podium = null, gpRoster = null, ghost = null, recording = [], recordAt = 0;
   const listeners = {};
@@ -27,9 +51,53 @@ NK.game = (function () {
   const snapshot = v => JSON.parse(JSON.stringify(v));
   function setPhase(p) { if (phase !== p) { phase = p; emit('phase', p); } }
   function savePicks() {
-    picks = { p1: { char: session.picks[0].charId, kart: session.picks[0].vehicleId }, p2: { char: session.picks[1].charId, kart: session.picks[1].vehicleId },
-      mode: session.mode, type: session.type, classId: session.classId, cupId: session.cupId, trackId: session.trackId };
+    const player = i => ({ char: session.picks[i].charId, kart: randomVehicle[i] ? 'random' : session.picks[i].vehicleId });
+    picks = { p1: player(0), p2: player(1), mode: session.mode, type: session.type, classId: session.classId,
+      cupId: session.cupId, trackId: randomTrack ? 'random' : session.trackId };
     U.save('picks', picks);
+  }
+  function unlockedTracks() {
+    const cups = NK.tracks.CUPS.slice(0, progress.cups[session.mode]);
+    return [...new Set(cups.flatMap(c => c.tracks))].filter(id => NK.tracks.TRACKS[id]);
+  }
+  function checkPicks() {
+    const cups = NK.tracks.CUPS.slice(0, progress.cups[session.mode]);
+    if (session.cupId !== 'random' && !cups.some(c => c.id === session.cupId)) session.cupId = cups[0].id;
+    if (!cups.some(c => c.tracks.includes(session.trackId))) session.trackId = cups[0].tracks[0];
+    if (session.classId === 'mirror' && !progress.mirror) session.classId = 'easy';
+  }
+  function drawCup() {
+    const pool = unlockedTracks(), tracks = [];
+    if (pool.length < 4) return null;
+    while (tracks.length < 4) tracks.push(pool.splice(menuRng.int(0, pool.length - 1), 1)[0]);
+    return tracks;
+  }
+  function setPick(i, pk) {
+    i = i === 1 ? 1 : 0;
+    const p = session.picks[i];
+    if (pk.charId) p.charId = NK.roster.character(pk.charId).id;
+    if (pk.vehicleId) {
+      randomVehicle[i] = pk.vehicleId === 'random';
+      p.vehicleId = randomVehicle[i] ? menuRng.pick(NK.roster.VEHICLES).id : NK.roster.vehicle(pk.vehicleId).id;
+    }
+    savePicks();
+    return p.vehicleId;
+  }
+  function setTrack(id) {
+    const track = id === 'random' ? menuRng.pick(unlockedTracks()) : id;
+    if (!NK.tracks.TRACKS[track]) return;
+    randomTrack = id === 'random';
+    session.trackId = track;
+    savePicks();
+    return track;
+  }
+  function setCup(id) {
+    const tracks = id === 'random' ? drawCup() : NK.tracks.CUPS.find(c => c.id === id)?.tracks;
+    if (!tracks) return;
+    randomCupTracks = id === 'random' ? tracks : null;
+    session.cupId = id;
+    savePicks();
+    return tracks.slice();
   }
   function layout() {
     if (session.players !== 2 || demo) return 'single';
@@ -77,15 +145,14 @@ NK.game = (function () {
     const humans = session.picks.slice(0, session.players).map(p=>Object.assign({ oneSwitch: session.players === 2 || !!(U.sm() && U.sm().getSettings().autoScan) },p));
     const used = humans.map(p=>p.charId), cpus = [];
     if (session.type !== 'tt') {
-      NK.roster.CHARACTERS.filter(c=>!used.includes(c.id)).forEach((c,i)=>cpus.push({ charId:c.id, vehicleId:NK.roster.VEHICLES[i%4].id }));
+      NK.roster.CHARACTERS.filter(c=>!used.includes(c.id)).forEach((c,i)=>cpus.push({ charId:c.id, vehicleId:NK.roster.VEHICLES[i%NK.roster.VEHICLES.length].id }));
       while (cpus.length + humans.length < C.RACERS) cpus.push({ charId:NK.roster.CHARACTERS[cpus.length%12].id, vehicleId:'kart' });
     }
     return { humans, cpus: cpus.slice(0,C.RACERS-humans.length) };
   }
   function trackId() {
     if (session.type !== 'gp') return session.trackId;
-    const cup = NK.tracks.CUPS.find(c=>c.id === session.cupId) || NK.tracks.CUPS[0];
-    return cup.tracks[(session.gp ? session.gp.race : 1)-1];
+    return session.gp.tracks[session.gp.race - 1];
   }
   function loadRace() {
     cleanRace(); demo = false; paused = false; lastResults = null; hudT = 0;
@@ -99,7 +166,9 @@ NK.game = (function () {
     AU.musicTempo(1); AU.music(W.theme.music || W.track.theme);
     R.humans.forEach(h=>AU.engine(h.human).start(h.vehicleId,session.players===2?(h.human===0?-1:1):0));
     if (R.timeTrial) loadGhost();
-    NK.hud.pop(-1, W.track.name, 'lap');
+    const lowGravity = W.track.gravity < 1;
+    NK.hud.pop(-1, W.track.name + (lowGravity ? '\nLow gravity' : ''), 'course');
+    if (lowGravity) U.speakIfIdle('Low gravity. Longer jumps.');
   }
   function loadAttract() {
     cleanRace(); demo = true; paused = false; clock = 0;
@@ -125,7 +194,7 @@ NK.game = (function () {
     humanEvent('coin',h=>AU.coin(h.coins,soundFor(h)));
     // Coins held at a Power Box improve the item (NK.items.odds) and are spent on it.
     humanEvent('coinsSpent',(h,n)=>{ if(n>=3) NK.hud.pop(h.human,'COIN BONUS!','good'); });
-    humanEvent('boost',(h,src)=>{ if(src==='pad') AU.boostPad(soundFor(h)); });
+    humanEvent('boost',(h,src)=>{ if(src==='pad'||src==='ring') AU.boostPad(soundFor(h)); });
     humanEvent('turbo',(h,level)=>{ AU.turbo(level,soundFor(h)); NK.hud.pop(h.human,'TURBO!','good'); });
     humanEvent('driftLevel',(h,level)=>AU.driftLevel(level,soundFor(h)));
     humanEvent('trick',h=>{ AU.trick(soundFor(h)); NK.hud.pop(h.human,'TRICK!','good'); });
@@ -139,6 +208,14 @@ NK.game = (function () {
       if(NK.hud.splash) NK.hud.splash(h.human,style);
     });
     humanEvent('loop',h=>{ if(AU.whoosh) AU.whoosh(soundFor(h)); });
+    // Brief first-lap labels. Never call out a route like a steering order.
+    const pieces = { corkscrew:'Corkscrew', halfpipe:'Half-pipe', tunnel:'Tunnel', ring:'Boost ring', split:'Fork' };
+    for (const name of Object.keys(pieces)) humanEvent(name, (h,side) => {
+      if (R.time < (h.nextPieceAt || 0)) return;
+      h.nextPieceAt = R.time + 3;
+      if (name !== 'ring' && name !== 'split' && AU.whoosh) AU.whoosh(soundFor(h));
+      if (h.lap === 1) NK.hud.pop(h.human, name === 'split' ? (side < 0 ? 'Left route' : 'Right route') : pieces[name], 'feature');
+    });
     humanEvent('fall',h=>{ AU.fall(soundFor(h)); NK.hud.pop(h.human,'RESCUE ON THE WAY','lap'); });
     humanEvent('rescued',h=>AU.drone(soundFor(h)));
     humanEvent('place',(h,old,now)=>{ if(R.time>5) (now<old?AU.placeUp:AU.placeDown)(soundFor(h)); });
@@ -177,6 +254,25 @@ NK.game = (function () {
     U.save(ghostKey(),{charId:h.charId,vehicleId:h.vehicleId,samples:recording});
   }
   function trophy(mode,cl,cup) { return object(object(trophies[mode])[cl])[cup]||null; }
+  function applyCupResults() {
+    const medal = result => ['gold','silver','bronze'].includes(result);
+    let changed = false;
+    for (const mode of Object.keys(C.MODES)) {
+      NK.tracks.CUPS.forEach((cup,i)=>{
+        if (i+1 < progress.cups[mode] || i+1 === CUP_COUNT) return;
+        const qualified = C.CLASS_ORDER.some(cl=>{
+          const result = trophy(mode,cl,cup.id);
+          return medal(result) || (result === 'done' && !C.MODES[mode].unlockNeedsPodium);
+        });
+        if (qualified) { progress.cups[mode] = i+2; changed = true; }
+      });
+    }
+    if (!progress.mirror && NK.tracks.CUPS.slice(0,2).every(c=>medal(trophy('open','fast',c.id)))) {
+      progress.mirror = true;
+      changed = true;
+    }
+    return changed;
+  }
   function awardCup() {
     const gp=session.gp, awards=[];
     const rank={done:0,bronze:1,silver:2,gold:3};
@@ -189,15 +285,19 @@ NK.game = (function () {
         const old=trophy(session.mode,session.classId,session.cupId);
         if(!old||rank[kind]>rank[old]) trophies[session.mode][session.classId][session.cupId]=kind;
       }
-      // Finishing a cup (top three in Open) opens the next one.
-      if(session.mode==='nofail'||i<3) {
-        const at=NK.tracks.CUPS.findIndex(c=>c.id===session.cupId);
-        if(at>=0) progress.cups[session.mode]=Math.max(progress.cups[session.mode]||1,Math.min(CUP_COUNT,at+2));
-      }
     });
-    // Mirror keeps its original condition: a Fast Open trophy in the first two cups.
-    progress.mirror=progress.mirror||NK.tracks.CUPS.slice(0,2).every(c=>['gold','silver','bronze'].includes(trophy('open','fast',c.id)));
-    U.save('trophies',trophies); U.save('progress',progress); return awards;
+    applyCupResults();
+    const savedTrophies = U.save('trophies',trophies);
+    const savedProgress = U.save('progress',progress);
+    gp.saved = savedTrophies && savedProgress;
+    return awards;
+  }
+  // Leaving during the finish animation used to discard a completed cup.
+  // Only settle early on exit, once every human has crossed the final line.
+  function saveFinishedCup() {
+    const gp = session.gp;
+    if (!gp || gp.random || gp.done || gp.race !== gp.of || !R || demo || R.scored) return;
+    if (R.humans.length && R.humans.every(r=>r.finished)) scoreRace();
   }
   function scoreRace() {
     const order=R.standings(), gp=session.gp;
@@ -209,7 +309,7 @@ NK.game = (function () {
         row.total+=C.POINTS[i]||0; row.lastPlace=i+1;
       });
       gp.standings.sort((a,b)=>b.total-a.total||a.lastPlace-b.lastPlace); gp.done=gp.race===gp.of;
-      if(gp.done) gp.trophies=awardCup();
+      if(gp.done && !gp.random) gp.trophies=awardCup();
     }
     return {track:W.track.id,cupId:session.cupId,mode:session.mode,classId:session.classId,type:session.type,
       order:order.map((r,i)=>({place:i+1,name:r.name,charId:r.charId,human:r.human,
@@ -220,8 +320,9 @@ NK.game = (function () {
   function startSession() {
     if(session.players===2&&session.type==='tt') session.type='single';
     if(session.type==='gp') {
-      const cup=NK.tracks.CUPS.find(c=>c.id===session.cupId)||NK.tracks.CUPS[0];
-      session.gp={race:1,of:cup.tracks.length,standings:[],done:false,trophies:[]}; gpRoster=roster();
+      const random = session.cupId === 'random';
+      const tracks = random ? (randomCupTracks || setCup('random')) : NK.tracks.CUPS.find(c => c.id === session.cupId).tracks;
+      session.gp={race:1,of:tracks.length,tracks:tracks.slice(),random,standings:[],done:false,trophies:[]}; gpRoster=roster();
     }
     else session.gp=null;
     savePicks(); loadRace();
@@ -253,7 +354,12 @@ NK.game = (function () {
     const s=studio(), group=new THREE.Group(), stage=NK.art.podium(); group.add(stage);
     const positions=stage.userData.spots;
     session.gp.standings.slice(0,3).forEach((row,i)=>{ const mesh=NK.roster.build(row.charId,row.vehicleId); mesh.position.copy(positions[i]); group.add(mesh); });
-    const cup=NK.art.trophy(session.gp.trophies[0]&&session.gp.trophies[0].trophy||'gold'); cup.position.set(0,0.2,-4.5); cup.scale.setScalar(2.2); group.add(cup); s.add(group);
+    const medal = session.gp.trophies[0]?.trophy;
+    if (medal && medal !== 'done') {
+      const cup=NK.art.trophy(medal);
+      cup.position.set(0,0.2,-4.5); cup.scale.setScalar(2.2); group.add(cup);
+    }
+    s.add(group);
     podium={group,view:{camera:new THREE.PerspectiveCamera(48,1,0.1,100),scene:s,showcase:true},time:0};
     AU.music('podium'); setPhase('podium'); applyViews();
   }
@@ -286,6 +392,7 @@ NK.game = (function () {
     refreshLayout();
     if(preview) {
       preview.model.rotation.y=0.35+Math.sin(clock*0.7)*0.42;
+      preview.model.userData.animateDriver?.(clock, 0);
       const cam=preview.view.camera;
       const slot=NK.main.showcaseRect();
       if(slot) {
@@ -299,7 +406,9 @@ NK.game = (function () {
       }
     }
     if(podium) {
-      podium.time+=dt; NK.camera.podium(podium.view,new THREE.Vector3(NK.main.showcaseRect()?0:5,0,0),podium.time); return;
+      podium.time+=dt;
+      podium.group.children.forEach((model, i) => model.userData.animateDriver?.(podium.time + i * 0.55, 0));
+      NK.camera.podium(podium.view,new THREE.Vector3(NK.main.showcaseRect()?0:5,0,0),podium.time); return;
     }
     if(!R||paused) return;
     R.update(dt);
@@ -311,7 +420,7 @@ NK.game = (function () {
       else if(h.finished) NK.camera.finish(view,h,dt);
       else NK.camera.chase(view,h,dt,false);
     });
-    W.update(dt,demo?clock:R.time,views[0].camera.position);
+    W.update(dt,demo?clock:R.time,views[0].camera.position,R.racers);
     if(demo) return;
     if(R.timeTrial&&R.phase==='racing') sampleGhost();
     if(!lastResults) R.humans.forEach(h=>{
@@ -339,28 +448,34 @@ NK.game = (function () {
     W.setPadGlow(!demo);
   }
   function resetProgress() {
+    randomCupTracks = null;
     progress={cups:{nofail:1,open:1},mirror:false}; trophies={}; best={};
+    checkPicks();
     U.save('progress',progress); U.save('trophies',trophies); U.save('best',best);
     Object.keys(NK.tracks.TRACKS).forEach(id=>C.CLASS_ORDER.forEach(cl=>U.remove('ghost-'+id+'-'+cl)));
   }
   const api={ settings,
-    init(o) { renderer=o.renderer; scene=o.scene; AU.init(); AU.setSfx(data.sfx); AU.setMusic(data.music); loadAttract(); },
+    init(o) {
+      renderer=o.renderer; scene=o.scene; AU.init(); AU.setSfx(data.sfx); AU.setMusic(data.music); loadAttract();
+      window.addEventListener('pagehide', e=>{ if (!e.persisted) saveFinishedCup(); });
+    },
     update,beforeView,effectiveLayout:layout,usesPhoneLayout:()=>NK.main.isPhoneViewport(), get session(){return snapshot(session);},
-    setPlayers(n){session.players=n===2?2:1;}, setMode(id){if(C.MODES[id]) session.mode=id;savePicks();},
+    setPlayers(n){session.players=n===2?2:1;},
+    setMode(id){if(Object.hasOwn(C.MODES,id) && session.mode !== id) { session.mode=id; randomCupTracks=null; checkPicks(); } savePicks();},
     setType(id){if(['gp','single','tt'].includes(id)) session.type=id;savePicks();},
     setClass(id){if(C.CLASSES[id]) session.classId=id;savePicks();},
-    setPick(i,pk){const p=session.picks[i===1?1:0];if(pk.charId)p.charId=NK.roster.character(pk.charId).id;if(pk.vehicleId)p.vehicleId=NK.roster.vehicle(pk.vehicleId).id;savePicks();},
-    setCup(id){if(NK.tracks.CUPS.some(c=>c.id===id))session.cupId=id;savePicks();},
-    setTrack(id){if(NK.tracks.TRACKS[id])session.trackId=id;savePicks();},
+    setPick, setCup, setTrack,
     lastPicks:()=>snapshot(picks),unlocked:{cups:mode=>progress.cups[mode]||1,get mirror(){return progress.mirror;}},
     trophy,bestTime,setPreview,startSession,nextRace,restartRace:loadRace,
-    quitToMenu(){session.gp=null;lastResults=null;gpRoster=null;NK.controls.stop();loadAttract();},
+    quitToMenu(){saveFinishedCup();session.gp=null;lastResults=null;gpRoster=null;NK.controls.stop();loadAttract();},
     pause,resume,isRacing:()=>!demo&&!!R&&!lastResults,isPaused:()=>paused,phase:()=>phase,
     steer(i,d){if(R&&!demo&&!paused)R.setSteer(i,d);},targetLane(i,n){if(R&&!demo&&!paused)R.setTargetLane(i,n);},
     pressed(i){if(R&&!demo&&!paused)R.pressed(i);},lane:i=>R&&R.humans[i]?R.humans[i].lane:2,cue,
+    laneRange:i=>R&&!demo&&R.humans[i]?.route || null,
     results:()=>lastResults,resetProgress,on(name,fn){(listeners[name]||(listeners[name]=[])).push(fn);return()=>{listeners[name]=listeners[name].filter(f=>f!==fn);};}
   };
   NK.debug={
+    unlockedTracks,
     start(o){o=o||{};api.setPlayers(o.players||1);api.setMode(o.mode||'nofail');api.setType(o.type||'single');api.setClass(o.classId||'easy');api.setTrack(o.trackId||'meadow');if(o.cupId)api.setCup(o.cupId);(o.picks||[]).forEach((p,i)=>api.setPick(i,p));startSession();if(NK.ui&&NK.ui.debugRace)NK.ui.debugRace();return true;},
     race:()=>R,skipIntro(){if(R)R.skipIntro();},
     teleport(i,p,x){const r=R&&R.racers[i];if(!r)return;r.progress=p;r.s=U.mod(p,R.L);if(Number.isFinite(x)){r.x=x;r.lane=r.targetLane=C.laneOf(x);r.stepTarget=null;}},
