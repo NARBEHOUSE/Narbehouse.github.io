@@ -23,6 +23,16 @@ NK.camera = (function () {
     camera.position.lerp(pos, k); view.look.lerp(target, k);
     camera.lookAt(view.look);
   }
+  // The long chase sightline can reach the opposite wall of a corkscrew
+  // before the kart starts rolling. Blend the ordinary road into the
+  // kart's local view, so the camera enters and exits with the driver.
+  function chasePoint(W, s, x, out) {
+    if (W.sectionAt?.(s)?.kind !== 'corkscrew') return W.pointAt(s, x, out);
+    const f = W.frameAt(s);
+    out.copy(f.pos).addScaledVector(f.right, x);
+    out.y -= x * Math.sin(f.bank);
+    return out;
+  }
   function chase(view, racer, dt, snap) {
     const W = world(view); if (!W) return;
     const narrow = fit(view);
@@ -44,8 +54,8 @@ NK.camera = (function () {
     // whatever it is flying over.
     // Keep the view on the chosen side, even for the lane by the divider.
     const laneX = (s, factor) => W.routeAt && W.routeAt(s, racer.x) ? racer.x : racer.x * factor;
-    W.pointAt(sBack, laneX(sBack, 0.72), pos).addScaledVector(upBack, U.lerp(7.4, 4.8, tight) + narrow * 2.5 + lift);
-    W.pointAt(sFwd, laneX(sFwd, 0.28), target).addScaledVector(upFwd, U.lerp(1.9, 0.6, tight) + air * 0.5 + Math.min(0, racer.y || 0) * 0.9);
+    chasePoint(W, sBack, laneX(sBack, 0.72), pos).addScaledVector(upBack, U.lerp(7.4, 4.8, tight) + narrow * 2.5 + lift);
+    chasePoint(W, sFwd, laneX(sFwd, 0.28), target).addScaledVector(upFwd, U.lerp(1.9, 0.6, tight) + air * 0.5 + Math.min(0, racer.y || 0) * 0.9);
     if (NK.game && NK.game.settings.get('shake') && racer.wobbleT > 0) pos.x += Math.sin(racer.wobbleT * 45) * 0.10;
     // Roll with the road: all the way round a loop, partly on a steep berm.
     if (W.upAt) {

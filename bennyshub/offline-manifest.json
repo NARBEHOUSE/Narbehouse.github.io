@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "version": "fc51574545f770a4ba496338528d33dd18603531490da85c79e8c98a5a174a19",
-  "totalBytes": 391138056,
+  "version": "c5d7fac2e706395b8289ff58d351e3fb7261102061c9d02f30cdc61cf5090dbb",
+  "totalBytes": 391139925,
   "assets": [
     {
       "url": "./apps/games/BENNYSAYS/index.html",
@@ -15655,8 +15655,8 @@
     },
     {
       "url": "./apps/games/NARBEKART/js/camera.js",
-      "revision": "0d2724cb97054404c91c773b885e0e2b9cef301fdc99cfb96de6f8478c553408",
-      "bytes": 6983
+      "revision": "239ee7650efd54a11be19a13a45c73c154072f8f21fdcfab90f34108e2ff8685",
+      "bytes": 7453
     },
     {
       "url": "./apps/games/NARBEKART/js/constants.js",
@@ -15760,8 +15760,8 @@
     },
     {
       "url": "./apps/games/NARBEKART/js/sections.js",
-      "revision": "15750f45664f41b05244c041e2fa111f50286ab48877686cc8bdd5dbf0fc359c",
-      "bytes": 10234
+      "revision": "12179459f90b7dd71dd0528b325f8917e4ecb960db5f97316084a5c1e0d603ef",
+      "bytes": 11633
     },
     {
       "url": "./apps/games/NARBEKART/js/spline.js",

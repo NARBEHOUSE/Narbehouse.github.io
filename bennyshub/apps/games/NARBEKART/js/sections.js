@@ -70,7 +70,10 @@ NK.sections = (function () {
       sample(z, d, x + 0.02, right, dir).sub(sample(z, d, x - 0.02, temp, dir)).normalize();
       sample(z, d + 0.35, x, forward, dir).sub(sample(z, d - 0.35, x, temp, dir)).normalize();
       up.crossVectors(right, forward).normalize();
-      forward.crossVectors(up, right).normalize();
+      // On a helix the lane runs diagonally across each rotating cross-section.
+      // Keep the travel tangent so the kart and camera follow the same lane.
+      if (z.kind === 'corkscrew') right.crossVectors(forward, up).normalize();
+      else forward.crossVectors(up, right).normalize();
       quat.setFromRotationMatrix(basis.makeBasis(right, up, back.copy(forward).negate()));
       return out;
     }
@@ -109,6 +112,24 @@ NK.sections = (function () {
       warped.push(z);
     }
     return { at, route, zones, rings, warped, sample, pose };
+  }
+
+  // A rigid ellipse on a steep bank either rolls onto its side or cuts
+  // through the uphill lane. Keep the crown nearly level and let each
+  // end meet the road at its own lane boundary.
+  function roadRing(half, slope, radius, width) {
+    const lean = slope * 0.2;
+    const rise = 2.35 + half * Math.abs(slope - lean);
+    const outer = half + 0.28 + radius - 3.12;
+    const foot = x => vec().set(x, -slope * x - 0.45, 0);
+    const crown = (x, y) => vec().set(x, rise + y - lean * x, 0);
+    const path = new THREE.CatmullRomCurve3([
+      foot(-half), crown(-outer, -0.95), crown(-outer, 0.65),
+      crown(-outer * 0.7, radius * 0.77), crown(0, radius),
+      crown(outer * 0.7, radius * 0.77), crown(outer, 0.65),
+      crown(outer, -0.95), foot(half)
+    ]);
+    return new THREE.TubeGeometry(path, 44, width, 6);
   }
 
   function draw(ctx, road, gapLift) {
@@ -209,13 +230,19 @@ NK.sections = (function () {
       const f = ctx.frame(gate.s);
       const gateGroup = new THREE.Group();
       gateGroup.name = 'boostRing';
-      const y = f.y - x * f.sinB, h = f.h, bank = f.bank;
-      gateGroup.position.set(f.x + f.cos * x, y + gapLift(gate.s) + 2.35, f.z + f.sin * x);
-      gateGroup.rotation.set(0, -h, -bank, 'YXZ');
-      gateGroup.scale.x = (x1 - x0 + 4.6) / 5.9;
+      const lift = gapLift(gate.s), airborne = lift > 0;
+      const y = f.y - x * f.sinB + (airborne ? lift + 2.35 : 0);
+      gateGroup.position.set(f.x + f.cos * x, y, f.z + f.sin * x);
+      gateGroup.rotation.y = -f.h;
+      if (airborne) gateGroup.scale.x = (x1 - x0 + 4.6) / 5.9;
+      const half = (x1 - x0 + C.LANE_W) / 2;
+      // Ground hoops don't get the sideways stretch of the airborne torus.
+      const thickness = airborne ? 1 : 1.45;
       for (const [radius, width, color] of [[3.12, 0.29, 0x482041], [3.12, 0.22, 0xff902f], [2.95, 0.08, 0xfff7b0]]) {
-        const ring = new THREE.Mesh(new THREE.TorusGeometry(radius, width, 6, 44), mat.basic(color));
-        ring.position.z = (3.16 - radius) + (width < 0.25 ? 0.12 : 0);
+        const geometry = airborne ? new THREE.TorusGeometry(radius, width, 6, 44)
+          : roadRing(half, f.sinB, radius, width * thickness);
+        const ring = new THREE.Mesh(geometry, mat.basic(color));
+        ring.position.z = thickness * (3.16 - radius + (width < 0.25 ? 0.12 : 0));
         gateGroup.add(ring);
       }
       root.add(gateGroup);
