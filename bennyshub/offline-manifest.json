@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "version": "c5d7fac2e706395b8289ff58d351e3fb7261102061c9d02f30cdc61cf5090dbb",
-  "totalBytes": 391139925,
+  "version": "37f136cb893c04ea644d96478303d625bb857b343069715da402f751328851a9",
+  "totalBytes": 390961317,
   "assets": [
     {
       "url": "./apps/games/BENNYSAYS/index.html",
@@ -20725,7 +20725,7 @@
     },
     {
       "url": "./apps/games/games.json",
-      "revision": "68b109e5d61573c973fd0d383068a11f45f52c7bd65c7d0d8895058eb0bbe989",
+      "revision": "ae62d1fe2e23ee953891859ade3dbb8b74279209f75626ee9ac106adf02ee454",
       "bytes": 15593
     },
     {
@@ -21455,8 +21455,8 @@
     },
     {
       "url": "./images/games/narbeamazeinstories.png",
-      "revision": "a7dfe1bb4eb1dffb1f0619c9e717ae8e0c1f88d69430fa83f318f8f0c792da3b",
-      "bytes": 1513263
+      "revision": "b68a7a0cd417f0e309b062048c87b3a5195e914796f70774b83d328fbfb0755a",
+      "bytes": 1334655
     },
     {
       "url": "./images/games/narbeanimalfriends.png",
