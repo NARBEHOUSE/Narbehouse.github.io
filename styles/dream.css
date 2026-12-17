@@ -1,0 +1,135 @@
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    background-color: #0a0a0a;
+}
+
+#hero p, h2, h3 { text-wrap: balance; }
+#hero p a { white-space: nowrap; }
+
+/* Glassmorphism Card */
+.glass-card {
+    background: rgba(20, 20, 20, 0.6);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(139, 92, 246, 0.15);
+}
+
+.glass-card-teal {
+    background: rgba(20, 20, 20, 0.6);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(20, 184, 166, 0.15);
+}
+
+/* Glow Effects */
+.glow-violet {
+    box-shadow: 0 0 40px rgba(139, 92, 246, 0.3);
+}
+
+.glow-teal {
+    box-shadow: 0 0 40px rgba(20, 184, 166, 0.3);
+}
+
+.text-glow-violet {
+    text-shadow: 0 0 30px rgba(139, 92, 246, 0.5);
+}
+
+.text-glow-teal {
+    text-shadow: 0 0 30px rgba(20, 184, 166, 0.5);
+}
+
+/* Input Glow */
+.input-glow:focus {
+    box-shadow: 0 0 20px rgba(139, 92, 246, 0.4);
+    border-color: #8b5cf6;
+}
+
+/* Video Overlay */
+.video-overlay {
+    background: linear-gradient(180deg, rgba(10, 10, 10, 0.7) 0%, rgba(10, 10, 10, 0.9) 100%);
+}
+
+/* Grid Pattern Background */
+.grid-pattern {
+    background-image:
+        linear-gradient(rgba(139, 92, 246, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(139, 92, 246, 0.03) 1px, transparent 1px);
+    background-size: 50px 50px;
+}
+
+:focus-visible { outline: 3px solid #fcd34d; outline-offset: 4px; }
+
+/* Photo links and the full-size viewer. */
+.shot { display: block; position: relative; cursor: zoom-in; }
+.shot img { width: 100%; border-radius: .75rem; }
+.shot::after {
+    content: "⤢";
+    position: absolute;
+    right: -.4rem;
+    bottom: 50%;
+    transform: translateY(50%);
+    padding: .3rem .55rem;
+    border: 1px solid #ffffff70;
+    border-radius: .55rem;
+    color: white;
+    background: #141414;
+    font: bold 1.3rem/1.2 system-ui, sans-serif;
+}
+.shot:hover::after { background: #6d43ca; }
+#viewer { width: min(96vw, 96rem); max-height: 96dvh; }
+#viewer::backdrop { background: #000e; }
+#viewer img { max-height: 76dvh; margin: auto; object-fit: contain; }
+body:has(#viewer[open]) { overflow: hidden; }
+
+@media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+}
+
+/* Hero components shared by Our Family's Dream and Book Us. */
+.dream-badge, .dream-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .5rem;
+}
+
+.dream-badge {
+    padding: .5rem 1rem;
+    border-radius: 999px;
+    color: #c4b5fd;
+    font-size: .875rem;
+    font-weight: 500;
+    line-height: 1.25rem;
+    text-transform: uppercase;
+}
+
+.dream-gradient {
+    background-image: linear-gradient(to right, #8b5cf6, #14b8a6);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+.dream-button {
+    padding: 1rem 1.5rem;
+    border-radius: .75rem;
+    color: white;
+    font-weight: 600;
+    line-height: 1.5;
+    text-align: center;
+    text-decoration: none;
+    transition: background-color .3s, border-color .3s;
+}
+
+.dream-button.glow-violet { background-color: #6d28d9; }
+.dream-button.glow-violet:hover { background-color: #7c3aed; }
+.dream-button.glass-card:hover { border-color: rgba(139, 92, 246, .5); }
+
+@media (forced-colors: active) {
+    .dream-gradient { color: CanvasText; }
+    .dream-button { border: 1px solid ButtonText; }
+}

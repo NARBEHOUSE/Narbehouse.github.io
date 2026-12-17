@@ -45,62 +45,8 @@
         }
     </script>
     
+    <link rel="stylesheet" href="styles/dream.css">
     <style>
-        html {
-            scroll-behavior: smooth;
-        }
-        
-        body {
-            font-family: 'Inter', system-ui, -apple-system, sans-serif;
-            background-color: #0a0a0a;
-        }
-        
-        #hero p, h2, h3 { text-wrap: balance; }
-        #hero p a { white-space: nowrap; }
-
-        /* Glassmorphism Card */
-        .glass-card {
-            background: rgba(20, 20, 20, 0.6);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            border: 1px solid rgba(139, 92, 246, 0.15);
-        }
-        
-        .glass-card-teal {
-            background: rgba(20, 20, 20, 0.6);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            border: 1px solid rgba(20, 184, 166, 0.15);
-        }
-        
-        /* Glow Effects */
-        .glow-violet {
-            box-shadow: 0 0 40px rgba(139, 92, 246, 0.3);
-        }
-        
-        .glow-teal {
-            box-shadow: 0 0 40px rgba(20, 184, 166, 0.3);
-        }
-        
-        .text-glow-violet {
-            text-shadow: 0 0 30px rgba(139, 92, 246, 0.5);
-        }
-        
-        .text-glow-teal {
-            text-shadow: 0 0 30px rgba(20, 184, 166, 0.5);
-        }
-        
-        /* Input Glow */
-        .input-glow:focus {
-            box-shadow: 0 0 20px rgba(139, 92, 246, 0.4);
-            border-color: #8b5cf6;
-        }
-        
-        /* Video Overlay */
-        .video-overlay {
-            background: linear-gradient(180deg, rgba(10, 10, 10, 0.7) 0%, rgba(10, 10, 10, 0.9) 100%);
-        }
-        
         /* Scroll Reveal Animations */
         .reveal {
             opacity: 0;
@@ -174,14 +120,6 @@
             animation: pulse-glow 2s ease-in-out infinite;
         }
         
-        /* Grid Pattern Background */
-        .grid-pattern {
-            background-image: 
-                linear-gradient(rgba(139, 92, 246, 0.03) 1px, transparent 1px),
-                linear-gradient(90deg, rgba(139, 92, 246, 0.03) 1px, transparent 1px);
-            background-size: 50px 50px;
-        }
-        
         /* Arcade-Style Hover Effects */
         .arcade-card {
             transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
@@ -241,32 +179,10 @@
             color: #fff;
             font-size: .92em;
         }
-        .shot { display: block; position: relative; cursor: zoom-in; }
-        .shot img { width: 100%; border-radius: .75rem; }
         @media (min-width: 1024px) {
             #games .reveal-scale .shot img { aspect-ratio: 16/9; object-fit: contain; background-color: #090909; }
         }
-        .shot::after {
-            content: "⤢";
-            position: absolute;
-            right: -.4rem;
-            bottom: 50%;
-            transform: translateY(50%);
-            padding: .3rem .55rem;
-            border: 1px solid #ffffff70;
-            border-radius: .55rem;
-            color: white;
-            background: #141414;
-            font: bold 1.3rem/1.2 system-ui, sans-serif;
-        }
-        .shot:hover::after { background: #6d43ca; }
-        :focus-visible { outline: 3px solid #fcd34d; outline-offset: 4px; }
-        #viewer { width: min(96vw, 96rem); max-height: 96dvh; }
-        #viewer::backdrop { background: #000e; }
-        #viewer img { max-height: 76dvh; margin: auto; object-fit: contain; }
-        body:has(#viewer[open]) { overflow: hidden; }
         @media (prefers-reduced-motion: reduce) {
-            html { scroll-behavior: auto; }
             .reveal, .reveal-left, .reveal-right, .reveal-scale { opacity: 1; transform: none; transition: none; }
         }
     </style>
@@ -297,7 +213,7 @@
         <!-- Hero Content -->
         <div class="relative z-10 text-center px-6 max-w-5xl mx-auto pt-12 pb-24">
             <div class="reveal">
-                <span class="inline-flex items-center gap-2 px-4 py-2 rounded-full glass-card text-violet-300 text-sm font-medium mb-8">
+                <span class="dream-badge glass-card mb-8">
                     <i data-lucide="gamepad-2" class="w-4 h-4"></i>
                     OUR FAMILY’S DREAM
                 </span>
@@ -305,7 +221,7 @@
 
             <h1 class="reveal text-[clamp(2rem,10vw,3rem)] md:text-7xl lg:text-8xl font-black tracking-tight mb-6 text-glow-violet">
                 PLAY WITHOUT<br>
-                <span class="bg-gradient-to-r from-access-violet to-action-teal bg-clip-text text-transparent">BARRIERS.</span>
+                <span class="dream-gradient">BARRIERS.</span>
             </h1>
 
             <p class="reveal text-lg md:text-xl lg:text-2xl text-gray-300 max-w-4xl mx-auto mb-4 leading-relaxed">
@@ -316,11 +232,11 @@
             </p>
 
             <div class="reveal flex flex-wrap gap-4 justify-center">
-                <a href="bennyshub/index.html" class="inline-flex items-center justify-center gap-2 px-6 py-4 bg-violet-700 hover:bg-violet-600 rounded-xl font-semibold transition-all duration-300 glow-violet">
+                <a href="bennyshub/index.html" class="dream-button glow-violet">
                     <i data-lucide="gamepad-2" class="w-5 h-5"></i>
                     Play in Benny’s Hub
                 </a>
-                <a href="#case-study" class="group inline-flex items-center justify-center gap-2 px-6 py-4 glass-card rounded-xl font-semibold hover:border-access-violet/50 transition-all duration-300">
+                <a href="#case-study" class="dream-button glass-card group">
                     Our Family’s Story
                     <i data-lucide="arrow-down" class="w-5 h-5 group-hover:translate-y-1 transition-transform"></i>
                 </a>

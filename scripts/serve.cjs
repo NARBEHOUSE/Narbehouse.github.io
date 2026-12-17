@@ -1,5 +1,6 @@
 const http=require('node:http'),fs=require('node:fs/promises'),path=require('node:path');
 const root=path.resolve(__dirname,'..');
+const {isPublicFile,bookUsFiles}=require('./public-files.cjs');
 // Big games are their own GitHub Pages repos, published at /<repo>/ next to this site. Locally they live in
 // ../GAMES/<repo>, beside this repo. Every folder there with an index.html is served at
 // the address GitHub Pages gives it, so the preview matches the live site. `--log` prints every request and its status.
@@ -16,7 +17,9 @@ const server=http.createServer(async(req,res)=>{
     // GitHub Pages redirects /<repo> to /<repo>/ so the game's relative paths resolve inside its folder.
     if(game&&relative===game){res.writeHead(301,{Location:'/'+game+'/'+url.search});res.end();return;}
     // Preview only public surfaces, not staging, credentials, dependencies, or the extension itself.
-    if(!game&&!/^(build-with-us\/|codex-physical-builds\/|bennyshub\/|logos\/|videos\/|steviesmusic\/|index\.html$|ai-workflow\.html$|developer-guide\.html$|the-dream\.html$)/.test(relative))throw Error('Not public');
+    if(!game&&bookUsFiles.has(relative)){
+      if(!await isPublicFile(root,path.join(root,relative)))throw Error('Not public');
+    }else if(!game&&!/^(build-with-us\/|codex-physical-builds\/|bennyshub\/|logos\/|videos\/|steviesmusic\/|index\.html$|ai-workflow\.html$|developer-guide\.html$|the-dream\.html$)/.test(relative))throw Error('Not public');
     const base=game?path.join(gamesRoot,game):root;if(game)relative=relative.slice(game.length+1)||'index.html';
     const generated=!game&&/^bennyshub\/downloads\/bennys-hub-companion-\d+\.\d+\.\d+\.zip$/.test(relative);
     let file=path.resolve(base,generated?'dist/'+relative:relative);if(!file.startsWith(base+path.sep))throw Error('Not public');if((await fs.stat(file)).isDirectory())file=path.join(file,'index.html');
