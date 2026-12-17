@@ -43,7 +43,7 @@ const bookUs = {
         {
             year: 2022, before: true, title: "Looking for a way in",
             text: "Ben's condition left him with limited options. He wanted to pick his own shows, play games and tell us what was on his mind. Together we looked for ways he could do those things on his own.",
-            image: "", alt: "",
+            image: "videos/book-us/2020-ben-at-home.jpg", alt: "Ben smiling in his wheelchair at home in September 2020.",
         },
         {
             year: 2022, title: "Two buttons",
@@ -60,7 +60,7 @@ const bookUs = {
         {
             year: 2024, title: "Starting NARBE House",
             text: "Ben showed us what he liked and what got in the way. We could ask AI to change the code and try his ideas together. We started NARBE House to share our story and what we build.",
-            image: "", alt: "",
+            image: "videos/book-us/narbe-house-family.jpg", alt: "Ben, Nancy and Ari smiling together in front of the white double doors.",
         },
         {
             year: 2025, title: "In Ben's own words",
@@ -71,7 +71,7 @@ const bookUs = {
         {
             year: 2025, title: "The NARBE Foundation",
             text: "For Ben, the software was only part of the answer. He needed switches to use it. We started the NARBE Foundation to give away switch kits and keep our games and tools free.",
-            image: "", alt: "",
+            image: "logos/narbe-foundation.png", alt: "NARBE Foundation logo, a purple house with a game controller, camera and monitor inside.",
         },
         {
             year: 2025, title: "Our conference breakout session",
@@ -94,7 +94,7 @@ const bookUs = {
         {
             year: 2026, title: "Building games with future professionals",
             text: "Students at Southern Connecticut State University joined us to build games for Benny's Hub. We shared how we use AI to try out Ben's ideas, then play together to decide what to change. We expanded one student's Pickleball Rally into Robot Pickleball and featured it on SwitchedGames.org. With a single switch, players can aim a serve, chase down a return and keep a rally going.",
-            image: "", alt: "",
+            image: "bennyshub/images/games/narbe-pickleball-2026-10.png", alt: "In Robot Pickleball, a serve target moves across the court as a robot waits on the other side of the net.",
         },
         {
             year: 2026, title: "Over 40 switch-accessible games",

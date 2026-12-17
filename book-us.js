@@ -56,7 +56,7 @@ function story(entries) {
         if (item.image) {
             const link = element("a", "", "shot");
             link.href = item.image;
-            link.setAttribute("aria-label", "Enlarge photo. " + item.alt);
+            link.setAttribute("aria-label", "Enlarge image. " + item.alt);
             const image = new Image();
             image.loading = "lazy";
             image.alt = item.alt;
