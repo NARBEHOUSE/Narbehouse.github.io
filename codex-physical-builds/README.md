@@ -4,8 +4,8 @@ A Codex Physical Builds project by NARBE House: two switches, a Raspberry Pi and
 
 - Project page: https://narbehouse.github.io/codex-physical-builds/
 - Benny’s Hub: https://bennyshub.com
-- Hub source: https://github.com/NARBEHOUSE/Narbehouse.github.io
-- Companion source: https://github.com/NARBEHOUSE/Narbehouse.github.io/tree/main/extension
+- Hub source: https://github.com/NARBEHOUSE/bennyshub
+- Companion source: https://github.com/NARBEHOUSE/bennyshub/tree/main/extension
 
 ## Why this build exists
 
@@ -165,6 +165,6 @@ The Raspberry Pi used in this build was supplied by OpenAI through the Codex Phy
 
 Ben: purpose, direction and testing. Bryan: custom voice support. SwitchedToys: switch designs. Adafruit: TRRS Trinkey. Raspberry Pi and VITURE: hardware. Open-source contributors: browser speech and game technology. NARBE House: development and integration with Codex.
 
-NARBE-authored software is MIT-licensed under the repository [LICENSE](../LICENSE). A few games have their own licenses: Benny's Bowling (GPLv3), Chasing Rainbows (its card art and rules belong to Inclusive Imagination), and Ben's Food Court and NARBE A Maze In Stories, which are free to play and source-available (their code may be used in free projects, their characters and stories belong to NARBE, and nobody may charge for them). Check the license in each game's folder or repository. Photographs, branding, hardware designs, voice models, movie artwork and other third-party assets have their own rights and terms. See the shared speech [runtime notices](../bennyshub/shared/communication-vendor/THIRD-PARTY-NOTICES.txt) and [Faster voice notices](../bennyshub/shared/communication-fast-vendor/THIRD-PARTY-NOTICES.txt).
+NARBE-authored software is MIT-licensed under the repository [LICENSE](../LICENSE). A few games have their own licenses: Benny's Bowling (GPLv3), Chasing Rainbows (its card art and rules belong to Inclusive Imagination), and Ben's Food Court and NARBE A Maze In Stories, which are free to play and source-available (their code may be used in free projects, their characters and stories belong to NARBE, and nobody may charge for them). Check the license in each game's folder or repository. Photographs, branding, hardware designs, voice models, movie artwork and other third-party assets have their own rights and terms. See the shared speech [runtime notices](https://github.com/NARBEHOUSE/bennyshub/blob/main/shared/communication-vendor/THIRD-PARTY-NOTICES.txt) and [Faster voice notices](https://github.com/NARBEHOUSE/bennyshub/blob/main/shared/communication-fast-vendor/THIRD-PARTY-NOTICES.txt).
 
 This site was built with Codex as part of the Codex Physical Builds project.
