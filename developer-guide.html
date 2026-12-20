@@ -284,6 +284,13 @@
     .highlight-box p:last-child{
       margin-bottom: 0;
     }
+
+    .prompt{
+      background: rgba(255, 255, 255, 0.04);
+      border-left: 4px solid var(--narbe-blue);
+      border-radius: 8px;
+      padding: 16px 20px;
+    }
     
     strong{
       color: var(--text);
@@ -411,6 +418,7 @@
       <div class="toc">
         <h3>Quick Navigation</h3>
         <ul>
+          <li><a href="#start-here">Start Here: Build With the Starter Kit</a></li>
           <li><a href="#core-principles">Core Principles</a></li>
           <li><a href="#input-model">Input Model</a></li>
           <li><a href="#scanning">Scanning Behavior</a></li>
@@ -424,6 +432,42 @@
           <li><a href="#example">Example: P3GL Game</a></li>
         </ul>
       </div>
+
+      <section class="section" id="start-here">
+        <h2>Start Here: Build With the Starter Kit</h2>
+        <p>Making a game for Benny's Hub or SwitchedGames? Start with the <a href="https://github.com/NARBEHOUSE/bennyshub-dev">game starter kit</a> (<code>bennyshub-dev</code>), a free template. You describe your game in plain words, and an AI coding assistant builds it from the kit's instructions. Your game uses the same scanning, speech, sound, settings, pause and exit as every Benny's Hub game, so none of that has to be built from scratch. The kit includes the hub's full rulebook, so your assistant follows the same rules this page describes.</p>
+
+        <div class="card">
+          <h3>1. Pick an AI coding assistant</h3>
+          <p>You need one that can work with files on your computer, such as Claude Code (the Code tab in the Claude desktop app) or OpenAI Codex. A chat window that can't open files can't download the kit.</p>
+        </div>
+
+        <div class="card">
+          <h3>2. Ask it to make your copy</h3>
+          <p>Make an empty folder for your games and open it in your assistant. Then paste this, with your game's name in place of <code>[my-game-name]</code>:</p>
+          <p class="prompt">Download a copy of the game starter kit from https://github.com/NARBEHOUSE/bennyshub-dev into a new folder here called [my-game-name]. Help me install anything that's missing. Then open it, read its AGENTS.md, and run the demo game so I can play it.</p>
+          <p>Your assistant may ask to install Git and Python or Node.js; click Allow. You build and play on your own computer, and nothing goes online until you choose to share.</p>
+        </div>
+
+        <div class="card">
+          <h3>3. Design it, then build it</h3>
+          <p>The kit's files tell your assistant how to work:</p>
+          <ul>
+            <li><strong>AGENTS.md</strong>: the rules your assistant follows, and how a game connects to the hub's scanning and speech.</li>
+            <li><strong>GAME.md</strong>: your game's design. Your assistant asks you questions one at a time and fills it in before it writes any code.</li>
+            <li><strong>demo/</strong>: NARBE Magic Button, a finished hub game your assistant copies patterns from.</li>
+            <li><strong>CHECKLIST.md</strong>: what to test before you share.</li>
+          </ul>
+          <p>The kit's <a href="https://github.com/NARBEHOUSE/bennyshub-dev#the-three-prompts">README</a> has three short prompts for brainstorming, designing and building. After that, play your game with only Space and Enter, tell your assistant in plain words what felt wrong, and repeat.</p>
+        </div>
+
+        <div class="card">
+          <h3>4. Share it</h3>
+          <p>When it's ready, the kit's <code>PUBLISH.md</code> shows how to put it on your own GitHub, so you get a link anyone can play. Post that link in the <a href="https://forms.gle/1afBksFkSpbrP1Jc8">NARBE Discord</a>, or send it with the <a href="https://switchedgames.org/#submit-games">Propose a Collaboration</a> form on SwitchedGames. Games join Benny's Hub and SwitchedGames as collaborations with NARBE, after testing with switch users, and collaborators are credited.</p>
+        </div>
+
+        <p>The rest of this page explains the rules behind the kit, and why they matter for players who use one or two switches.</p>
+      </section>
 
       <section class="section" id="core-principles">
         <h2>Core Principles</h2>
@@ -652,12 +696,12 @@ quality.frame(timestamp, targetFPS); // e.g. 60 in play, 30 in a capped menu
 // Existing settings action: quality.cycle(); announce(quality.label());
 // Game teardown: stop(); renderer.dispose(); quality.dispose();</code></pre>
         <p>The refresh/announce functions above stand for your game's existing adapter. Keep HTML text and controls at normal resolution; preserve aspect ratio and input coordinates. The Low Three.js cap is 921,600 internal pixels and pixel ratio at most 1. Add appropriate per-game shadow/post-processing/decorative reductions. Avoid lowering canvas text resolution in 2D games. Dispose replaced render targets and stage subscriptions. A renderer option that cannot change safely in place takes effect on reopen; <code>quality.label()</code> indicates <em>full change next launch</em>.</p>
-        <p>The shared manager owns inheritance, overrides, migration and local persistence through NarbePlatform. Browser frames/tabs receive local notifications; native adapters must expose asynchronous readiness and native window notifications. Desktop uses native key-scoped persistence, asynchronous readiness and window/frame notifications. The source repository's <code>docs/development/GRAPHICS-QUALITY.md</code> contains the complete reusable example, current profiles and Pi procedure; <code>docs/development/GRAPHICS-DESKTOP-PARITY.md</code> describes the implemented native boundary. No Pi performance guarantee has been measured.</p>
+        <p>The shared manager owns inheritance, overrides, migration and local persistence through NarbePlatform. Browser frames/tabs receive local notifications; native adapters must expose asynchronous readiness and native window notifications. Desktop uses native key-scoped persistence, asynchronous readiness and window/frame notifications. The <a href="https://github.com/NARBEHOUSE/bennyshub">Benny's Hub repository</a>'s <code>docs/development/GRAPHICS-QUALITY.md</code> contains the complete reusable example, current profiles and Pi procedure; <code>docs/development/GRAPHICS-DESKTOP-PARITY.md</code> describes the implemented native boundary. No Pi performance guarantee has been measured.</p>
       </section>
 
       <section class="section" id="qa">
         <h2>QA Checklist Before You Ship</h2>
-        <p>Offline library: the website build automatically inventories public Hub files. Keep game engines, imports, fonts and bundled media local, with pinned versions and licenses. Follow <code>docs/development/OFFLINE-LIBRARY.md</code> in the source repository. Before shipping a game, download the library in a fresh browser without opening that game, disconnect, and test its first launch plus gameplay and dynamically loaded content. Identify online-only features explicitly. Keep catalog IDs stable so recent and most-played history survives updates.</p>
+        <p>Offline library: each game's repo lists its own files for offline use when it publishes, and the Hub downloads them. Keep game engines, imports, fonts and bundled media local, with pinned versions and licenses. Follow <code>docs/development/OFFLINE-LIBRARY.md</code> in the <a href="https://github.com/NARBEHOUSE/bennyshub">Benny's Hub repository</a>. Before shipping a game, download the library in a fresh browser without opening that game, disconnect, and test its first launch plus gameplay and dynamically loaded content. Identify online-only features explicitly. Keep catalog IDs stable so recent and most-played history survives updates.</p>
         <ul>
           <li>✓ Can every action be performed with only Spacebar and Return?</li>
           <li>✓ Can every action be performed with <strong>Return alone</strong>, with Auto Scan on?</li>
