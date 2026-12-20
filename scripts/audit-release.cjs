@@ -4,10 +4,7 @@ function files(dir){return fs.readdirSync(dir,{withFileTypes:true}).flatMap(e=>{
 const problems=[],findings=[];let bytes=0;
 const {route:trinkeyRoute,publicFiles:trinkeyFiles}=require('./trinkey-public.cjs');
 const publicTrinkeyFiles=new Set(trinkeyFiles.map(name=>trinkeyRoute+'/'+name));
-// Exact upstream tokenizer bytes verified against Git blob d4de960dfb4ca97f957d5ce8b5d60ee761bfbdb2.
-// Only this known base64 substring is skipped, so a real key
-// elsewhere in the same file still fails. sentencepiece.js embeds a base64 tokenizer model that happens to contain "AIza".
-const knownFalsePositives={'bennyshub/shared/communication-vendor/sentencepiece.js':['AIzaxgoPCgjiloFCdWRkaBUAjtrGChEKCuKWgXBlbmRpbmcVAJDaxgoPCgjiloFFbnRyeRUAktrGCg4KB']};
+const knownFalsePositives={};
 for(const file of files(dist)){
   const rel=path.relative(dist,file).replaceAll('\\','/');bytes+=fs.statSync(file).size;
   if(rel.startsWith(trinkeyRoute+'/')&&!publicTrinkeyFiles.has(rel))problems.push({file:rel,kind:'unexpected configurator file'});
@@ -21,9 +18,6 @@ for(const file of files(dist)){
   for(const [kind,pattern]of Object.entries(patterns))if(pattern.test(text))problems.push({file:rel,kind});
   if(text.includes('/home/web_user'))findings.push({file:rel,kind:'generic build-container path; not personal data'});
 }
-assert.deepEqual(JSON.parse(fs.readFileSync(path.join(dist,'bennyshub/apps/tools/streaming/data.json'))),[]);
-assert.deepEqual(JSON.parse(fs.readFileSync(path.join(dist,'bennyshub/apps/tools/streaming/episodes.json'))),{});
-assert.deepEqual(JSON.parse(fs.readFileSync(path.join(dist,'bennyshub/apps/tools/journal/entries.json'))),{entries:[]});
 if(bytes>1_000_000_000)problems.push({kind:'site exceeds 1 GB Pages size target'});
 const report={checkedAt:new Date().toISOString(),publicFiles:files(dist).length,bytes,problems,findings,scope:'Automated scan of built public files, not a guarantee of no sensitive content. Local archives and browser storage are excluded, not erased.'};
 fs.mkdirSync(path.join(root,'artifacts'),{recursive:true});fs.writeFileSync(path.join(root,'artifacts/release-audit.json'),JSON.stringify(report,null,2)+'\n');

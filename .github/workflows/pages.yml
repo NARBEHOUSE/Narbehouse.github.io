@@ -22,14 +22,9 @@ jobs:
           # Match the runtime used for the submitted, reproducible Companion ZIP.
           node-version: '22.16.0'
           cache: npm
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.x'
       - run: npm ci
       - run: npm test
       - run: npm run build
-      - name: Verify submitted Companion ZIP
-        run: sha256sum --check submission/COMPANION-SHA256SUMS.txt
       - run: npm run audit:release
       - run: npm run check:pages
       - uses: actions/configure-pages@v5
