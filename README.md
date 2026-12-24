@@ -36,7 +36,7 @@ The NARBE-authored software is licensed under the **MIT License**, subject to se
 
 You are free to use, modify, distribute, and use this software commercially, provided that the original copyright notice and license are included in all copies or substantial portions of the Software.
 
-A few games have their own licenses: Benny's Bowling (GPLv3), Chasing Rainbows (its card art and rules belong to Inclusive Imagination), and Ben's Food Court and NARBE A Maze In Stories, which are free to play and source-available (their code may be used in free projects, their characters and stories belong to NARBE, and nobody may charge for them). Check the license in each game's repository.
+A few games have their own licenses: Benny's Bowling (GPLv3), Chasing Rainbows (its card art and rules belong to Inclusive Imagination), and Ben's Food Court and NARBE A Maze In Stories, which are free to play and source-available (their code may be used in free projects, their characters and stories belong to NARBE, and nobody may charge for them). Holiday Lights Tour is free to play and its source is open to read, but copying, changing or publishing it needs NARBE's written permission. Check the license in each game's repository.
 
 See the [LICENSE](./LICENSE) file for the software terms. Benny's Hub and each game carry their own LICENSE in their own repo. **Chasing Rainbows has open-source implementation code and separately protected game content and artwork**; its [game LICENSE](https://github.com/NARBEHOUSE/chasing-rainbows/blob/main/LICENSE) and [ownership notice](https://github.com/NARBEHOUSE/chasing-rainbows/blob/main/NOTICE.md) identify the exclusions, credits and separate font license.
 
