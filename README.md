@@ -13,6 +13,10 @@ Benny's Hub and its games each have their own repo and their own address on this
 
 Website pages link to the hub and the games at those addresses. Old addresses inside `/bennyshub/apps/games/` forward to the new ones.
 
+## Switch controls
+
+[Hub Settings](https://narbehouse.github.io/bennyshub/#settings) lets players assign Scan and Select, choose when a press counts, and adjust Auto Scan. A settings code carries Switch buttons, Scanning and Display between browsers. Test a device with the [switch tester](switch-test/) and use the [developer guide](developer-guide.html) for game controls, pause, speech, exit checks and the starter project.
+
 ## Developing
 
 ```text

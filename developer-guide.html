@@ -35,6 +35,7 @@
       color: var(--text);
       line-height: 1.7;
       overflow-x: hidden;
+      overflow-wrap: anywhere;
     }
     
     @keyframes fadeInUp {
@@ -247,7 +248,9 @@
       color: var(--text);
     }
     
+    pre{ white-space: pre-wrap; }
     code{
+      overflow-wrap: anywhere;
       background: var(--narbe-blue);
       color: white;
       padding: 2px 8px;
@@ -408,7 +411,7 @@
     <main>
       <h1>One- or Two-Button Game Design Guide</h1>
       <p class="intro">
-        Building accessible games and apps for Ben and families like ours. This guide provides comprehensive principles, input models, and best practices for creating experiences that work with just two keys: <strong>Spacebar</strong> and <strong>Return</strong>.
+        Build games people can play independently with one or two switches. Learn how to support players who tap, hold, use different buttons or wait for the Hub to move the highlight.
       </p>
 
       <div class="highlight-box">
@@ -439,14 +442,14 @@
 
         <div class="card">
           <h3>1. Pick an AI coding assistant</h3>
-          <p>You need one that can work with files on your computer, such as Claude Code (the Code tab in the Claude desktop app) or OpenAI Codex. A chat window that can't open files can't download the kit.</p>
+          <p>Choose a coding assistant that can edit a project on your computer. The starter includes <a href="https://github.com/NARBEHOUSE/bennyshub-dev#choose-your-starting-point">paths for Claude, Codex and local AI</a>.</p>
         </div>
 
         <div class="card">
           <h3>2. Ask it to make your copy</h3>
           <p>Make an empty folder for your games and open it in your assistant. Then paste this, with your game's name in place of <code>[my-game-name]</code>:</p>
           <p class="prompt">Download a copy of the game starter kit from https://github.com/NARBEHOUSE/bennyshub-dev into a new folder here called [my-game-name]. Help me install anything that's missing. Then open it, read its AGENTS.md, and run the demo game so I can play it.</p>
-          <p>Your assistant may ask to install Git and Python or Node.js; click Allow. You build and play on your own computer, and nothing goes online until you choose to share.</p>
+          <p>Check any proposed installation first. The demo loads shared Hub scripts over the internet. Keep private files and credentials out of the game folder.</p>
         </div>
 
         <div class="card">
@@ -458,7 +461,7 @@
             <li><strong>demo/</strong>: NARBE Magic Button, a finished hub game your assistant copies patterns from.</li>
             <li><strong>CHECKLIST.md</strong>: what to test before you share.</li>
           </ul>
-          <p>The kit's <a href="https://github.com/NARBEHOUSE/bennyshub-dev#the-three-prompts">README</a> has three short prompts for brainstorming, designing and building. After that, play your game with only Space and Enter, tell your assistant in plain words what felt wrong, and repeat.</p>
+          <p>Use the <a href="https://github.com/NARBEHOUSE/bennyshub-dev#build-your-game">design prompts</a>. Try your game with two switches, then with Select alone and Auto Scan on. Repeat with different buttons and with holding turned off.</p>
         </div>
 
         <div class="card">
@@ -472,12 +475,10 @@
       <section class="section" id="core-principles">
         <h2>Core Principles</h2>
         <ul>
-          <li><strong>Entire app and every game must be fully usable with only two keys:</strong> Spacebar and Return, plus optional mouse or touch for caregivers or users who have those access options.</li>
-          <li><strong>And fully usable with one key.</strong> With Auto Scan on, Return alone must reach everything. One switch is the real floor, not two.</li>
-          <li><strong>Preserve working gameplay and add access options where practical.</strong> Keep existing aim, charge, timing and hold mechanics. A separately scoped tap-friendly option can offer another way to play while keeping the same rules and difficulty. Some games may retain hold requirements; record them accurately. The scan upgrade changes stationary choices only.</li>
-          <li><strong>All actions should be available through scanning and selection.</strong></li>
-          <li><strong>Independence is the measure.</strong> A player must get from the hub's front page, into a game, through its menus, into a round, out to pause and settings, and back to the hub, alone. A screen that quietly needs a second person is a serious bug.</li>
-          <li><strong>"One switch" describes an input, not a person.</strong> Build for the range: difficulty options, no-fail modes, and editors that let a caregiver tune content to the player.</li>
+          <li><strong>Test the whole journey.</strong> Enter from the Hub, play a round, pause, ask for help, change settings, resume and return independently. Test Step scanning with two switches and Auto Scan with Select alone.</li>
+          <li><strong>Make holding optional.</strong> Preserve the familiar controls for people who use them. Give every essential action a tap route using the same play area and controls.</li>
+          <li>Keep instructions inside the game. Read choices and outcomes aloud and keep their labels consistent with the buttons the player actually uses.</li>
+          <li>Offer difficulty and timing options that fit the game. Avoid putting extra menus between a player and an action.</li>
         </ul>
       </section>
 
@@ -485,49 +486,40 @@
         <h2>Input Model</h2>
         
         <div class="card">
-          <h3>Spacebar Controls</h3>
+          <h3>Scan and Select</h3>
+          <p>By default <strong>Spacebar</strong> scans and <strong>Return (Enter)</strong> selects. Step moves one item per Scan. With Auto Scan, the highlight moves on its own. Select picks the highlighted choice. A player can change both assignments in <strong>Settings → Switch buttons</strong>.</p>
+          <p>Use the Hub’s shared switch layer. Never listen to both the original and replacement key. Ask the player to try the new buttons before switching over and keep their current controls if verification fails or is cancelled.</p>
+        </div>
+        <div class="card">
+          <h3>When an action happens</h3>
           <ul>
-            <li><strong>Short press (release):</strong> Move highlight forward in the current scan list. Activates on release so accidental holds don't trigger selection.</li>
-            <li><strong>Hold:</strong> In Step, scan backwards at the chosen speed. In Auto, Space Brake may own the press and release — see Scanning Behavior.</li>
+            <li><strong>When you let go</strong> is the default. The Hub commits a short selection on release. Hold and repeat allows repeatable actions. Hold without repeating preserves hold shortcuts, steering and charging. Taps only treats a long press as one tap on release.</li>
+            <li><strong>When you press down</strong> commits once at the start of a fresh press. Keeping a button down, keyboard repeats and release must never cause a second action.</li>
+            <li>For tap play, <strong>Aiming and charging</strong> offers Automatic and Step by step. Read the current option from the Hub wherever the game uses these mechanics.</li>
           </ul>
         </div>
-
         <div class="card">
-          <h3>Return Controls</h3>
-          <ul>
-            <li><strong>Short press (release):</strong> Select the currently highlighted item.</li>
-            <li><strong>Hold:</strong> Open the pause or context menu, or exit a sub-mode. Use this for options, help, or a safe back button. Always pair it with an on-screen button that does the same thing.</li>
-          </ul>
-        </div>
-
-        <div class="card">
-          <h3>Mouse or Touch (Optional)</h3>
-          <ul>
-            <li>For caregiver support or for individuals who have mouse, touch, or eye-tracking access.</li>
-            <li>Click to select, click and hold to open context menus when appropriate.</li>
-            <li><strong>Never require dragging.</strong></li>
-          </ul>
+          <h3>Switch hardware, mouse and touch</h3>
+          <p>A keyboard-style switch works when the browser receives a supported key. Check the actual signal with the <a href="switch-test/">switch test</a>. A click or tap can operate an on-screen control directly. Devices that send a pointer click or an operating system command may need their own setup.</p>
+          <p>Support mouse and touch without requiring dragging. Keep ordinary text entry available when a field owns input.</p>
         </div>
       </section>
 
       <section class="section" id="scanning">
         <h2>Scanning Behavior</h2>
-        <p>Choose Auto Scan and scan speed once in Hub Settings. Every stationary choice context follows the rules below; gameplay keeps its existing controls.</p>
-        <h3>Required park step</h3>
-        <p><strong>"If Ben stops pressing, does anything in the game keep happening?"</strong> No means a CHOICE scan: apply all three features. Yes means a gameplay MECHANIC: preserve it.</p>
-        <p>Every root choice loop includes a blank <code>-1</code> in both directions. In Step mode it clears highlights silently and Enter does nothing. In Auto, Parking Off passes through silently for one full interval and continues; only Park when Chosen or Auto Park speaks “park” when TTS is on. Park when Chosen parks on Enter; Auto Park stops after 1, 2 or 3 complete loops. Parked clears all highlights, shows a visible Parked badge, and Enter resumes the first item without selecting. Preserve native hold-to-pause.</p>
-        <p>P3GL’s optional before-shot choice order is blank, Pause/Options, Take Shot; its aim sweep is unchanged. Racer’s stationary menus use the rule, while live steering and native multiplayer controls remain mechanics.</p>
-        <h3>Space brake</h3>
-        <p>With Auto and Space Brake on, freeze the current choice <strong>on Space press</strong> so its label can finish. This is the act-on-release exception. A tap stays paused; Enter selects; a second tap or a held Space release resumes after one full interval. Show only a dotted outline on the paused scan choice, including after scrolling; do not add Paused text or a Paused badge. Keep the Parked badge. Speak Paused after the owned label ends normally; cancel stale notices. On blank or parked, Space does not select. Brake Off preserves the old Auto Space behavior. Never intercept a multiplayer player’s selection switch.</p>
-        <h3>Wait for speech</h3>
-        <p>When enabled, advance after the owned label ends plus a full scan interval. Input remains available. Disabled or failed speech uses ordinary timing. The voice manager bounds completion using text length/rate with a 10-second cap; the cap releases the wait without cutting off narration. A stale completion cannot move another menu.</p>
-        <h3>Focus and settings</h3>
-        <p>Fresh menus open blank. Changing an option or redrawing a live list retains stable item identity. Back within a task restores its parent row/item; a separate modal return may start fresh. Keyboard rows opt into <code>enterGroup(children, {wrap:true})</code>: forward, Auto and held-Space reverse scans wrap within that row until selection or Back. These local cycles do not count toward root parking. Other child groups exit to root blank at their boundary. Removed items clear safely without selecting anything.</p>
-        <p>Parking, Loops Before Parking, Space Brake and Wait for Speech appear only in Hub Settings. Keep them visible with descriptions and disabled when Auto is off; Loops also requires Auto Park. Keep the original page scrolling. Existing app Auto, voice and speed controls still use the same managers, with live updates across the Hub, frames, tabs and Companion.</p>
-        <h3>Shared input and platform contract</h3>
-        <p>Use <code>NarbeScanManager.createChoiceScan</code> or the explicit <code>NarbeChoiceScanAdapter</code> with stable IDs, labels, a status host and the existing native hold threshold. Suspend it when gameplay, typing or a native dialog owns input. The shared controller installs no keyboard listeners or extra debounce.</p>
-        <p>Input Sensitivity is the existing 50/100/200/300 ms cooldown and anti-rapid filter, default 50 ms. It is <strong>not a minimum press duration</strong>; never add another gate. Scan intervals remain 1/2/3/4 seconds. Hold thresholds remain owned by each app.</p>
-        <p><code>NarbePlatform</code> isolates storage and transport, speech start/end/error, key capture and lifecycle. Shared policy uses that contract; the future Electron adapter supplies its own implementation. Electron remains a separately authorized pass.</p>
+        <p>Ask “If Ben stops pressing, does anything in the game keep happening?” A stationary decision is a <strong>choice</strong>. A moving car, pitch or power meter is a <strong>mechanic</strong>. Give each state one input owner. Suspend its scanner when gameplay, text entry or a dialog takes over.</p>
+        <h3>Starting, parking and returning</h3>
+        <p>Each top-level choice loop has a blank step in both directions. In Step, the blank is silent and Select does nothing. In Auto with parking off, it lasts one scan interval. With parking on, a fresh menu starts parked. Show “Parked” with no highlight. Select starts scanning at the first item without choosing it.</p>
+        <p>Park when chosen lets the player choose the blank stop. Auto park stops after one, two or three complete loops. Announce park and parked only when applicable. Preserve a running or parked scan on redraw. Use stable IDs to restore focus when a player comes back.</p>
+        <h3>Rows and Back</h3>
+        <p>In <strong>Settings → Scanning</strong>, Games and Tools can scan individual items (the default) or scan a row and then an item. The row announcement names its titles in order. Next Page wraps to the first page. This setting only changes those two Hub menus. A game decides how to group its own choices.</p>
+        <p>In games, call <code>adapter.enterGroup(context, {wrap:true, backStop:true})</code> for an entered row. Loop in both directions through its enabled items and a spoken Back stop. Draw a dashed outline around the row at Back, with no cell selected. Selecting Back restores that row. These loops do not count toward parking. For prediction rows, speak every current suggestion in display order.</p>
+        <h3>Scan Brake and Wait for Speech</h3>
+        <p>In Auto with the brake on, Scan freezes the current choice immediately so its label can finish. Show a dotted outline only. Select still chooses. Tap Scan again to resume after a full interval. With hold controls, releasing a sustained brake also resumes. Leave blank, parked and row Back stops unbraked. Keep separate player inputs in multiplayer.</p>
+        <p>Wait for Speech waits for the current label’s completion and then a full interval. The player can still act immediately. Use the voice manager’s bounded fallback if speech fails or is unavailable.</p>
+        <h3>Shared code</h3>
+        <p>Use the <a href="https://github.com/NARBEHOUSE/bennyshub-dev/blob/main/demo/index.html">demo’s load order</a>. Load <code>switch-input.js</code>, <code>switch-runtime.js</code>, <code>aim-pause.js</code> and <code>shot.js</code> once, before game listeners. Include <code>NarbePlatform</code>, the shared managers and <code>NarbeChoiceScanAdapter</code>. Supply stable item IDs, elements, live labels, a status host and highlight and selection callbacks. Subscribe to changes.</p>
+        <p>Input Sensitivity sets quiet time after release to 50 ms by default, or 100, 200 or 300 ms. Use the shared filter once. Accept short taps. Clear pending actions after focus loss or an input handoff. Scan intervals range from one to five seconds, with two seconds as the default.</p>
       </section>
 
       <section class="section" id="visibility">
@@ -545,11 +537,11 @@
           <li>TTS for all labels, menu names, states, and outcomes, through <code>NarbeVoiceManager</code></li>
           <li>Speak on focus and on selection, and speak outcomes</li>
           <li><strong>Treat the voice manager as the single source of truth</strong> for whether TTS is on and which voice is selected — never keep your own copy of that state</li>
-          <li>Expose <em>TTS on/off</em> and <em>Voice</em> in your settings. Rate, pitch and volume exist in the manager and can be passed per-utterance, but no game currently surfaces them as controls</li>
+          <li>Expose Text to Speech and Voice through the shared manager. Respect the player’s voice choice when it is available on the device.</li>
           <li>Keep spoken labels short — they are read at every scan step, and at a 1-second scan speed a long label becomes a drone</li>
           <li><strong>TTS should never block input</strong></li>
         </ul>
-      <div class="card"><h4>Communication speaker routing</h4><p>The Hub has a device-local Speakers section for deliberate messages in Keyboard, Phrase Board and RTC Lite, game Help requests and Companion Say I need help. Speaker Mode works independently of general TTS: turning off scanning/system speech does not silence communication messages. Keep scan labels on NarbeVoiceManager. Route only intentional messages through NarbeCommunicationSpeech.speak(text, originalSpeechCallback); off calls the original path. A game's pause-menu Help calls NarbeCommunicationSpeech.help(fallback), where the fallback speaks "I need help" with NarbeVoiceManager.speak(text, {force: true}) so it is heard with TTS off; help() holds Auto Scan until the message ends, then one full interval (NarbeChoiceScanAdapter.holdForSpeech). Load communication-channel.js and communication-speech.js after voice-manager.js, and scan through choice-scan-adapter.js so the hold applies. Speaker Mode uses a local downloadable voice because native browser speech cannot select a separate output. All speaker controls remain visible and disabled when off, and join the existing scan when on. Preserve the Cancel-first guard before any browser permission prompt. See docs/development/COMMUNICATION-SPEAKER.md in the source repository for routing, cancellation, voice preparation and test details. Electron integration remains a separate pass.</p></div>
+      <div class="card"><h4>Communication speaker routing</h4><p>The Hub has a device-local Communication speaker section for deliberate messages in Keyboard, Phrase Board and RTC Lite, game Help requests and Companion Say I need help. Speaker Mode works independently of general TTS: turning off scanning/system speech does not silence communication messages. Keep scan labels on NarbeVoiceManager. Route only intentional messages through NarbeCommunicationSpeech.speak(text, originalSpeechCallback); off calls the original path. A game's pause-menu Help calls NarbeCommunicationSpeech.help(fallback), where the fallback speaks "I need help" with NarbeVoiceManager.speak(text, {force: true}) so it is heard with TTS off; help() holds Auto Scan until the message ends, then one full interval (NarbeChoiceScanAdapter.holdForSpeech). Load communication-channel.js and communication-speech.js after voice-manager.js, and scan through choice-scan-adapter.js so the hold applies. Speaker Mode uses a local downloadable voice because native browser speech cannot select a separate output. All speaker controls remain visible and disabled when off, and join the existing scan when on. Preserve the Cancel-first guard before any browser permission prompt. See docs/development/COMMUNICATION-SPEAKER.md in the source repository for routing, cancellation, voice preparation and test details.</p></div>
 
 
         <h3>Sound Effects</h3>
@@ -563,11 +555,11 @@
         <h2>Layout and Components</h2>
         <ul>
           <li><strong>Help, Settings and Exit to Main Menu must be reachable</strong> from the game's own menus &mdash; put them wherever they fit the game</li>
-          <li><strong>Footer:</strong> Current mode, current scan target name, and a simple legend: <code>Space = next</code>, <code>Return = select</code>, <code>Return hold = menu</code></li>
+          <li>Generate control hints with <code>NarbeSwitchInput.menuHint()</code> and <code>autoHint()</code>. Use <code>NarbeSwitchInput.hints()</code> for the live Scan and Select labels and applicable gestures in gameplay. Show and speak the same instructions.</li>
           <li>All dialogs and menus scannable using the same pattern as gameplay</li>
           <li>Large buttons, minimum 64px height on tablet</li>
           <li>Avoid small tap targets</li>
-          <li><strong>Never require keyboard keys other than Spacebar and Return.</strong> These two are hard-coded throughout the hub and there is no remapping setting &mdash; most switch interfaces are configurable on the hardware side, so a box that sends the wrong key is fixed there. If remapping is ever added it belongs in <code>scan-manager.js</code> as a central translation layer, not in each game</li>
+          <li>Keep active controls legible when highlighted in every color and style. Check text and icons on actual backgrounds, including canvas and gradient surfaces.</li>
         </ul>
       </section>
 
@@ -580,25 +572,23 @@
 
         <p>An earlier version of this guide ruled out whole genres &mdash; racing, action, anything with a fail state. The hub has since shipped all of them successfully, so the guidance below reflects what actually works in practice.</p>
 
-        <div class="card" style="margin:1em 0;">
-          <p><strong>Where the existing games stand, honestly.</strong> Benny's Hub was built around what Ben can do. The controls were tuned to one person's movements and tested against a real body every day rather than against a guideline, which is a large part of why they work as well as they do. The reach turned out to be far wider than one player, and that is why the hub was opened up at all.</p>
-          <p style="margin-top:.6em;">The cost of building that way is that the places where other people's capabilities differ did not always get designed for. Charge-and-release is the clearest example: it suits Ben, it suits a lot of players, and for someone who cannot sustain a hold it is simply a closed door. That is not a flaw in those games &mdash; they do what they were built to do &mdash; it is the next thing to build.</p>
-          <p style="margin-top:.6em;">So <strong>some games in the hub do not yet offer the no-hold alternative, and will be updated as they are revisited.</strong> Football's <code>Easy Throw</code> already does it. The guidance below is what to follow for anything new, and the direction the rest is heading &mdash; it is not a report on what every game does today.</p>
+        <div class="card">
+          <p>Start with what the player wants to do. A player who can hold Select may enjoy judging how long to charge a throw. Another player can make the same decision by tapping once to start the meter and again to throw. The scoring and challenge can stay the same.</p>
         </div>
 
         <h3>The patterns that make hard genres work</h3>
         <p>These four patterns are what let a one-switch player do things that normally need a mouse and fast hands. Reach for them before concluding a mechanic is impossible.</p>
         <ul>
-          <li><strong>Oscillate and stop</strong> — instead of <em>aiming</em>, a marker travels along the arc and the player stops it where they want it. This replaces pointing entirely. It has two forms, and a game should offer whichever matches the player's scheme: <em>player-driven</em> (the marker moves only while the switch is held, and each press reverses it — full control, needs a hold) and <em>self-driven</em> (the marker sweeps continuously and a single press commits — needs no hold at all). Bowling, P3GL and Basketball Shooter all use this; P3GL switches between the two forms with Auto Scan</li>
-          <li><strong>Charge and release</strong> — instead of setting a power level, hold and let go; longer hold, more power, on a non-linear curve so short taps stay usable. Bowling, Football, Baseball, Mini Golf. <em>Build a no-hold alternative beside it, behind a setting</em> &mdash; two options, charge or don't. The method is to <strong>separate the decision from the execution and keep only the decision</strong>. Football is the worked example: a throw is <em>scan the receivers, select one</em>, and then a hold for power. <code>Easy Throw</code> drops the hold and keeps the selection &mdash; pick the receiver and it throws at ideal power &mdash; so a player who cannot sustain a hold still plays the whole season. Where an action has no selection under the charge, give it one (a named swing or power level) rather than leaving the player nothing to choose. It sits in both the main-menu and the pause settings and persists &mdash; that is the shape to copy</li>
-          <li><strong>Row, then column</strong> — two-stage scanning reaches any 2-D grid with one switch. Battle Boats and Matchy Match; other games scan their existing legal moves or columns</li>
-          <li><strong>Armed direction</strong> — one switch drives two directions by making <em>release</em> meaningful: press moves the armed way, letting go arms the other, so a quick tap swaps sides. Race Tracks' one-switch steering</li>
+          <li><strong>Aim and stop.</strong> Let a marker sweep through the available angles. A tap locks the angle. Step by step gives the player individual adjustments with no need to time a sweep.</li>
+          <li><strong>Charge and shoot.</strong> Automatic power starts at zero, rises to maximum, waits about a second, then drops back to zero and repeats until the player chooses. Step by step increases power in increments. Keep native hold-to-charge for hold users.</li>
+          <li><strong>Row, then item.</strong> Battle Boats and Matchy Match group choices. Keep a way back to the same row without making a move.</li>
+          <li><strong>Steer directly.</strong> In NARBE Racer’s tap mode, Scan moves one lane left and Select one lane right. Three more outward taps at the edge pause. In Auto, highlight the existing left and right indicators in turn. Selecting a direction keeps it highlighted for another interval so the player can move again. Robot Football uses short steering bursts.</li>
         </ul>
 
         <h3>Genres already proven here</h3>
         <ul>
           <li><strong>Turn-based and puzzle</strong> — matching, memory, sequencing, sorting, word building, trivia, logic, board games. The easiest to adapt and still the backbone of the hub</li>
-          <li><strong>Sports</strong> &mdash; Baseball and Football play a whole season through play-calling menus, with a hold-to-charge on top for the swing, the throw and the kick; Football makes that charge optional with <code>Easy Throw</code>. Bowling, Mini Golf and Basketball use oscillate-and-stop</li>
+          <li><strong>Sports</strong> combine choosing plays with aiming, passing and shooting. Football’s Easy Throw and the Hub’s tap controls give players ways to play without a sustained hold.</li>
           <li><strong>Racing and action</strong> — Race Tracks steers with one switch and pairs a ten-level ladder with a no-fail Cruise mode. Bug Blaster is turn-paced tower defence</li>
           <li><strong>Cause and effect</strong> — one press, immediate audio-visual payoff, no strategy required. Show n Sound is one example. Genuinely valuable for players who are building the idea that <em>their action causes a result</em>, and often the right first game for someone new to switch access</li>
           <li><strong>Creative and editor-driven</strong> — Trivia Master, Matchy Match, Mini Golf's course editor. Highest replay value of anything in the hub, because a caregiver can tune the content to the player</li>
@@ -607,8 +597,7 @@
 
         <h3>What to actually avoid</h3>
         <div class="card">
-          <p><strong>Never, in any form:</strong> continuous multi-axis control (steering plus speed at once); precise pointing at small targets; dragging; anything that punishes a slow or accidental press; and any fail state the player cannot see coming.</p>
-          <p style="margin-top:.6em;"><strong>Allowed, but never as the only route:</strong> reaction tests and timed windows, quick-time moments, timers, health or lives, and hold-to-charge. All of these exist in shipped games and all of them work &mdash; but only because a no-fail mode, a generous limit, or a no-hold alternative sits alongside them, chosen by a setting. The mechanic is not the problem; being the <em>only</em> way through is.</p>
+          <p>Let players explore without needing precise pointing, dragging or simultaneous control of two axes. Where speed matters, offer an accessible route through timed actions. Explain what will happen before a choice has an irreversible consequence.</p>
         </div>
       </section>
 
@@ -618,52 +607,41 @@
           <li><strong>On focus change:</strong> Speak the item name and show a strong highlight</li>
           <li><strong>On selection:</strong> Speak confirmation and show a brief glow or scale pulse</li>
           <li><strong>On error or locked action:</strong> Speak a short helpful line (e.g., "Need the key for this door")</li>
-          <li><strong>Always provide Undo or Back</strong> in the pause/context menu &mdash; whichever way the player reaches it (holding Return, the on-screen Pause button, or a scannable Pause item)</li>
+          <li>Keep a way back from each choice. A player who enters the wrong row should be able to leave it without taking an action.</li>
         </ul>
 
         <h3>Menus and Pause</h3>
         <ul>
-          <li><strong>Pause must be reachable from anywhere in gameplay.</strong> Include Continue, Restart, Settings, Main Menu and Exit Game</li>
-          <li><strong>Offer at least two ways in.</strong> Holding Return is the baseline gesture, and it must always be paired with an <strong>on-screen Pause button</strong> that does the same thing, for mouse, touch and caregivers. A player who cannot sustain a hold has no way in through the gesture alone &mdash; see <em>Direction of travel</em> below</li>
-          <li>Make the hold visible <em>while it happens</em> — a filling ring and a rising beep, as Race Tracks does. A long hold with no feedback reads as a broken control</li>
-          <li>Hold Return should also back out of sub-rows to row-select mode</li>
-          <li><strong>Settings must be reachable from the pause menu as well as the main menu</strong> — a scan speed that turns out to be too fast has to be fixable without abandoning the round</li>
-          <li><strong>Exit Game must tell the hub</strong>: <code>window.parent.postMessage({ action: 'focusBackButton' }, '*')</code>. Without it the player finishes your game and is stranded with focus on a dead screen</li>
-        </ul>
-        <div class="highlight-box">
-          <p><strong>Where the hub is today:</strong> nearly every game reaches Pause by <strong>holding Return</strong>, and most also put an on-screen Pause button on the HUD. That button is for mouse, touch and caregivers &mdash; in most games it is <em>not</em> in the scan cycle, so a switch-only player still has the hold as their single route in.</p>
-          <p style="margin-top:.7em;"><strong>Direction of travel:</strong> holding a switch is itself an ability, and some players cannot sustain one. For them the hold gesture is not a convenient route to Pause, it is a locked door. So Pause is being made a <strong>scannable item</strong> &mdash; something the player can scan to and select &mdash; with the hold kept as a shortcut rather than the only way in.</p>
-          <p style="margin-top:.7em;">This is rolling out gradually, newest games first, rather than as a sweep through all of them. <strong>Benny's Dice</strong> already does it (before the first roll, Roll and Pause are the only two scannable controls) and so does <strong>NARBE Animal Friends</strong>. The rest still rely on the hold. <strong>Favour a scannable pause entry in anything new</strong>; do not go retrofitting the existing games without asking, because the trade below is real.</p>
-          <p style="margin-top:.7em;"><strong>But know what it adds.</strong> A scannable control is another stop on the scan cycle, and the player meets it on <em>every pass, all session</em>. If firing is the only in-play action, the player can settle in and play; add a scannable Pause and every shot now means waiting through Pause to reach Fire &mdash; and a player who never opens the pause menu is still waiting on it. A hold keeps play quick and direct for the players who can manage one and shuts out the players who cannot; a scannable control lets everyone in and puts a step between every player and the thing they came to do. Neither is simply better.</p>
-          <p style="margin-top:.7em;">Where you can, keep the <em>primary gameplay action</em> off the scan cycle, put the scannable pause somewhere it does not sit between the player and the thing they came to do, or make it a setting &mdash; so the players who need it have it, and the players who do not are not left waiting on it.</p>
-        </div>
+          <li>Provide a pause route in every phase of play. Keep it reachable by tap with one or two switches. Use existing controls and indicators. An optional hold shortcut can have visible and audible feedback.</li>
+          <li>Include Continue, I Need Help, Restart, Settings, Main Menu and Exit Game where applicable. Keep settings reachable from the main menu and pause. Preserve the current round on return.</li>
+          <li>In the Hub frame, Exit Game sends <code>window.parent.postMessage({action:'focusBackButton'}, '*')</code>. On a direct launch, return to <a href="/bennyshub/">Benny’s Hub</a>. Test both paths.</li>
+          </ul>
 
-        <h3>Warn before a one-way door</h3>
-        <p>A mis-timed Enter is the normal failure mode of switch access, not a rare accident. If a mis-scan opens a screen the player cannot operate or exit — an editor, an external tool, a file picker, anything that leaves the site — they are stranded until somebody walks past. <strong>Anything mouse-only must sit behind a confirmation.</strong></p>
-        <p>The editors are the main case: they need a mouse and keyboard and are not switch-operable. Every game that has one already guards it — Trivia Master, Mini Golf, Show n Sound, Matchy Match, Word Jumble and P3GL. Match that pattern:</p>
+        <h3>Before leaving switch control</h3>
+        <p>Keep tutorials, help and reference material inside the game. Audit every route to an editor, credit link, outside website, file picker, new window or native app.</p>
         <ul>
-          <li><strong>Confirm first.</strong> Never let a single select open a mouse-only screen</li>
-          <li><strong>Cancel before Continue</strong> in the scan order — if the player mis-scans again inside the warning, the accident should land on the way out</li>
-          <li><strong>Trap the scan inside the dialog</strong> — while it is open the scan list contains only its own buttons. A warning you can scan straight past is not a warning</li>
-          <li><strong>Speak it the moment the dialog opens</strong> — not when the player scans onto an option. Many players do not read, and for them an unspoken warning is not a weak warning, it is <em>no warning at all</em>: they see a screen change they cannot interpret and press their switch again. Speaking only the option labels is not enough; "Continue" and "Cancel" say there is a choice but not what makes one of them dangerous</li>
-          <li><strong>Say what will happen in plain words</strong> — "you will not be able to scan and select with your switch" beats "this feature is advanced". Name the thing they lose, which is scanning</li>
+          <li>Show and speak the full warning as soon as it opens. Name the destination, explain that switch scanning stops there and say the player may need help to return.</li>
+          <li>Scan only the dialog. Put Cancel first, then a separate action naming the destination. Back or Escape cancels and restores the previous choice. Never require Escape.</li>
+          <li>Test an accidental selection, cancellation and return. Then intercept the launch and check that only deliberate confirmation reaches the destination.</li>
         </ul>
       </section>
 
       <section class="section" id="settings">
         <h2>Settings to Include</h2>
-        <p>Every game uses the same list, in this order. The consistency is part of the accessibility — a player who learns one settings screen has learned all of them.</p>
+        <p>Keep game settings familiar. Use the Hub’s shared preferences wherever they apply. A typical game offers the following choices.</p>
         <ul>
           <li><strong>Text to Speech</strong> — On / Off</li>
           <li><strong>Voice</strong> — cycles the available voices</li>
-          <li><em>Game-specific options</em> &mdash; difficulty, theme, ball style, direction help, and any timing or hold toggle the game owes (Football's <code>Easy Throw</code>)</li>
-          <li><strong>Auto Scan</strong> — labelled <code>On — One Switch</code> / <code>Off — Two Switches</code>, not just On/Off. It is the control-scheme selector, and the person changing it is often a caregiver setting the game up for someone else</li>
+          <li>Game-specific options such as difficulty, theme and Easy Throw</li>
+          <li><strong>Auto Scan</strong> with On — One Switch and Off — Two Switches. Call <code>NarbeScanManager.toggleAutoScan()</code>. When turning it off, keep the saved mode and focus until a second separate activation confirms the inline prompt. Scan cancels. Refresh the row from the manager after a change.</li>
           <li><strong>Scan Speed</strong> — 1s / 2s / 3s / 4s / 5s (default 2s)</li>
           <li><strong>Sound Effects</strong> — On / Off</li>
           <li><strong>Reset Progress</strong> — must be <strong>two-step</strong>; a single mis-scan should never erase everything</li>
           <li><strong>← Back</strong></li>
         </ul>
-        <p>Auto Scan, Scan Speed, TTS and Voice are <strong>global</strong> — read and write them through <code>NarbeScanManager</code> and <code>NarbeVoiceManager</code> so a player configures their access once for the whole hub, not once per game. Game-specific options are yours to store.</p>
+        <p>Auto Scan, Scan Speed, Text to Speech and Voice carry across the Hub and games in the same browser. Use <code>NarbeScanManager</code> and <code>NarbeVoiceManager</code>. Keep button assignments, timing, parking, brake, speech timing and menu scanning in Hub Settings.</p>
+        <h3>First visit and settings codes</h3>
+        <p>On first visit, players can choose one switch, two switches or <strong>Enter a settings code</strong>. A returning player can find the code in <strong>Settings → Settings code</strong>, hear it, and write it down. A web code uses two to eight letters or numbers. It carries only Switch buttons, Scanning and Display. It can restore those preferences in another browser. It does not include speech, voices, game progress or personal content. Keep code entry, review, verification and cancellation in the Hub.</p>
 
         <h3>Data and Persistence</h3>
         <ul>
@@ -703,14 +681,13 @@ quality.frame(timestamp, targetFPS); // e.g. 60 in play, 30 in a capped menu
         <h2>QA Checklist Before You Ship</h2>
         <p>Offline library: each game's repo lists its own files for offline use when it publishes, and the Hub downloads them. Keep game engines, imports, fonts and bundled media local, with pinned versions and licenses. Follow <code>docs/development/OFFLINE-LIBRARY.md</code> in the <a href="https://github.com/NARBEHOUSE/bennyshub">Benny's Hub repository</a>. Before shipping a game, download the library in a fresh browser without opening that game, disconnect, and test its first launch plus gameplay and dynamically loaded content. Identify online-only features explicitly. Keep catalog IDs stable so recent and most-played history survives updates.</p>
         <ul>
-          <li>✓ Can every action be performed with only Spacebar and Return?</li>
-          <li>✓ Can every action be performed with <strong>Return alone</strong>, with Auto Scan on?</li>
-          <li>✓ Can the same action be performed with mouse or touch, with <strong>no dragging anywhere</strong>?</li>
-          <li>✓ Does anything mouse-only or off-site sit behind a spoken confirm, with Cancel first and the scan trapped in the dialog?</li>
-          <li>✓ Do menu actions fire on <strong>release</strong>, not on press?</li>
-          <li>✓ Does holding Spacebar scan backwards in every menu?</li>
-          <li>✓ Does the native pause route remain available, with visible and audible feedback for supported holds? Document any gameplay lockout, such as Racer’s approved notice.</li>
-          <li>✓ Is there an on-screen Pause button that does the same?</li>
+          <li>✓ Can a player complete the whole journey with Scan and Select, then with only Select and Auto Scan?</li>
+          <li>✓ Do the defaults work first? After remapping both keys, are the original keys inactive and the printed and spoken instructions correct?</li>
+          <li>✓ Do both activation timings give one selection per press, even with repeats, long presses and bounced input? Test all four sensitivity values and all three hold options.</li>
+          <li>✓ Can the player complete every action without holding, including pause, resume, aim, power and steering? Check Automatic and Step by step where relevant.</li>
+          <li>✓ Do the row Back stop, focus restoration, parking, loop counts, brake, speech timing, different speeds and Auto Scan confirmation work together?</li>
+          <li>✓ Can a player also use a mouse or touch without dragging?</li>
+          <li>✓ Are accidental exits safely cancelled? Does an intercepted deliberate launch follow the full warning and confirmation flow?</li>
           <li>✓ Are Settings reachable from both the main menu and the pause menu?</li>
           <li>✓ Does the pause menu have Help, right after Continue, saying “I need help” through <code>NarbeCommunicationSpeech.help()</code>, even with TTS off?</li>
           <li>✓ Do Auto Scan and Scan Speed read from <code>NarbeScanManager</code>, with no hard-coded interval?</li>
@@ -718,9 +695,9 @@ quality.frame(timestamp, targetFPS); // e.g. 60 in play, 30 in a capped menu
           <li>✓ Is all sound through <code>SafeAudio</code>, with no <code>AudioContext</code>?</li>
           <li>✓ Is Reset Progress two-step?</li>
           <li>✓ Does Exit Game send <code>postMessage({ action: 'focusBackButton' })</code>?</li>
-          <li>✓ Does help text describe holds <strong>without quoting a number of seconds</strong>?</li>
+          <li>✓ Do instructions describe only shortcuts available with the current settings?</li>
           <li>✓ Is there nothing that demands precise pointing, a drag, or two axes at once?</li>
-          <li>✓ Have timed and hold mechanics been preserved, with any proposed tap-friendly alternatives recorded for a separate optional gameplay pass? Existing hold mechanics do not fail the scan-upgrade checklist.</li>
+          <li>✓ Have you checked the original gameplay, saved progress and access settings after reload and after returning from the Hub?</li>
           <li>✓ Is it readable at 100% on a tablet?</li>
           <li>✓ Does the game auto-save and resume correctly?</li>
           <li>✓ Does the rendering assessment explain the graphics profile or why none is needed?</li>
@@ -733,44 +710,19 @@ quality.frame(timestamp, targetFPS); // e.g. 60 in play, 30 in a capped menu
       </section>
 
       <section class="section" id="example">
-        <h2>Example: P3GL Input Setup</h2>
-        
-        <p>P3GL is worth studying because the same game presents a <strong>different aiming model in each control scheme</strong> — and that is what lets one build serve both a two-switch player who wants control and a one-switch player who cannot hold a switch at all.</p>
-
+        <h2>Example from Benny’s P3GL Game</h2>
+        <p>Aiming and choosing a menu item need different input handling. Try both in the same round.</p>
         <div class="card">
-          <h3>Before every shot: Take shot or Options</h3>
-          <p><strong>Each shot starts with a two-item choice.</strong> Spacebar moves between <strong>Take shot</strong> and <strong>Options</strong>, and releasing Return chooses. Options opens pause and settings, so every player has a way out without holding a switch. Take shot starts aiming without firing.</p>
+          <h3>Before a shot</h3>
+          <p>When the before-shot choice is enabled, the player can reach Pause and Take Shot. Scan moves through the choices in Step. In Auto, use Select alone. Moving the highlight onto Pause must never pause the game by itself.</p>
         </div>
-
         <div class="card">
-          <h3>Two switches (Auto Scan off)</h3>
-          <p><strong>The player drives the aimer by holding.</strong> It does not sweep on its own.</p>
-          <ul>
-            <li><strong>Spacebar (hold):</strong> the aimer sweeps while the switch is down, and stops the instant it is released. A brief press nudges it a little; a long hold moves it far</li>
-            <li><strong>Each new press reverses direction</strong>, so the player walks the aimer onto the target — over, back, in — instead of chasing a moving marker</li>
-            <li>The aimer also turns around by itself at the edges of its arc, so it can never be driven off the end</li>
-            <li><strong>Return (press and release):</strong> fires</li>
-            <li><strong>Return (press during a shot):</strong> pauses</li>
-          </ul>
+          <h3>During aim</h3>
+          <p>With two switches and hold controls, the player can hold Scan to move the aimer. A new press changes direction. With one switch, the aimer sweeps automatically. Tap play supports automatic or stepwise aim. A shot fires at the chosen angle without an extra power stage.</p>
         </div>
-
         <div class="card">
-          <h3>One switch (Auto Scan on)</h3>
-          <p>Auto Scan cycles <strong>Take shot</strong> and <strong>Options</strong> on its own. After Take shot, <strong>the aimer oscillates continuously</strong> and Spacebar is not needed for aiming at all.</p>
-          <ul>
-            <li><strong>Return (press):</strong> stops the aimer; releasing fires at that angle — the only input the game requires</li>
-            <li><strong>Options</strong>, scanned before every shot, opens pause and settings</li>
-          </ul>
-        </div>
-
-        <div class="card">
-          <h3>Aim speed</h3>
-          <p>Four presets — <strong>Super slow, Slow, Steady, Quick</strong> — defaulting to <em>Super slow</em>. This is the difficulty dial for the whole game, and defaulting to the slowest setting is deliberate: it makes the game winnable first, and a player who wants more challenge can speed it up.</p>
-        </div>
-
-        <div class="highlight-box">
-          <p>Two things to take from this. <strong>The same mechanic can be expressed as "hold to move" or "press to commit"</strong> depending on the player's scheme — build both rather than picking one. And <strong>the speed of anything that moves on its own should be a setting</strong>, defaulted to the accessible end.</p>
-          <p style="margin-top:.7em;">P3GL used to be <strong>hold-first</strong>: holding Return opened the pause menu. That kept play to the fewest possible switch actions, but it left the way out behind a sustained hold that some players cannot manage. It now puts <strong>Take shot</strong> and <strong>Options</strong> before every shot. That costs one selection per shot, and in return every player reaches pause and settings with the same scan and select they use everywhere else. A long hold of Return still backs out of aiming, but only as a convenience; nothing depends on it.</p>
+          <h3>Verify the entire turn</h3>
+          <p>Try the slowest aim speed first. Pause before shooting, resume and fire. Check that the switch used to resume cannot fire the shot too. Repeat with a different button assignment and with hold shortcuts unavailable.</p>
         </div>
       </section>
 
