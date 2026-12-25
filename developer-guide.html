@@ -494,7 +494,7 @@
           <h3>When an action happens</h3>
           <ul>
             <li><strong>When you let go</strong> is the default. The Hub commits a short selection on release. Hold and repeat allows repeatable actions. Hold without repeating preserves hold shortcuts, steering and charging. Taps only treats a long press as one tap on release.</li>
-            <li><strong>When you press down</strong> commits once at the start of a fresh press. Keeping a button down, keyboard repeats and release must never cause a second action.</li>
+            <li><strong>When you press down</strong> commits once at the start of a fresh press. Keyboard repeats and release cannot select again. Holding a button defaults to <strong>Shortcuts off</strong> in this mode. With <strong>Hold for shortcuts</strong> enabled, hold Scan to move backward in a menu, or hold Select on a Keyboard key row for two seconds to jump to word suggestions. Holding Select for five seconds during a supported aim or power adjustment pauses the game. Use the existing scanner and pause handler. Cancel on release, lost focus or a changed screen. Never let a hold confirm a warning.</li>
             <li>For tap play, <strong>Aiming and charging</strong> offers Automatic and Step by step. Read the current option from the Hub wherever the game uses these mechanics.</li>
           </ul>
         </div>
@@ -641,7 +641,7 @@
         </ul>
         <p>Auto Scan, Scan Speed, Text to Speech and Voice carry across the Hub and games in the same browser. Use <code>NarbeScanManager</code> and <code>NarbeVoiceManager</code>. Keep button assignments, timing, parking, brake, speech timing and menu scanning in Hub Settings.</p>
         <h3>First visit and settings codes</h3>
-        <p>On first visit, players can choose one switch, two switches or <strong>Enter a settings code</strong>. A returning player can find the code in <strong>Settings → Settings code</strong>, hear it, and write it down. A web code uses two to eight letters or numbers. It carries only Switch buttons, Scanning and Display. It can restore those preferences in another browser. It does not include speech, voices, game progress or personal content. Keep code entry, review, verification and cancellation in the Hub.</p>
+        <p>On first visit, players can choose one switch, two switches or <strong>Enter a settings code</strong>. A returning player can find the code in <strong>Settings → Settings code</strong>, hear it, and write it down. A code uses two to eight letters or numbers. Enabling Hold for shortcuts adds AH at the start, bringing the length to four to ten characters. Existing codes restore press-down shortcuts off. It carries only Switch buttons, Scanning and Display. It can restore those preferences in another browser. It does not include speech, voices, game progress or personal content. Keep code entry, review, verification and cancellation in the Hub.</p>
 
         <h3>Data and Persistence</h3>
         <ul>
@@ -683,7 +683,7 @@ quality.frame(timestamp, targetFPS); // e.g. 60 in play, 30 in a capped menu
         <ul>
           <li>✓ Can a player complete the whole journey with Scan and Select, then with only Select and Auto Scan?</li>
           <li>✓ Do the defaults work first? After remapping both keys, are the original keys inactive and the printed and spoken instructions correct?</li>
-          <li>✓ Do both activation timings give one selection per press, even with repeats, long presses and bounced input? Test all four sensitivity values and all three hold options.</li>
+          <li>✓ Do both activation timings give one selection per press, even with repeats, long presses and bounced input? Test all four sensitivity values and both hold options on press and all three on release.</li>
           <li>✓ Can the player complete every action without holding, including pause, resume, aim, power and steering? Check Automatic and Step by step where relevant.</li>
           <li>✓ Do the row Back stop, focus restoration, parking, loop counts, brake, speech timing, different speeds and Auto Scan confirmation work together?</li>
           <li>✓ Can a player also use a mouse or touch without dragging?</li>
